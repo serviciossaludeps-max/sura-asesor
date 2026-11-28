@@ -15988,12 +15988,12 @@ function _tcVigencia(prod, anio) {
   return null;
 }
 function _tcOpciones(prod) {
-  const T = window.BusinessConfig.pricing.TARIFAS_POR_ANIO;
+  const T = (window.BusinessConfig && window.BusinessConfig.pricing && window.BusinessConfig.pricing.TARIFAS_POR_ANIO) || {};
   return Object.keys(T).map(Number).filter(y => _tcVigencia(prod, y)).sort((a, b) => a - b);
 }
 function _tcVersionPara(prod, anio, mes) {
   const fecha = anio + '-' + String(mes).padStart(2, '0') + '-01';
-  const T = window.BusinessConfig.pricing.TARIFAS_POR_ANIO;
+  const T = (window.BusinessConfig && window.BusinessConfig.pricing && window.BusinessConfig.pricing.TARIFAS_POR_ANIO) || {};
   for (const y of Object.keys(T)) {
     const vg = _tcVigencia(prod, Number(y));
     if (vg && vg.desde <= fecha && fecha <= vg.hasta) return { anioTabla: Number(y), tablas: vg.tablas };
@@ -16056,7 +16056,7 @@ function _tcInicializar() {
     if (chk) chk.addEventListener('change', () => _tcCambioSelector(prod));
   });
 }
-document.addEventListener('DOMContentLoaded', _tcInicializar);
+document.addEventListener('DOMContentLoaded', function(){ try { _tcInicializar(); } catch (e) { console.warn('[tarifa congelada] selectores no iniciados:', e.message); } });
 
 // Helper: devuelve el año de la tarifa que aplica para una venta.
 // Si tarifaCongelada es true, devuelve anioTarifa; si no, devuelve el año actual.
@@ -23786,6 +23786,7 @@ function cancelarImport() {
 // IMPORTAR VOLUNTARIOS DESDE EXCEL
 // =============================================
 let _volImportData = [];
+let _volImportExcepciones = [];
 let _volImportWB   = null;
 
 function cancelarImportVol() {
@@ -23830,6 +23831,41 @@ async function previewImportVol(event) {
 function reloadVolSheet() {
   const hoja = document.getElementById('importVolHojaSelect').value;
   if (_volImportWB && hoja) procesarVolSheet(hoja);
+}
+
+// ── Bloque 1 importador: validación de tarifa congelada (fase 4) y reversión ──
+// SPTI y SPD: prima del archivo igual a la tabla (tolerancia 1 peso por truncamiento de SURA).
+// PSM y PAC60: revisión manual (módulos y anexos no se validan aquí).
+function _tcValidarVol(f) {
+  if (!['SPTI','SPD','PSM','PAC60'].includes(f.producto)) return { ok:false, motivo:'PRODUCTO_NO_VALIDABLE' };
+  if (!f.anio || !f.mes || f.mes < 1 || f.mes > 12) return { ok:false, motivo:'FALTA_AÑO_O_MES_TARIFA' };
+  const sel = _tcVersionPara(f.producto, f.anio, f.mes);
+  if (!sel) return { ok:false, motivo:'SIN_TABLA_PARA_AÑO_MES' };
+  if (f.producto === 'PSM' || f.producto === 'PAC60') return { ok:false, motivo:'REVISION_MANUAL_PSM_PAC60' };
+  const per = f.periodicidad || 'MENSUAL';
+  let esperada = null;
+  if (f.producto === 'SPD') {
+    esperada = _tcSPDTabla(sel)[per] || null;
+  } else {
+    const edad = (f.fechaNac && f.fechaExp && window.MotorProducto) ? window.MotorProducto.edadEnFecha(f.fechaNac, f.fechaExp) : null;
+    if (edad === null || edad === undefined) return { ok:false, motivo:'FALTA_EDAD_PARA_TARIFA' };
+    const plan = /PREFER/i.test(f.plan || '') ? 'PREFERENCIAL' : (/CL[AÁ]SIC/i.test(f.plan || '') ? 'CLASICO' : null);
+    if (!plan) return { ok:false, motivo:'PLAN_NO_RECONOCIDO' };
+    const r = window.MotorProducto.calcularPrecioSPTI({ plan, edad, periodicidad: per }, sel.tablas);
+    esperada = r ? r.valor : null;
+  }
+  if (esperada === null) return { ok:false, motivo:'SIN_TARIFA_PARA_EL_CASO' };
+  const diff = Math.abs(Math.round(f.prima) - esperada);
+  if (diff > 1) return { ok:false, motivo:'PRIMA_NO_COINCIDE_TABLA (archivo '+f.prima+', tabla '+esperada+')' };
+  return { ok:true, aviso: diff === 1 ? 'DIF_1_PESO' : null, anioTabla: sel.anioTabla };
+}
+// Revierte la última importación de voluntarios de esta sesión.
+function revertirImportVol() {
+  if (!window._volImportRespaldo) { showToast('No hay importación para revertir en esta sesión.'); return; }
+  if (!confirm('¿Revertir la última importación de voluntarios? Se restaura la lista de ventas tal como estaba antes de importar.')) return;
+  const s = getState(); s.ventas = window._volImportRespaldo; setState(s);
+  window._volImportRespaldo = null;
+  showToast('Importación revertida.');
 }
 
 function detectarProductoVol(planStr) {
@@ -23901,6 +23937,7 @@ function procesarVolSheet(sheetName) {
       fechaNac: hi(h => h.includes('NACIMIENTO')),
       tarifaCongelada: hi(h => h.includes('CONGEL')),
       anioTarifa: hi(h => h.includes('AÑO TARIFA') || h.includes('ANIO TARIFA') || h.includes('AÑO OFERTA')),
+      mesTarifa: hi(h => h.includes('MES TARIFA') || h.includes('MES OFERTA') || h.includes('MES DE TARIFA')),
     };
 
     console.log('🗺️ Mapeo voluntarios:', col);
@@ -23912,6 +23949,7 @@ function procesarVolSheet(sheetName) {
     };
 
     _volImportData = [];
+    _volImportExcepciones = [];
     for (let i = headerIdx + 1; i < rows.length; i++) {
       const row = rows[i] || [];
       if (row.every(c => !String(c||'').trim())) continue;
@@ -23937,8 +23975,22 @@ function procesarVolSheet(sheetName) {
       const congRaw = get(row, col.tarifaCongelada).toUpperCase();
       const tarifaCongelada = ['SI','SÍ','S','X','1','TRUE','VERDADERO'].includes(congRaw);
       const anioTarifaRaw = parseInt(get(row, col.anioTarifa), 10);
+      const mesTarifaRaw = parseInt(get(row, col.mesTarifa), 10);
       const fechaExp     = parseFechaVol(get(row, col.fechaExp));
 
+      // Sin valores por defecto: plan y periodicidad deben reconocerse (bloque 1)
+      const _planOk = /SPD|PARA DOS|PSM|MODULAR|PAC60|60\+|COMPLEMENTARIO 60|CLASICO|CLÁSICO|PREFERENCIAL|SPTI|INTEGRAL|SALUD PARA TODOS/i.test(planRaw);
+      const _perOk  = /TRIM|SEM|ANUAL|AÑO|MENSUAL/i.test(get(row, col.periodicidad));
+      if (!_planOk || !_perOk) {
+        _volImportExcepciones.push({ fila: i+1, poliza, motivo: !_planOk ? 'PLAN_NO_RECONOCIDO' : 'PERIODICIDAD_NO_RECONOCIDA', plan: planRaw });
+        continue;
+      }
+      // Tarifa congelada: año y mes con tabla, prima igual a la tabla (fase 4)
+      const _tcVal = tarifaCongelada ? _tcValidarVol({ producto, plan: planRaw, periodicidad, prima, fechaNac: parseFechaVol(fechaNacRaw), fechaExp, anio: anioTarifaRaw, mes: mesTarifaRaw }) : { ok:true };
+      if (!_tcVal.ok) {
+        _volImportExcepciones.push({ fila: i+1, poliza, producto, plan: planRaw, prima, motivo: _tcVal.motivo });
+        continue;
+      }
       _volImportData.push({
         _row: i,
         poliza, fecha, fechaExp,
@@ -23949,10 +24001,14 @@ function procesarVolSheet(sheetName) {
         prima, telefono, correo, ciudad,
         nombre: tomadorNom,
         fechaNac: parseFechaVol(fechaNacRaw), tarifaCongelada, anioTarifa: tarifaCongelada ? (anioTarifaRaw || null) : null,
+        tarifaAnio: tarifaCongelada ? anioTarifaRaw : null, tarifaMes: tarifaCongelada ? mesTarifaRaw : null,
+        tarifaVersionId: tarifaCongelada ? (producto + '-' + _tcVal.anioTabla) : null, tarifaHasta: tarifaCongelada ? _tcHasta(fechaExp) : null,
 
       });
     }
 
+    window._volImportExcepciones = _volImportExcepciones;
+    if (_volImportExcepciones.length) { console.table(_volImportExcepciones); showToast(_volImportExcepciones.length + ' fila(s) con excepción: no se importarán. Detalle en consola (F12).'); }
     // Preview
     const tbody = document.getElementById('importVolPreviewBody');
     if (!_volImportData.length) {
@@ -24006,6 +24062,7 @@ function confirmarImportVol() {
 
   const mode = document.querySelector('input[name="importVolMode"]:checked')?.value || 'add';
   const state = getState();
+  window._volImportRespaldo = JSON.parse(JSON.stringify(state.ventas));   // respaldo para revertir (bloque 1)
 
   const PRODS_VOL = ['SPTI','SPD','PSM','PAC60'];
 
