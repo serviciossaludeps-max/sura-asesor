@@ -98,8 +98,8 @@ window.BusinessConfig.pricing = {
 window.BusinessConfig.pricing.TARIFAS_POR_ANIO = {
   // 2024 · SPTI. Fuente: tabla TOTAL con IVA 2024 (imagen SURA), convertida a sin IVA (÷ 1,05).
   // Descuentos = meses x mensual - valor del periodo (sin IVA). Patrón verificado: trimestral 2,5 %, semestral 4,8 %, anual 9 %.
-  // Rangos disponibles: 0-40, 41-50, 51-59. La tabla 2024 no incluye 60-70 ni 71+ (pendiente).
-  // Vigencia asumida 01-ene a 31-dic-2024 (pendiente de confirmar por el PO). Sin SPD, PSM ni PAC60 en esta fuente.
+  // Rangos disponibles: 0-40, 41-50, 51-59. CONFIRMADO POR PO: no existen tarifas 60+ en 2024.
+  // Vigencia asumida 01-ene a 31-dic-2024 (pendiente de confirmar por el PO). CONFIRMADO POR PO: en 2024 no existían SPD, PSM ni PAC60.
   2024: {
     SPTI_VIGENCIA: { vigenciaDesde: '2024-01-01', vigenciaHasta: '2024-12-31' },
     SPTI_SIN_IVA: {
@@ -124,7 +124,7 @@ window.BusinessConfig.pricing.TARIFAS_POR_ANIO = {
   //   así que el CRM puede cobrar 1 peso más que la tabla impresa:
   //   SEMESTRAL PREFERENCIAL 71+; TRIMESTRAL CLASICO 51-59; TRIMESTRAL PREFERENCIAL 0-40 y 60-70;
   //   MENSUAL CLASICO 41-50. (MENSUAL PREFERENCIAL 41-50 confirmado por cartera SURA: 164.749.)
-  //   PENDIENTE: cotización SURA indica PREFERENCIAL 41-50 base mensual 164.320 y trimestral 480.704. Conflicto con cartera; no aplicado.
+  //   PREFERENCIAL 41-50 confirmado en cartera (cobro real, Carlos Bogotá): 164.749 sin IVA. Trimestral, semestral y anual recalculados con los descuentos vigentes (12.341 / 47.473 / 178.229).
   // Descuentos: meses x mensual - valor (regla verificada en 2026).
   2025: {
     SPTI_VIGENCIA: { vigenciaDesde: '2025-01-01', vigenciaHasta: '2025-12-31' },
@@ -138,7 +138,7 @@ window.BusinessConfig.pricing.TARIFAS_POR_ANIO = {
     SPTI_SIN_IVA: {
       PREFERENCIAL: {
         '0-40': { mensual:153154, trimestre:447990, dctoTrim:11472, semestre:874793, dctoSem:44131, anual:1672166, dctoAnual:165682 },
-        '41-50': { mensual:164749, trimestre:481909, dctoTrim:12341, semestre:941027, dctoSem:47473, anual:1798771, dctoAnual:178229 },
+        '41-50': { mensual:164749, trimestre:481906, dctoTrim:12341, semestre:941021, dctoSem:47473, anual:1798759, dctoAnual:178229 },
         '51-59': { mensual:204142, trimestre:597136, dctoTrim:15290, semestre:1166033, dctoSem:58819, anual:2228870, dctoAnual:220834 },
         '60-70': { mensual:273040, trimestre:798670, dctoTrim:20450, semestre:1559569, dctoSem:78671, anual:2981112, dctoAnual:295368 },
         '71+': { mensual:410210, trimestre:1199908, dctoTrim:30722, semestre:2343070, dctoSem:118190, anual:4478772, dctoAnual:443748 }
