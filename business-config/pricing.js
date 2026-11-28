@@ -37,7 +37,7 @@ window.BusinessConfig.pricing = {
     CLASICO: {
       '0-40':  { mensual:140457, trimestre:410852, dctoTrim:10519, semestre:802274,  dctoSem:40468,  anual:1533544, dctoAnual:151940 },
       '41-50': { mensual:153628, trimestre:449379, dctoTrim:11505, semestre:877506,  dctoSem:44262,  anual:1677351, dctoAnual:166185 },
-      '51-59': { mensual:192544, trimestre:553310, dctoTrim:24322, semestre:1099785, dctoSem:55479,  anual:2102237, dctoAnual:208291 },
+      '51-59': { mensual:192544, trimestre:563211, dctoTrim:14421, semestre:1099786, dctoSem:55478,  anual:2102238, dctoAnual:208290 },
       // Continuidad por edad (fuera de venta nueva) — matriz 2026, autorizado por el PO
       '60-70': { mensual:262644, trimestre:768261, dctoTrim:19671, semestre:1500189, dctoSem:75675,  anual:2867608, dctoAnual:284120 },
       '71+':   { mensual:411446, trimestre:1203521, dctoTrim:30817, semestre:2350126, dctoSem:118550, anual:4492260, dctoAnual:445092 }
@@ -96,6 +96,25 @@ window.BusinessConfig.pricing = {
  * SPD 2026 (aprobado por el PO): tarifa familiar fija sin IVA, vigencia del 1-abr al 31-dic-2026.
  */
 window.BusinessConfig.pricing.TARIFAS_POR_ANIO = {
+  // 2024 · SPTI. Fuente: tabla TOTAL con IVA 2024 (imagen SURA), convertida a sin IVA (÷ 1,05).
+  // Descuentos = meses x mensual - valor del periodo (sin IVA). Patrón verificado: trimestral 2,5 %, semestral 4,8 %, anual 9 %.
+  // Rangos disponibles: 0-40, 41-50, 51-59. La tabla 2024 no incluye 60-70 ni 71+ (pendiente).
+  // Vigencia asumida 01-ene a 31-dic-2024 (pendiente de confirmar por el PO). Sin SPD, PSM ni PAC60 en esta fuente.
+  2024: {
+    SPTI_VIGENCIA: { vigenciaDesde: '2024-01-01', vigenciaHasta: '2024-12-31' },
+    SPTI_SIN_IVA: {
+      PREFERENCIAL: {
+        '0-40': { mensual:143265, trimestre:419065, dctoTrim:10730, semestre:818310, dctoSem:41280, anual:1564199, dctoAnual:154981 },
+        '41-50': { mensual:154112, trimestre:450793, dctoTrim:11543, semestre:880268, dctoSem:44404, anual:1682629, dctoAnual:166715 },
+        '51-59': { mensual:190961, trimestre:558581, dctoTrim:14302, semestre:1090746, dctoSem:55020, anual:2084958, dctoAnual:206574 }
+      },
+      CLASICO: {
+        '0-40': { mensual:127109, trimestre:371805, dctoTrim:9522, semestre:726027, dctoSem:36627, anual:1387798, dctoAnual:137510 },
+        '41-50': { mensual:139028, trimestre:406670, dctoTrim:10414, semestre:794109, dctoSem:40059, anual:1517936, dctoAnual:150400 },
+        '51-59': { mensual:174245, trimestre:509684, dctoTrim:13051, semestre:995264, dctoSem:50206, anual:1902444, dctoAnual:188496 }
+      }
+    }
+  },
   // 2025 · SPTI. Fuente: tabla oficial SURA 2025 con IVA, convertida a sin IVA (÷ 1,05).
   // Completa: 5 rangos x 4 periodicidades x 2 planes. Actualizado 16-nov-2026 (PO).
   // Vigencia: 01-ene-2025 a 31-dic-2025. Sin SPD ni PSM/PAC60.
@@ -105,6 +124,7 @@ window.BusinessConfig.pricing.TARIFAS_POR_ANIO = {
   //   así que el CRM puede cobrar 1 peso más que la tabla impresa:
   //   SEMESTRAL PREFERENCIAL 71+; TRIMESTRAL CLASICO 51-59; TRIMESTRAL PREFERENCIAL 0-40 y 60-70;
   //   MENSUAL CLASICO 41-50. (MENSUAL PREFERENCIAL 41-50 confirmado por cartera SURA: 164.749.)
+  //   PENDIENTE: cotización SURA indica PREFERENCIAL 41-50 base mensual 164.320 y trimestral 480.704. Conflicto con cartera; no aplicado.
   // Descuentos: meses x mensual - valor (regla verificada en 2026).
   2025: {
     SPTI_VIGENCIA: { vigenciaDesde: '2025-01-01', vigenciaHasta: '2025-12-31' },
