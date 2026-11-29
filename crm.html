@@ -3422,8 +3422,8 @@
           <div class="alert alert-info" style="margin-bottom:20px;">
             <strong>Cómo se calcula:</strong>
             <span style="color:var(--sura-blue)"><strong>PBS</strong></span>: <span id="pmLeyendaPBS">la compensación pagada este mes corresponde a ventas del período compensado de Enero (aprox. 9 ene − 6 feb). Siempre paga el</span> <strong>día 15</strong>.
-            · <span style="color:var(--teal)"><strong>Voluntarios 1ª quincena</strong></span>: planes pagados del 1 al 10 → comisión el <strong>día 15</strong>.
-            · <span style="color:var(--purple)"><strong>Voluntarios 2ª quincena</strong></span>: planes pagados del 11 al 20 → comisión el <strong>día 30</strong>.
+            · <span style="color:var(--teal)"><strong>Voluntarios 1ª quincena</strong></span>: pagos recaudados del 26 al 10 → comisión el <strong>día 15</strong>.
+            · <span style="color:var(--purple)"><strong>Voluntarios 2ª quincena</strong></span>: pagos recaudados del 11 al 25 → comisión el <strong>día 30</strong>.
           </div>
 
           <!-- KPIs resumen -->
@@ -19808,7 +19808,8 @@ function calcMontoPSMPeriodo(venta, opts) {
   // Solo se intenta si venta.edad existe y es utilizable. Nunca se reconstruye
   // una edad a partir de rangoEdad: los registros legados que solo tienen
   // rangoEdad (sin edad) conservan el camino legado exacto de abajo.
-  const _edadUtilizable = venta.edad !== undefined && venta.edad !== null && !Number.isNaN(Number(venta.edad));
+  // La edad puede venir como número o como texto ("32 años"): se lee el número.
+  const _edadUtilizable = venta.edad !== undefined && venta.edad !== null && !Number.isNaN(parseInt(venta.edad, 10));
   if (_edadUtilizable && window.MotorProducto) {
     const _modulosMotor = venta.modulos && venta.modulos.length ? venta.modulos : ['Básico'];
     // Continuidad tarifaria por edad (autorizado por el PO): titular y cada
