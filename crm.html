@@ -23700,78 +23700,22 @@ async function descargarPlantillaPBS() {
   showToast('Plantilla PBS descargada');
 }
 
+// Descarga la plantilla v8b (con fórmulas, listas e instrucciones). Debe estar en la misma carpeta que crm.html.
+const PLANTILLA_VOL_ARCHIVO = 'Plantilla_Voluntarios_v8b.xlsx';
 async function descargarPlantillaVol() {
-  if (typeof XLSX === 'undefined') {
-    showToast('Cargando librería Excel...');
-    await new Promise((res,rej) => { const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
+  try {
+    const r = await fetch(PLANTILLA_VOL_ARCHIVO, { cache: 'no-cache' });
+    if (!r.ok) { showToast('No se encontró ' + PLANTILLA_VOL_ARCHIVO + ' junto al CRM. Súbela a la misma carpeta de crm.html.'); return; }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = PLANTILLA_VOL_ARCHIVO;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('Plantilla Voluntarios v8b descargada');
+  } catch (e) {
+    showToast('No se pudo descargar la plantilla v8b: ' + (e && e.message ? e.message : e));
   }
-
-  const cabeceras = [
-    'PÓLIZA',
-    'FECHA',
-    'TOMADOR',
-    'DOCUMENTO',
-    'ASEGURADO',
-    'DOC ASEGURADO',
-    'PLAN',
-    'PERIODICIDAD',
-    'PRIMA',
-    'TELÉFONO',
-    'CORREO',
-    'CIUDAD'
-  ];
-
-  const ejemplo = [
-    '1-001234567',
-    '2026-01-17',
-    'María Camila Rodríguez',
-    '1047123456',
-    '',
-    '',
-    'PREFERENCIAL',
-    'MENSUAL',
-    '160812',
-    '3001234567',
-    'maria@email.com',
-    'MEDELLÍN'
-  ];
-
-  const ws = XLSX.utils.aoa_to_sheet([cabeceras, ejemplo]);
-  ws['!cols'] = cabeceras.map((h, i) => ({ wch: i === 2 || i === 4 ? 28 : 18 }));
-
-  cabeceras.forEach((_, i) => {
-    const cell = XLSX.utils.encode_cell({ r: 0, c: i });
-    if (!ws[cell]) return;
-    ws[cell].s = { fill: { fgColor: { rgb: '0E7490' } }, font: { bold: true, color: { rgb: 'FFFFFF' } }, alignment: { horizontal: 'center' } };
-  });
-
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Voluntarios');
-
-  const instrucciones = [
-    ['INSTRUCCIONES DE USO — PLANTILLA VOLUNTARIOS SURA ASESOR'],
-    [''],
-    ['1. No cambies los nombres de las columnas'],
-    ['2. La fila 2 es solo un ejemplo, puedes borrarla'],
-    ['3. FECHA: formato AAAA-MM-DD (ej: 2026-01-17)'],
-    ['4. PLAN: escribe el nombre del plan — la app detecta el producto automáticamente:'],
-    ['   • PREFERENCIAL o CLÁSICO → SPTI'],
-    ['   • SALUD PARA DOS o SPD → SPD'],
-    ['   • MODULAR o PSM → Plan Modular'],
-    ['   • 60+ o COMPLEMENTARIO → Plan 60+'],
-    ['5. PERIODICIDAD: MENSUAL, TRIMESTRAL, SEMESTRAL o ANUAL'],
-    ['6. PRIMA: valor numérico con IVA incluido, sin puntos ni $ (ej: 160812)'],
-    ['7. ASEGURADO y DOC ASEGURADO: solo para SPD — deja en blanco para SPTI'],
-    ['8. PÓLIZA: número de póliza SURA (se usa para evitar duplicados)'],
-    [''],
-    ['Una vez lleno, ve a Importar > Voluntarios > Seleccionar Excel Voluntarios'],
-  ];
-  const wsInstr = XLSX.utils.aoa_to_sheet(instrucciones);
-  wsInstr['!cols'] = [{ wch: 72 }];
-  XLSX.utils.book_append_sheet(wb, wsInstr, 'INSTRUCCIONES');
-
-  XLSX.writeFile(wb, 'Plantilla_Voluntarios_SURA_Asesor.xlsx');
-  showToast('Plantilla Voluntarios descargada');
 }
 
 function initImportar() {
