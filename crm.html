@@ -19296,7 +19296,10 @@ function registrarPago(ventaId, fechaPago) {
   { const _vg = (getState().ventas || []).find(x => x.id === ventaId);
     if (_vg && _vg._importadoSura) {
       const _ads = _aseguradosGrupo(_vg);
-      if (_ads.length > 0 && (!_vg.fechaNac || _ads.some(a => !a || !a.fechaNac))) { showToast('Falta la fecha de nacimiento de un asegurado: no se puede calcular la comisión por asegurado.'); return false; }
+      // SPD no calcula comisión por asegurado (tarifa fija): no exige fechas de nacimiento.
+      // Para los demás, la fecha del titular puede estar en el asegurado principal.
+      const _fnTit = _vg.fechaNac || (_vg.asegurado && _vg.asegurado.fechaNac);
+      if (_vg.producto !== 'SPD' && _ads.length > 0 && (!_fnTit || _ads.some(a => !a || !a.fechaNac))) { showToast('Falta la fecha de nacimiento de un asegurado: no se puede calcular la comisión por asegurado.'); return false; }
       if (!_vg.aseguradoConfirmado) { showToast('Completa y confirma los datos del asegurado en Editar póliza importada antes de registrar pagos.'); return false; }
     } }
   // OP Fase 2e: no se registran pagos antes de la fecha de expedición
