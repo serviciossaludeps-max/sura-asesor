@@ -23885,6 +23885,121 @@ function revertirImportVol() {
   showToast('Importación revertida.');
 }
 
+// ── Importador v8 (bloque 2b): lector de la plantilla con asegurados, módulos y prima sin IVA ──
+// Precios con las funciones del CRM (MotorProducto). Tolerancia de 1 peso sobre la prima sin IVA.
+function _parseVolV8(rows, headerIdx) {
+  const H = (rows[headerIdx] || []).map(h => String(h || '').trim().toUpperCase());
+  const ix = nombre => H.indexOf(nombre);
+  const get = (r, nombre) => { const i = ix(nombre); return i >= 0 ? r[i] : ''; };
+  const txt = v => (v === undefined || v === null) ? '' : String(v).trim();
+  const fecha = v => {
+    if (v instanceof Date) return isNaN(v) ? '' : `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
+    const s = txt(v).replace(/\//g, '-');
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    return m ? s : '';
+  };
+  const PASO = { MENSUAL: 1, TRIMESTRAL: 3, SEMESTRAL: 6, ANUAL: 12 };
+  const CAMPO = { MENSUAL: 'mensual', TRIMESTRAL: 'trimestre', SEMESTRAL: 'semestre', ANUAL: 'anual' };
+  const ETIQ = { EMD: 'Atención Domiciliaria', ALTO_COSTO: 'Alto Costo', CIRUGIA: 'Cirugía Ambulatoria', MATERNIDAD: 'Maternidad' };
+  const rangoSPTI = e => e <= 40 ? '0-40' : e <= 50 ? '41-50' : e <= 59 ? '51-59' : e <= 70 ? '60-70' : '71+';
+  _volImportData = [];
+  _volImportExcepciones = [];
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const poliza = txt(get(r, 'POLIZA')).replace(/\s/g, '');
+    if (!poliza) continue;
+    const fila = i + 1;
+    const exc = (motivo, extra) => _volImportExcepciones.push(Object.assign({ fila, poliza, motivo }, extra || {}));
+    const producto = txt(get(r, 'PRODUCTO')).toUpperCase();
+    if (!['SPTI', 'SPD', 'PSM', 'PAC60'].includes(producto)) { exc('PRODUCTO_NO_RECONOCIDO', { producto }); continue; }
+    const per = txt(get(r, 'PERIODICIDAD')).toUpperCase();
+    if (!PASO[per]) { exc('PERIODICIDAD_NO_RECONOCIDA'); continue; }
+    const plan = txt(get(r, 'PLAN')).toUpperCase();
+    const fexp = fecha(get(r, 'FECHA EXPEDICIÓN'));
+    if (!fexp) { exc('FALTA_FECHA_EXPEDICION'); continue; }
+    const tomNom = txt(get(r, 'TOMADOR NOMBRE'));
+    if (!tomNom) { exc('FALTA_TOMADOR_NOMBRE'); continue; }
+    // asegurados (hasta 3)
+    const aseg = []; let errAseg = null;
+    for (const k of [1, 2, 3]) {
+      const nom = txt(get(r, `ASEG${k} NOMBRE`));
+      if (!nom) continue;
+      const fn = fecha(get(r, `ASEG${k} FECHA NAC`));
+      if (!fn && producto !== 'SPD') { errAseg = `FALTA_FECHA_NAC_ASEG${k}`; break; }
+      const mods = txt(get(r, `ASEG${k} MÓDULOS/ANEXO`)).toUpperCase().split(';').map(x => x.trim()).filter(Boolean);
+      aseg.push({ nombre: nom, tipoDoc: txt(get(r, `ASEG${k} TIPO DOC`)) || 'CC', doc: txt(get(r, `ASEG${k} DOC`)).replace(/\D/g, ''), fechaNac: fn, mods });
+    }
+    if (errAseg) { exc(errAseg); continue; }
+    if (!aseg.length) { exc('FALTA_ASEGURADO_1'); continue; }
+    // tarifa: congelada (año y mes elegidos) o la del año de expedición
+    const cong = txt(get(r, 'TARIFA CONGELADA')).toUpperCase() === 'SI';
+    let anio, mes;
+    if (cong) {
+      anio = parseInt(get(r, 'TARIFA AÑO'), 10); mes = parseInt(get(r, 'TARIFA MES'), 10);
+      if (!anio || !mes || mes < 1 || mes > 12) { exc('FALTA_AÑO_O_MES_TARIFA'); continue; }
+    } else { anio = parseInt(fexp.slice(0, 4), 10); mes = parseInt(fexp.slice(5, 7), 10); }
+    const sel = _tcVersionPara(producto, anio, mes);
+    if (!sel) { exc('SIN_TABLA_PARA_AÑO_MES', { anio, mes }); continue; }
+    const primaAct = Number(get(r, 'PRIMA ACTUAL SIN IVA'));
+    if (!isFinite(primaAct) || primaAct <= 0) { exc('FALTA_PRIMA_ACTUAL_SIN_IVA'); continue; }
+    // precio esperado sin IVA y con IVA por producto
+    let esperadaSin = null, primaCon = null;
+    const edadEn = fn => window.MotorProducto.edadEnFecha(fn, fexp);
+    if (producto === 'SPTI') {
+      const pl = /PREFER/.test(plan) ? 'PREFERENCIAL' : /CL[AÁ]SIC/.test(plan) ? 'CLASICO' : null;
+      if (!pl) { exc('PLAN_NO_RECONOCIDO', { plan }); continue; }
+      let suma = 0, con = 0, falla = false;
+      aseg.forEach(a => {
+        const t = sel.tablas.SPTI_SIN_IVA[pl] && sel.tablas.SPTI_SIN_IVA[pl][rangoSPTI(edadEn(a.fechaNac))];
+        if (!t || t[CAMPO[per]] === undefined) falla = true;
+        else { suma += t[CAMPO[per]]; con += Math.round(t[CAMPO[per]] * 1.05); }
+      });
+      if (falla) { exc('SIN_TARIFA_PARA_EL_CASO'); continue; }
+      esperadaSin = suma; primaCon = con;
+    } else if (producto === 'SPD') {
+      const t = sel.tablas.SPD && sel.tablas.SPD.sinIVA;
+      if (!t || t[per] === undefined) { exc('SIN_TARIFA_PARA_EL_CASO'); continue; }
+      esperadaSin = t[per]; primaCon = Math.round(t[per] * 1.05);
+    } else if (producto === 'PSM') {
+      let total = 0, falla = false;
+      aseg.forEach(a => {
+        const e = edadEn(a.fechaNac); const m = a.mods.join(';');
+        const pr = window.MotorProducto.calcularPrecioPSM({ edad: e, emd: /EMD/.test(m), altoCosto: /ALTO_COSTO/.test(m), cirugia: /CIRUGIA/.test(m), maternidad: /MATERNIDAD/.test(m), periodicidad: per }, sel.tablas);
+        if (!pr) falla = true; else total += pr.valor;
+      });
+      if (falla) { exc('SIN_TARIFA_PARA_EL_CASO'); continue; }
+      primaCon = total; esperadaSin = Math.round(total / 1.05);
+    } else { // PAC60
+      let total = 0, falla = false;
+      aseg.forEach(a => {
+        const e = edadEn(a.fechaNac);
+        if (e < 60 || e > 79) { falla = 'PAC60_FUERA_DE_EDAD'; return; }
+        const pr = window.MotorProducto.calcularPrecioPAC60({ edad: e, conAnexo: a.mods.includes('ANEXO'), periodicidad: per, contexto: 'VENTA_NUEVA' }, sel.tablas);
+        if (!pr) falla = 'SIN_TARIFA_PARA_EL_CASO'; else total += pr.valor;
+      });
+      if (falla) { exc(typeof falla === 'string' ? falla : 'SIN_TARIFA_PARA_EL_CASO'); continue; }
+      primaCon = total; esperadaSin = Math.round(total / 1.05);
+    }
+    if (Math.abs(primaAct - esperadaSin) > 1) { exc('PRIMA_NO_COINCIDE_TABLA', { archivo: primaAct, esperada: esperadaSin }); continue; }
+    // registro listo para confirmarImportVol
+    const tit = aseg[0];
+    const modsLabel = mods => ['Básico'].concat(Object.keys(ETIQ).filter(k => mods.includes(k)).map(k => ETIQ[k]));
+    _volImportData.push({
+      _row: i, poliza, producto, plan, planRaw: plan, periodicidad: per,
+      fechaExp: fexp, fecha: fexp,
+      tomadorNombre: tomNom, tomadorDoc: txt(get(r, 'TOMADOR DOC')).replace(/\D/g, ''),
+      aseguradoNombre: tit.nombre, aseguradoDoc: tit.doc, fechaNac: tit.fechaNac || '',
+      telefono: txt(get(r, 'TELÉFONO')), correo: txt(get(r, 'CORREO')), ciudad: txt(get(r, 'CIUDAD')),
+      prima: primaCon, tarifaCongelada: cong, anioTarifa: cong ? anio : null,
+      modulos: producto === 'PSM' ? modsLabel(tit.mods) : [],
+      conAnexo: producto === 'PAC60' ? tit.mods.includes('ANEXO') : false,
+      aseguradosImport: aseg.slice(1).map(a => ({ nombre: a.nombre, tipoDoc: a.tipoDoc, doc: a.doc, fechaNac: a.fechaNac || '',
+        modulos: producto === 'PSM' ? modsLabel(a.mods) : [], conAnexo: producto === 'PAC60' ? a.mods.includes('ANEXO') : false })),
+    });
+  }
+  return { importadas: _volImportData.length, excepciones: _volImportExcepciones.length };
+}
+
 function detectarProductoVol(planStr) {
   const p = String(planStr || '').toUpperCase();
   if (/SPD|PARA DOS|SALUD PARA DOS/.test(p))               return 'SPD';
@@ -23967,7 +24082,9 @@ function procesarVolSheet(sheetName) {
 
     _volImportData = [];
     _volImportExcepciones = [];
-    for (let i = headerIdx + 1; i < rows.length; i++) {
+    const _esV8 = (rows[headerIdx] || []).some(h => String(h || '').trim().toUpperCase() === 'ASEG1 NOMBRE');
+    if (_esV8) _parseVolV8(rows, headerIdx);
+    for (let i = headerIdx + 1; !_esV8 && i < rows.length; i++) {
       const row = rows[i] || [];
       if (row.every(c => !String(c||'').trim())) continue;
 
@@ -24147,6 +24264,9 @@ function confirmarImportVol() {
         tarifaCongelada: !!v.tarifaCongelada,
         anioTarifa: v.tarifaCongelada ? (v.anioTarifa || parseInt(String(v.fechaExp || '').slice(0, 4), 10) || null) : null,
         origenImport: true,
+        modulos: v.modulos || [],
+        conAnexo: !!v.conAnexo,
+        aseguradosImport: v.aseguradosImport || [],
     });
 
     if (polizaKey) claveExistente.add(claveKey);
