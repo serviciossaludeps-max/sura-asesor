@@ -13038,7 +13038,7 @@ function renderPagoMes() {
 
   // ── Etiquetas de fechas de pago ───────────────────────────────────────
   document.getElementById('pmFecha15Label').textContent = `15 de ${mesNombre} ${anioPago}`;
-  document.getElementById('pmFecha30Label').textContent = `30 de ${mesNombre} ${anioPago}`;
+  document.getElementById('pmFecha30Label').textContent = `${Math.min(30, new Date(anioPago, mesPago, 0).getDate())} de ${mesNombre} ${anioPago}`;
 
   // ═══════════════════════════════════════════════════════════════════
   // BLOQUE 1: COMISIÓN PBS
@@ -13141,8 +13141,8 @@ function renderPagoMes() {
   const comPcts = { SPTI: COM_SPTI_PCT, SPD: COM_SPD_PCT, PSM: null, PAC60: null };
 
   // Recolectar todos los pagos de voluntarios registrados en el mes seleccionado
-  const pagosQ1 = []; // 1–10
-  const pagosQ2 = []; // 11–20
+  const pagosQ1 = []; // corte 26 al 10 → pago día 15
+  const pagosQ2 = []; // corte 11 al 25 → pago día 30
 
   stateNow.ventas.filter(v => volProductos.includes(v.producto)).forEach(venta => {
     const ventaPagos = pagos[venta.id] || [];
@@ -13152,11 +13152,11 @@ function renderPagoMes() {
       const fechaStr = pago.fecha.length > 10 ? pago.fecha.slice(0, 10) : pago.fecha;
       const fechaPago = new Date(fechaStr + 'T12:00:00');
       if (isNaN(fechaPago)) return;
-      if (fechaPago.getMonth() + 1 !== mesPago || fechaPago.getFullYear() !== anioPago) return;
+      const qv = _quincenaVolDePago(fechaStr);
+      if (!qv || qv.mes !== mesPago || qv.anio !== anioPago) return;
       const dia = fechaPago.getDate();
-      const entry = { venta, pago, dia };
-      if (dia >= 1 && dia <= 10) pagosQ1.push(entry);
-      else if (dia >= 11 && dia <= 20) pagosQ2.push(entry);
+      const entry = { venta, pago, dia, q: qv.q };
+      if (qv.q === 1) pagosQ1.push(entry); else pagosQ2.push(entry);
     });
   });
 
@@ -13190,7 +13190,7 @@ function renderPagoMes() {
       const nombre = tc(v.tomadorNombre || v.nombre || '—');
       const planStr = (planLabel[v.plan] || v.plan || '') + (v.periodicidad ? ' · ' + (perLabel[v.periodicidad] || v.periodicidad) : '');
       const prima = p.prima || v.prima || 0;
-      const com = p.comision || calcComVol(v, prima);
+      const com = (p.comision !== undefined && p.comision !== null) ? p.comision : calcComVol(v, prima);
       totalCom += com;
       const pct = v.producto === 'SPTI' ? '7%' : v.producto === 'SPD' ? '8%' : (v.comPct ? v.comPct + '%' : '—');
       const prodColor = { SPTI:'chip-teal', SPD:'chip-purple', PSM:'chip-blue', PAC60:'chip-green' }[v.producto] || 'chip-blue';
@@ -23831,6 +23831,19 @@ async function previewImportVol(event) {
 function reloadVolSheet() {
   const hoja = document.getElementById('importVolHojaSelect').value;
   if (_volImportWB && hoja) procesarVolSheet(hoja);
+}
+
+// ── Corte de comisiones de voluntarios (SURA, validado con recaudo) ──
+// Pago del 26 de un mes al 10 del siguiente → 1ª quincena del día 15 del mes en que termina el corte.
+// Pago del 11 al 25 → 2ª quincena del día 30 (o último día si el mes no tiene 30).
+function _quincenaVolDePago(fechaStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fechaStr || '');
+  if (!m) return null;
+  let anio = +m[1], mes = +m[2]; const d = +m[3];
+  if (d >= 26) { mes += 1; if (mes > 12) { mes = 1; anio += 1; } return { mes, anio, q: 1, diaPago: 15 }; }
+  if (d <= 10) return { mes, anio, q: 1, diaPago: 15 };
+  const ultimo = new Date(anio, mes, 0).getDate();
+  return { mes, anio, q: 2, diaPago: Math.min(30, ultimo) };
 }
 
 // ── Bloque 1 importador: validación de tarifa congelada (fase 4) y reversión ──
