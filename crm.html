@@ -4835,7 +4835,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
           <div class="card" style="margin-bottom:20px;">
             <div class="card-title">Paso 1 — Selecciona tu archivo Excel de Voluntarios</div>
             <div style="margin-bottom:16px;font-size:13px;color:var(--text-muted);">
-              Puede ser cualquier archivo Excel con una hoja que contenga columnas de póliza, nombre, plan y fecha. El sistema detectará las columnas automáticamente.
+              Usa la plantilla <strong>Plantilla_Voluntarios_v8c</strong> (botón de descarga). Una fila por póliza, hasta 3 asegurados. Las columnas obligatorias están marcadas en la plantilla.
             </div>
             <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
               <label style="cursor:pointer;">
@@ -4895,28 +4895,29 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
 
           <!-- Mapeo columnas voluntarios -->
           <div class="card" style="margin-top:24px;">
-            <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="17" y2="22" /> <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" /></svg> Mapeo de columnas Voluntarios — Excel → App</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:12.5px;color:var(--text-muted);line-height:2;">
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg> <strong style="color:var(--text)">PÓLIZA / NO. PÓLIZA</strong> → No. de póliza</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></svg> <strong style="color:var(--text)">FECHA</strong> → Fecha de venta</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg> <strong style="color:var(--text)">TOMADOR / NOMBRE</strong> → Nombre tomador</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg> <strong style="color:var(--text)">DOCUMENTO / DOC</strong> → Documento tomador</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg> <strong style="color:var(--text)">ASEGURADO</strong> → Nombre asegurado (SPD Plus)</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg> <strong style="color:var(--text)">DOC ASEGURADO</strong> → Documento asegurado</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" /> <path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z" /> <path d="M3 5a2 2 0 0 0 2 2h3" /> <path d="M3 3v13a2 2 0 0 0 2 2h3" /></svg> <strong style="color:var(--text)">PLAN</strong> → Detecta SPTI/SPD Plus/PSM/60+</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></svg> <strong style="color:var(--text)">PERIODICIDAD</strong> → Mensual/Trimestral…</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" /> <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" /> <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" /></svg> <strong style="color:var(--text)">VALOR / PRIMA</strong> → Prima mensual</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></svg> <strong style="color:var(--text)">TELÉFONO / CEL</strong> → Teléfono</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg> <strong style="color:var(--text)">CORREO / EMAIL</strong> → Correo electrónico</span>
-              <span><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /> <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /> <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /> <path d="M10 6h4" /> <path d="M10 10h4" /> <path d="M10 14h4" /> <path d="M10 18h4" /></svg> <strong style="color:var(--text)">CIUDAD / MUNICIPIO</strong> → Ciudad</span>
+            <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="17" y2="22" /> <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" /></svg> Columnas de la plantilla Voluntarios v8c</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:12.5px;color:var(--text-muted);line-height:1.9;">
+              <span><strong style="color:var(--text)">POLIZA</strong> → número de póliza SURA (sin ramo)</span>
+              <span><strong style="color:var(--text)">PRODUCTO</strong> → SPTI, SPD, PSM o PAC60 (obligatorio)</span>
+              <span><strong style="color:var(--text)">PLAN</strong> → PREFERENCIAL, CLASICO, SALUD PARA DOS PLUS, MODULAR o PLAN 60+</span>
+              <span><strong style="color:var(--text)">PERIODICIDAD</strong> → MENSUAL, TRIMESTRAL, SEMESTRAL o ANUAL</span>
+              <span><strong style="color:var(--text)">FECHA EXPEDICIÓN</strong> → fecha de afiliación (ancla de los ciclos)</span>
+              <span><strong style="color:var(--text)">TOMADOR NOMBRE / TIPO DOC / DOC</strong> → datos del tomador</span>
+              <span><strong style="color:var(--text)">ASEG1, ASEG2, ASEG3</strong> → hasta 3 asegurados: nombre, tipo doc, doc, fecha de nacimiento y módulos o anexo</span>
+              <span><strong style="color:var(--text)">MÓDULOS/ANEXO</strong> → PSM: EMD; ALTO_COSTO; CIRUGIA; MATERNIDAD. PAC60: ANEXO</span>
+              <span><strong style="color:var(--text)">TARIFA CONGELADA</strong> → SI o NO. Con SI, indica TARIFA AÑO y TARIFA MES</span>
+              <span><strong style="color:var(--text)">PRIMA ACTUAL SIN IVA</strong> → prima del periodo, sin IVA (tolerancia de 1 peso)</span>
+              <span><strong style="color:var(--text)">ORIGEN</strong> → PROPIA o HEREDADA (obligatorio). Las heredadas no suman a producción ni presupuesto</span>
+              <span><strong style="color:var(--text)">FECHA CORTE</strong> → fecha de corte del reporte o de la declaración</span>
+              <span><strong style="color:var(--text)">TELÉFONO, CORREO, CIUDAD</strong> → opcionales</span>
             </div>
             <div style="margin-top:12px;font-size:12px;color:var(--text-muted);background:var(--surface2);border-radius:8px;padding:12px;line-height:1.8;">
-              <strong style="color:var(--teal);"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></svg> Detección automática de producto:</strong><br>
-              • Si el plan contiene <strong>CLASICO, CLÁSICO, PREFERENCIAL, SPTI, INTEGRAL</strong> → se registra como <strong>SPTI</strong><br>
-              • Si contiene <strong>SPD, PARA DOS, SALUD PARA DOS, PLUS</strong> → se registra como <strong>SPD Plus</strong><br>
-              • Si contiene <strong>MODULAR, PSM</strong> → se registra como <strong>Plan Modular</strong><br>
-              • Si contiene <strong>60+, PAC60, COMPLEMENTARIO</strong> → se registra como <strong>Plan 60+</strong><br>
-              • Si no se detecta, queda como <strong>SPTI</strong> por defecto — puedes editarlo después
+              <strong style="color:var(--teal);">Reglas de validación:</strong><br>
+              • <strong>Producto obligatorio:</strong> no se asigna ninguno por defecto. Valores válidos: SPTI, SPD, PSM, PAC60.<br>
+              • Las filas sin producto, plan, periodicidad, origen o prima válida pasan a <strong>excepciones</strong>: no se importan, y el motivo aparece en la consola (F12).<br>
+              • Prima sin IVA: se compara con la tabla del año de expedición (o de la tarifa congelada), con tolerancia de 1 peso.<br>
+              • PSM y PAC60 se calculan por asegurado con sus módulos y anexos. PAC60 solo para venta nueva entre 60 y 79 años.<br>
+              • Los pagos se cargan desde la hoja PAGOS en una fase posterior.
             </div>
           </div>
         </div>
