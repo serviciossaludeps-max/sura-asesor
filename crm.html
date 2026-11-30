@@ -19295,7 +19295,7 @@ function _comisionVisibleVenta(v) {
 }
 function registrarPago(ventaId, fechaPago) {
   { const _vg = (getState().ventas || []).find(x => x.id === ventaId);
-    if (_vg && _vg._importadoSura) {
+    if (_vg && _esImportadaOHeredada(_vg)) {
       const _ads = _aseguradosGrupo(_vg);
       // SPD no calcula comisión por asegurado (tarifa fija): no exige fechas de nacimiento.
       // Para los demás, la fecha del titular puede estar en el asegurado principal.
@@ -24141,6 +24141,118 @@ function procesarVolSheet(sheetName) {
   }
 }
 
+// ── Bloque 2b-2 · pagos reales desde la hoja PAGOS (autorizado PO 30-nov-2026) ──
+// Usa registrarPago con la fecha de pago de SURA. Valida antes de escribir y restaura si el periodo no coincide.
+function _pagoFechaIso(x) {
+  if (x === null || x === undefined || x === '') return null;
+  if (typeof x === 'number') return new Date(Math.round((x - 25569) * 86400 * 1000)).toISOString().slice(0, 10);
+  const t = String(x).trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  return null;
+}
+function _pagoNum(x) {
+  if (typeof x === 'number') return x;
+  const n = Number(String(x === null || x === undefined ? '' : x).replace(/[^\d.-]/g, ''));
+  return isFinite(n) ? n : NaN;
+}
+function _volPagosLeerHoja(wb) {
+  if (!wb) return { filas: [], error: null };
+  const nombre = wb.SheetNames.find(n => String(n).trim().toUpperCase() === 'PAGOS');
+  if (!nombre) return { filas: [], error: null };
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[nombre], { header: 1, defval: '', raw: true });
+  const hi = rows.findIndex(r => String(r[0] || '').trim().toUpperCase() === 'POLIZA');
+  if (hi < 0) return { filas: [], error: 'La hoja PAGOS no tiene el encabezado POLIZA.' };
+  const h = rows[hi].map(x => String(x || '').trim().toUpperCase());
+  const c = { P: h.indexOf('POLIZA'), F: h.indexOf('FECHA PAGO (SURA)'), D: h.indexOf('PERIODO DESDE'), H: h.indexOf('PERIODO HASTA'), V: h.indexOf('VALOR SIN IVA'), I: h.indexOf('IVA'), R: h.indexOf('RECIBO SURA') };
+  const faltan = Object.keys(c).filter(k => c[k] < 0);
+  if (faltan.length) return { filas: [], error: 'La hoja PAGOS no tiene todas las columnas obligatorias.' };
+  const filas = [];
+  for (let i = hi + 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!String(r[c.P] || '').trim()) continue;
+    filas.push({ fila: i + 1, poliza: String(r[c.P]).trim(), fecha: _pagoFechaIso(r[c.F]), desde: _pagoFechaIso(r[c.D]), hasta: _pagoFechaIso(r[c.H]), valorSinIva: _pagoNum(r[c.V]), iva: _pagoNum(r[c.I]), recibo: String(r[c.R] || '').trim() });
+  }
+  return { filas, error: null };
+}
+function _volPagosValidar(filas) {
+  const ok = [], exc = [];
+  filas.forEach(f => {
+    const no = (m) => exc.push(Object.assign({}, f, { motivo: m }));
+    if (!f.fecha) return no('FECHA_PAGO_INVALIDA');
+    if (!f.desde || !f.hasta) return no('PERIODO_INVALIDO');
+    if (!(f.valorSinIva > 0) || isNaN(f.iva)) return no('VALOR_O_IVA_INVALIDO');
+    if (Math.abs(Math.round(f.valorSinIva * 0.05) - f.iva) > 1) return no('IVA_NO_COINCIDE_CON_5_POR_CIENTO');
+    const key = String(f.poliza).trim().toUpperCase();
+    const cand = (getState().ventas || []).filter(v => String(v.poliza || '').trim().toUpperCase() === key);
+    if (!cand.length) return no('POLIZA_NO_EXISTE_EN_CRM');
+    if (cand.length > 1) return no('POLIZA_DUPLICADA_EN_CRM');
+    const v = cand[0];
+    if ((getPagos()[v.id] || []).some(p => p.periodoDesde === f.desde)) return no('CUOTA_YA_REGISTRADA');
+    const rt = resolverTarifaPeriodo(v, f.desde);
+    if (!rt || rt.estado === 'BLOQUEADO' || rt.valor === null || rt.valor === undefined) return no('TARIFA_BLOQUEADA: ' + ((rt && rt.motivo) || 'sin tarifa'));
+    const total = f.valorSinIva + f.iva;
+    if (Math.abs(rt.valor - total) > 1) return no('VALOR_NO_COINCIDE_CON_TARIFA: CRM ' + rt.valor + ' / hoja ' + total);
+    ok.push(Object.assign({}, f, { ventaId: v.id }));
+  });
+  return { ok, exc };
+}
+function _volPagosAplicar(ok) {
+  const res = { registrados: [], exc: [] };
+  const grupos = {};
+  ok.forEach(f => { (grupos[f.ventaId] = grupos[f.ventaId] || []).push(f); });
+  Object.keys(grupos).forEach(vid => {
+    const filasV = grupos[vid].slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.desde.localeCompare(b.desde));
+    for (const f of filasV) {
+      if ((getPagos()[vid] || []).some(p => p.periodoDesde === f.desde)) { res.exc.push(Object.assign({}, f, { motivo: 'CUOTA_YA_REGISTRADA' })); continue; }
+      const antes = JSON.parse(JSON.stringify(getPagos()[vid] || []));
+      let msg = '', nuevo = null;
+      const prevToast = window.showToast;
+      window.showToast = (m) => { msg = m; };
+      registrarPago.ultimoBloqueo = null;
+      try { nuevo = registrarPago(vid, f.fecha); }
+      catch (e) { msg = 'ERROR: ' + e.message; }
+      finally { window.showToast = prevToast; }
+      if (!nuevo) {
+        const motivo = (registrarPago.ultimoBloqueo && registrarPago.ultimoBloqueo.motivo) || msg || 'sin detalle';
+        res.exc.push(Object.assign({}, f, { motivo: 'NO_REGISTRADO: ' + motivo }));
+        break; // no seguir con las cuotas posteriores de esta póliza
+      }
+      if (nuevo.periodoDesde !== f.desde) {
+        const t = getPagos(); t[vid] = antes; setPagos(t);
+        res.exc.push(Object.assign({}, f, { motivo: 'PERIODO_NO_COINCIDE: CRM ' + nuevo.periodoDesde + ' / hoja ' + f.desde }));
+        break;
+      }
+      res.registrados.push(Object.assign({}, f, { comision: nuevo.comision }));
+    }
+  });
+  return res;
+}
+function _volPagosHojaFlujo() {
+  if (!_volImportWB) return;
+  const leido = _volPagosLeerHoja(_volImportWB);
+  if (leido.error) { showToast(leido.error); return; }
+  if (!leido.filas.length) return;
+  const val = _volPagosValidar(leido.filas);
+  const lineas = val.exc.slice(0, 15).map(e => 'Fila ' + e.fila + ' · ' + e.poliza + ' · ' + e.motivo).join('\n');
+  const resumen = 'Hoja PAGOS: ' + leido.filas.length + ' fila(s). Válidas: ' + val.ok.length + '. Excepciones: ' + val.exc.length + '.\n\n' + lineas + (val.exc.length > 15 ? '\n…' : '') + '\n\nLa fecha de cada pago es la de SURA. Se guardará un respaldo que se puede revertir.';
+  if (!val.ok.length) { alert(resumen); return; }
+  if (!confirm(resumen + '\n\n¿Aplicar las filas válidas?')) return;
+  const frase = prompt('Escribe exactamente: APLICAR PAGOS VOLUNTARIOS');
+  if (frase !== 'APLICAR PAGOS VOLUNTARIOS') { showToast('Frase incorrecta: no se aplicó ningún pago'); return; }
+  window._volPagosRespaldo = JSON.parse(JSON.stringify(getPagos()));
+  const res = _volPagosAplicar(val.ok);
+  window._volPagosUltimoResultado = res;
+  const totalExc = val.exc.length + res.exc.length;
+  showToast(res.registrados.length + ' pago(s) registrado(s) · ' + totalExc + ' excepción(es). Para revertir: revertirPagosVol()');
+  if (totalExc) console.table(val.exc.concat(res.exc).map(e => ({ fila: e.fila, poliza: e.poliza, motivo: e.motivo })));
+}
+function revertirPagosVol() {
+  if (!window._volPagosRespaldo) { showToast('No hay respaldo de pagos para revertir'); return; }
+  setPagos(window._volPagosRespaldo);
+  showToast('Pagos restaurados al respaldo previo al bloque 2b-2');
+}
+
 function confirmarImportVol() {
   if (!_volImportData.length) { showToast('No hay datos para importar'); return; }
 
@@ -24231,6 +24343,7 @@ function confirmarImportVol() {
   let msg = `${agregados} voluntario(s) importado(s)`;
   if (duplicados) msg += ` · ${duplicados} duplicado(s) omitido(s)`;
   showToast(msg);
+  _volPagosHojaFlujo();
   navigate('voluntarios');
 }
 
