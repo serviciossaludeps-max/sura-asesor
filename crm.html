@@ -4835,7 +4835,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
           <div class="card" style="margin-bottom:20px;">
             <div class="card-title">Paso 1 — Selecciona tu archivo Excel de Voluntarios</div>
             <div style="margin-bottom:16px;font-size:13px;color:var(--text-muted);">
-              Usa la plantilla <strong>Plantilla_Voluntarios_v8c</strong> (botón de descarga). Una fila por póliza, hasta 3 asegurados. Las columnas obligatorias están marcadas en la plantilla.
+              Usa la plantilla <strong>Plantilla_Voluntarios_v8d</strong> (botón de descarga). Una fila por póliza, hasta 3 asegurados. Las columnas obligatorias están marcadas en la plantilla.
             </div>
             <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
               <label style="cursor:pointer;">
@@ -4895,7 +4895,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
 
           <!-- Mapeo columnas voluntarios -->
           <div class="card" style="margin-top:24px;">
-            <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="17" y2="22" /> <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" /></svg> Columnas de la plantilla Voluntarios v8c</div>
+            <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="17" y2="22" /> <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" /></svg> Columnas de la plantilla Voluntarios v8d</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:12.5px;color:var(--text-muted);line-height:1.9;">
               <span><strong style="color:var(--text)">POLIZA</strong> → número de póliza SURA (sin ramo)</span>
               <span><strong style="color:var(--text)">PRODUCTO</strong> → SPTI, SPD, PSM o PAC60 (obligatorio)</span>
@@ -4907,6 +4907,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
               <span><strong style="color:var(--text)">MÓDULOS/ANEXO</strong> → PSM: EMD; ALTO_COSTO; CIRUGIA; MATERNIDAD. PAC60: ANEXO</span>
               <span><strong style="color:var(--text)">TARIFA CONGELADA</strong> → SI o NO. Con SI, indica TARIFA AÑO y TARIFA MES</span>
               <span><strong style="color:var(--text)">PRIMA ACTUAL SIN IVA</strong> → prima del periodo, sin IVA (tolerancia de 1 peso)</span>
+              <span><strong style="color:var(--text)">GENERA COMISIÓN</strong> → en la hoja PAGOS: SI o NO por cuota (obligatorio)</span>
               <span><strong style="color:var(--text)">ORIGEN</strong> → PROPIA o HEREDADA (obligatorio). Las heredadas no suman a producción ni presupuesto</span>
               <span><strong style="color:var(--text)">FECHA CORTE</strong> → fecha de corte del reporte o de la declaración</span>
               <span><strong style="color:var(--text)">TELÉFONO, CORREO, CIUDAD</strong> → opcionales</span>
@@ -18956,7 +18957,7 @@ function migrarComisionPagosSinIVA() {
         const base = _baseComVol(v); // prima sin IVA
         arr.forEach(p => {
           const correcto = Math.round(base * pct);
-          if (p.comision !== correcto) {
+          if (p.comision !== correcto && p.generaComision !== false) {
             p.comision = correcto;
             corregidos++;
           }
@@ -19293,7 +19294,8 @@ function _comisionVisibleVenta(v) {
   }
   return guardada;
 }
-function registrarPago(ventaId, fechaPago) {
+function registrarPago(ventaId, fechaPago, opts) {
+  const generaComision = !(opts && opts.generaComision === false); // bloque 2c: sin opción = SI (comportamiento actual)
   { const _vg = (getState().ventas || []).find(x => x.id === ventaId);
     if (_vg && _esImportadaOHeredada(_vg)) {
       const _ads = _aseguradosGrupo(_vg);
@@ -19352,8 +19354,9 @@ function registrarPago(ventaId, fechaPago) {
     periodoDesde,
     periodoHasta,
     prima,
-    comision,
-    ...(_cg ? { comisionDetalle: _cg.detalle } : {}),
+    comision: generaComision ? comision : 0,
+    generaComision,
+    ...(_cg && generaComision ? { comisionDetalle: _cg.detalle } : {}),
   };
 
   const pagos = getPagos();
@@ -23702,7 +23705,7 @@ async function descargarPlantillaPBS() {
 }
 
 // Descarga la plantilla v8b (con fórmulas, listas e instrucciones). Debe estar en la misma carpeta que crm.html.
-const PLANTILLA_VOL_ARCHIVO = 'Plantilla_Voluntarios_v8c.xlsx';
+const PLANTILLA_VOL_ARCHIVO = 'Plantilla_Voluntarios_v8d.xlsx';
 async function descargarPlantillaVol() {
   try {
     const r = await fetch(PLANTILLA_VOL_ARCHIVO, { cache: 'no-cache' });
@@ -24164,14 +24167,14 @@ function _volPagosLeerHoja(wb) {
   const hi = rows.findIndex(r => String(r[0] || '').trim().toUpperCase() === 'POLIZA');
   if (hi < 0) return { filas: [], error: 'La hoja PAGOS no tiene el encabezado POLIZA.' };
   const h = rows[hi].map(x => String(x || '').trim().toUpperCase());
-  const c = { P: h.indexOf('POLIZA'), F: h.indexOf('FECHA PAGO (SURA)'), D: h.indexOf('PERIODO DESDE'), H: h.indexOf('PERIODO HASTA'), V: h.indexOf('VALOR SIN IVA'), I: h.indexOf('IVA'), R: h.indexOf('RECIBO SURA') };
+  const c = { P: h.indexOf('POLIZA'), F: h.indexOf('FECHA PAGO (SURA)'), D: h.indexOf('PERIODO DESDE'), H: h.indexOf('PERIODO HASTA'), V: h.indexOf('VALOR SIN IVA'), I: h.indexOf('IVA'), R: h.indexOf('RECIBO SURA'), G: h.indexOf('GENERA COMISIÓN') };
   const faltan = Object.keys(c).filter(k => c[k] < 0);
   if (faltan.length) return { filas: [], error: 'La hoja PAGOS no tiene todas las columnas obligatorias.' };
   const filas = [];
   for (let i = hi + 1; i < rows.length; i++) {
     const r = rows[i];
     if (!String(r[c.P] || '').trim()) continue;
-    filas.push({ fila: i + 1, poliza: String(r[c.P]).trim(), fecha: _pagoFechaIso(r[c.F]), desde: _pagoFechaIso(r[c.D]), hasta: _pagoFechaIso(r[c.H]), valorSinIva: _pagoNum(r[c.V]), iva: _pagoNum(r[c.I]), recibo: String(r[c.R] || '').trim() });
+    filas.push({ fila: i + 1, poliza: String(r[c.P]).trim(), fecha: _pagoFechaIso(r[c.F]), desde: _pagoFechaIso(r[c.D]), hasta: _pagoFechaIso(r[c.H]), valorSinIva: _pagoNum(r[c.V]), iva: _pagoNum(r[c.I]), recibo: String(r[c.R] || '').trim(), genera: String(r[c.G] || '').trim().toUpperCase() });
   }
   return { filas, error: null };
 }
@@ -24179,6 +24182,7 @@ function _volPagosValidar(filas) {
   const ok = [], exc = [];
   filas.forEach(f => {
     const no = (m) => exc.push(Object.assign({}, f, { motivo: m }));
+    if (f.genera !== 'SI' && f.genera !== 'NO') return no('GENERA_COMISION_INVALIDO');
     if (!f.fecha) return no('FECHA_PAGO_INVALIDA');
     if (!f.desde || !f.hasta) return no('PERIODO_INVALIDO');
     if (!(f.valorSinIva > 0) || isNaN(f.iva)) return no('VALOR_O_IVA_INVALIDO');
@@ -24210,7 +24214,7 @@ function _volPagosAplicar(ok) {
       const prevToast = window.showToast;
       window.showToast = (m) => { msg = m; };
       registrarPago.ultimoBloqueo = null;
-      try { nuevo = registrarPago(vid, f.fecha); }
+      try { nuevo = registrarPago(vid, f.fecha, { generaComision: f.genera === 'SI' }); }
       catch (e) { msg = 'ERROR: ' + e.message; }
       finally { window.showToast = prevToast; }
       if (!nuevo) {
