@@ -10610,7 +10610,7 @@ function getVentasPBSCompensado(mesIdx, anio) {
   if (!ventana) return [];
   return state.ventas.filter(v => {
     if (v.producto !== 'PBS') return false;
-    if (v._importadoSura) return false; // excluir polizas importadas desde cartera SURA
+    if (_esImportadaOHeredada(v)) return false; // excluir polizas importadas desde cartera SURA
     const d = new Date((v.fecha || '') + 'T12:00:00');
     return d >= ventana.inicio && d <= ventana.fin;
   });
@@ -11290,7 +11290,7 @@ function getVentas2026(month) {
   return state.ventas.filter(v => {
     // Excluir polizas importadas desde cartera SURA — son de años anteriores
     // y no deben contar en KPIs ni conteos de producción del año actual
-    if (v._importadoSura) return false;
+    if (_esImportadaOHeredada(v)) return false;
     // OP F2b: un reingreso no suma en producción/presupuesto (sí suma en cartera)
     if (_esReingresoVenta(v)) return false;
     // Fallback: si fecha está vacía o es inválida, usar fechaExp
@@ -11436,14 +11436,14 @@ async function _bannerIACargar() {
   const PRODS_VOL = ['SPTI', 'SPD', 'PSM', 'PAC60'];
   const en7 = new Date(hoy); en7.setDate(hoy.getDate() + 7);
   const porVencer = (s.ventas || []).filter(v => {
-    if (!PRODS_VOL.includes(v.producto) || v._importadoSura) return false;
+    if (!PRODS_VOL.includes(v.producto) || _esImportadaOHeredada(v)) return false;
     const pv = typeof calcProxVencimiento === 'function'
       ? calcProxVencimiento(v.fechaExp, v.periodicidad, v.id) : null;
     return pv && pv >= hoy && pv <= en7;
   }).length;
 
   const enMora = (s.ventas || []).filter(v => {
-    if (!PRODS_VOL.includes(v.producto) || v._importadoSura) return false;
+    if (!PRODS_VOL.includes(v.producto) || _esImportadaOHeredada(v)) return false;
     const est = getCarteraEstado(v, pagos);
     return est && ['MORA', 'SUSPENDIDO'].includes(est.estado);
   }).length;
@@ -11451,8 +11451,8 @@ async function _bannerIACargar() {
   // Ventas del mes
   const mesStr   = hoy.toISOString().slice(0, 7);
   const ventasPBS  = typeof getVentasByProduct === 'function' ? getVentasByProduct(mesActual, 'PBS').length : 0;
-  const ventasSPTI = (s.ventas || []).filter(v => v.producto === 'SPTI'  && !v._importadoSura && (v.fecha || '').startsWith(mesStr)).length;
-  const ventasSPD  = (s.ventas || []).filter(v => v.producto === 'SPD'   && !v._importadoSura && (v.fecha || '').startsWith(mesStr)).length;
+  const ventasSPTI = (s.ventas || []).filter(v => v.producto === 'SPTI'  && !_esImportadaOHeredada(v) && (v.fecha || '').startsWith(mesStr)).length;
+  const ventasSPD  = (s.ventas || []).filter(v => v.producto === 'SPD'   && !_esImportadaOHeredada(v) && (v.fecha || '').startsWith(mesStr)).length;
   const metaPBS    = (s.config?.pbs  || [])[mesActual] || 0;
   const metaSPTI   = (s.config?.spti || [])[mesActual] || 0;
   const metaSPD    = (s.config?.spd  || [])[mesActual] || 0;
@@ -11535,7 +11535,7 @@ function renderInicio() {
 
   // KPI voluntarios acumulados
   const accVol = ['SPTI','SPD','PSM','PAC60'].reduce((s2, prod) =>
-    s2 + s.ventas.filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto === prod && parseFechaLocal(v.fecha).getFullYear() === AÑO_ACTUAL).length, 0);
+    s2 + s.ventas.filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto === prod && parseFechaLocal(v.fecha).getFullYear() === AÑO_ACTUAL).length, 0);
   const elVol = document.getElementById('inicioKpiVol');
   if (elVol) elVol.textContent = accVol;
 
@@ -11551,7 +11551,7 @@ function renderInicio() {
   // KPI vencidos cartera voluntarios (VENCIDO = día 1-30, antes de mora real)
   const pagosState = window.__FB_CACHE__?.pagos || {};
   const enVencido = s.ventas.filter(v => {
-    if (v._importadoSura || v.producto === 'PBS') return false;
+    if (_esImportadaOHeredada(v) || v.producto === 'PBS') return false;
     const est = getCarteraEstado(v, pagosState);
     return est && est.estado === 'VENCIDO';
   }).length;
@@ -11622,7 +11622,7 @@ function renderAgendaDiaria() {
   // ── 3. PÓLIZAS QUE VENCEN ESTA SEMANA ──
   const PRODS_VOL = ['SPTI','SPD','PSM','PAC60'];
   const proximasVencer = s.ventas.filter(v => {
-    if (v._importadoSura || !PRODS_VOL.includes(v.producto)) return false;
+    if (_esImportadaOHeredada(v) || !PRODS_VOL.includes(v.producto)) return false;
     if (!v.fechaExp) return false;
     const pv = calcProxVencimiento(v.fechaExp, v.periodicidad, v.id);
     if (!pv) return false;
@@ -11818,8 +11818,8 @@ function renderDashboard() {
   const pbsVentas  = getVentasByProduct(selectedMonth, 'PBS').length;
   const sptiVentas = contarPolizas(getVentasByProduct(selectedMonth, 'SPTI'));
   const spdVentas  = contarPolizas(getVentasByProduct(selectedMonth, 'SPD'));
-  const psmVentasMes  = contarPolizas(state.ventas.filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto==='PSM'  && parseFechaLocal(v.fecha).getMonth()===selectedMonth && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL));
-  const pac60VentasMes = contarPolizas(state.ventas.filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto==='PAC60' && parseFechaLocal(v.fecha).getMonth()===selectedMonth && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL));
+  const psmVentasMes  = contarPolizas(state.ventas.filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto==='PSM'  && parseFechaLocal(v.fecha).getMonth()===selectedMonth && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL));
+  const pac60VentasMes = contarPolizas(state.ventas.filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto==='PAC60' && parseFechaLocal(v.fecha).getMonth()===selectedMonth && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL));
 
   const pbsPpto  = state.config.pbs[selectedMonth];
   const sptiPpto = state.config.spti[selectedMonth];
@@ -11835,8 +11835,8 @@ function renderDashboard() {
   const accPbs   = _mAcc.reduce((s,_,i) => s + getVentasByProduct(i,'PBS').length, 0);
   const accSpti  = _mAcc.reduce((s,_,i) => s + contarPolizas(getVentasByProduct(i,'SPTI')), 0);
   const accSpd   = _mAcc.reduce((s,_,i) => s + contarPolizas(getVentasByProduct(i,'SPD')), 0);
-  const accPsm   = contarPolizas(state.ventas.filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto==='PSM'  && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL && parseFechaLocal(v.fecha).getMonth()<=selectedMonth));
-  const accPac60 = contarPolizas(state.ventas.filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto==='PAC60' && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL && parseFechaLocal(v.fecha).getMonth()<=selectedMonth));
+  const accPsm   = contarPolizas(state.ventas.filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto==='PSM'  && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL && parseFechaLocal(v.fecha).getMonth()<=selectedMonth));
+  const accPac60 = contarPolizas(state.ventas.filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto==='PAC60' && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL && parseFechaLocal(v.fecha).getMonth()<=selectedMonth));
   const accCom   = _mAcc.reduce((s,_,i) => s + calcMesComisionTotal(i), 0);
 
   // Fill KPI row 1 — ventas
@@ -11920,8 +11920,8 @@ function renderDashboard() {
   _dashVolSeries = [
     { data: MESES.map((_,i) => contarPolizas(getVentasByProduct(i,'SPTI'))),  color: 'var(--teal)',   label: 'SPTI'     },
     { data: MESES.map((_,i) => contarPolizas(getVentasByProduct(i,'SPD'))),   color: 'var(--purple)', label: 'SPD Plus' },
-    { data: MESES.map((_,i) => contarPolizas(state.ventas.filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto==='PSM'   && parseFechaLocal(v.fecha).getMonth()===i && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL))), color: '#38BDF8', label: 'PSM' },
-    { data: MESES.map((_,i) => contarPolizas(state.ventas.filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto==='PAC60' && parseFechaLocal(v.fecha).getMonth()===i && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL))), color: 'var(--green)', label: '60+' },
+    { data: MESES.map((_,i) => contarPolizas(state.ventas.filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto==='PSM'   && parseFechaLocal(v.fecha).getMonth()===i && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL))), color: '#38BDF8', label: 'PSM' },
+    { data: MESES.map((_,i) => contarPolizas(state.ventas.filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto==='PAC60' && parseFechaLocal(v.fecha).getMonth()===i && parseFechaLocal(v.fecha).getFullYear()===AÑO_ACTUAL))), color: 'var(--green)', label: '60+' },
   ];
   _dashRenderVol();
 
@@ -12045,7 +12045,7 @@ function _dashConteoMes(prod, i, maxDia) {
   const okDia = v => !maxDia || parseFechaLocal(v.fecha).getDate() <= maxDia;
   if (prod === 'PBS') return getVentasByProduct(i, 'PBS').filter(okDia).length;
   if (prod === 'SPTI' || prod === 'SPD') return contarPolizas(getVentasByProduct(i, prod).filter(okDia));
-  return contarPolizas(state.ventas.filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto === prod && parseFechaLocal(v.fecha).getMonth() === i && parseFechaLocal(v.fecha).getFullYear() === AÑO_ACTUAL && okDia(v)));
+  return contarPolizas(state.ventas.filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto === prod && parseFechaLocal(v.fecha).getMonth() === i && parseFechaLocal(v.fecha).getFullYear() === AÑO_ACTUAL && okDia(v)));
 }
 function _dashDelta(prod, actual) {
   const hoy = new Date(), esActual = selectedMonth === hoy.getMonth(), dia = esActual ? hoy.getDate() : 0;
@@ -13868,7 +13868,7 @@ function editarVenta(id) {
   _editId = id; _modoEdicion = true; // OP Fase 2i
 
   // ── Importados de Sura: modal simplificado (solo contacto + póliza) ──
-  if (v._importadoSura) {
+  if (_esImportadaOHeredada(v)) {
     _editId = null; // abrirEditarSura maneja su propio estado
     abrirEditarSura(id);
     return;
@@ -14231,7 +14231,7 @@ function renderTabla() {
   }
 
   let ventas = [...state.ventas].reverse();
-  ventas = ventas.filter(v => !v._importadoSura);
+  ventas = ventas.filter(v => !_esImportadaOHeredada(v));
   if (filterAnio)     ventas = ventas.filter(v => parseFechaLocal(v.fecha).getFullYear() == filterAnio);
   if (filterMes)      ventas = ventas.filter(v => MESES[parseFechaLocal(v.fecha).getMonth()] === filterMes);
   if (filterProd)     ventas = ventas.filter(v => v.producto === filterProd);
@@ -16505,7 +16505,7 @@ function calcPreviewCom() {
     const s = getState();
     const ventasMes = (s.ventas || []).filter(v => {
       if (v.producto !== 'PBS' || v.tipo !== 'COTIZANTE' || !v.fecha) return false;
-      if (v._importadoSura) return false;
+      if (_esImportadaOHeredada(v)) return false;
       // Filtrar por mes compensado, no por mes de la fecha
       const { mesComp: mc } = calcMesCompensado(v.fecha);
       if (!mc) return false;
@@ -18281,7 +18281,7 @@ function renderPlantillaVol() {
   const mesFilter  = mesEl.value;
   const anioFilter = anioEl.value;
 
-  let ventas = state.ventas.filter(v => v.producto === producto && !v._importadoSura); // OP Fase 2i-3: importadas viven en cartera, no en la plantilla de ventas
+  let ventas = state.ventas.filter(v => v.producto === producto && !_esImportadaOHeredada(v)); // OP Fase 2i-3: importadas viven en cartera, no en la plantilla de ventas
   if (anioFilter) ventas = ventas.filter(v => {
     const d = new Date((v.fecha || v.fechaExp || '') + 'T12:00:00');
     return !isNaN(d) && d.getFullYear() == anioFilter;
@@ -18490,7 +18490,7 @@ function renderPlantilla() {
     MESES.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; mesEl.appendChild(o); });
   }
 
-  let ventas = state.ventas.filter(v => v.producto === producto && !v._importadoSura); // OP Fase 2f: importadas no van a la plantilla de ventas
+  let ventas = state.ventas.filter(v => v.producto === producto && !_esImportadaOHeredada(v)); // OP Fase 2f: importadas no van a la plantilla de ventas
   if (anioFilter) ventas = ventas.filter(v => parseFechaLocal(v.fecha).getFullYear() == anioFilter);
   if (mesFilter) ventas = ventas.filter(v => MESES[parseFechaLocal(v.fecha).getMonth()] === mesFilter);
 
@@ -19048,7 +19048,7 @@ function getUltimoPago(ventaId) {
 // (pagada hasta / próximo recibo). Cuentan los pagos con fecha igual o posterior al corte.
 function _f2gContarPagos(v, pagosVenta) {
   const lista = pagosVenta || [];
-  if (!(v && v._importadoSura && v.pagoMaxPendiente)) return lista.length;
+  if (!(v && _esImportadaOHeredada(v) && v.pagoMaxPendiente)) return lista.length;
   const corte = v.corteSura || '2026-10-25';
   return lista.filter(p => String(p.fecha || p.fechaPago || '').slice(0, 10) >= corte).length; // igual o posterior al corte
 }
@@ -19068,10 +19068,10 @@ function _f2gPeriodoImportada(v, pagosLista) {
   };
 }
 function _f2gEsImportadaSura(v) {
-  return !!(v && v._importadoSura && v.pagadaHasta && v.pagoMaxPendiente);
+  return !!(v && _esImportadaOHeredada(v) && v.pagadaHasta && v.pagoMaxPendiente);
 }
 function _f2gBaseVenc(v, fallbackExp) {
-  if (v && v._importadoSura && v.pagoMaxPendiente) return { base: v.pagoMaxPendiente, shift: 0 };
+  if (v && _esImportadaOHeredada(v) && v.pagoMaxPendiente) return { base: v.pagoMaxPendiente, shift: 0 };
   return { base: (v && v.fechaExp) || fallbackExp, shift: 1 };
 }
 // OP Fase 2g — Recibo pendiente más antiguo de una póliza agrupada (saldo > 0). Ignora devoluciones.
@@ -19406,7 +19406,7 @@ function getCarteraEstado(v, pagos) {
 
   // OP Fase 2h — Importada sin dato de SURA (no aparece con recibos pendientes en el reporte).
   // Sin vencimiento real no se calcula mora ni se permite cancelación. Ante incertidumbre, no cancelar.
-  if (v && v._importadoSura && !v.pagoMaxPendiente) {
+  if (v && _esImportadaOHeredada(v) && !v.pagoMaxPendiente) {
     return { estado:'SIN_DATO_SURA', dias:0, color:'var(--amber)', label:'Sin datos en SURA', pendienteCancelacion:false, proxVenc, prevVenc };
   }
 
@@ -19527,7 +19527,7 @@ function renderCartera() {
 const ORIGEN_ETIQUETA = { SURA: 'IS', EXCEL: 'IV' };
 function _origenChipHTML(v) {
   if (!v) return '';
-  if (v._importadoSura === true) return `<span class="origen-chip origen-is" title="Importada desde cartera SURA">${ORIGEN_ETIQUETA.SURA}</span>`;
+  if (_esImportadaOHeredada(v) === true) return `<span class="origen-chip origen-is" title="Importada desde cartera SURA">${ORIGEN_ETIQUETA.SURA}</span>`;
   if (v.origenImport === true) return `<span class="origen-chip origen-iv" title="Importada desde Excel de voluntarios">${ORIGEN_ETIQUETA.EXCEL}</span>`;
   return '';
 }
@@ -20124,7 +20124,7 @@ function textoAvisoTarifa(r) {
 function _editarPolizaDesdeAviso(id) {
   const v = getState().ventas.find(x => x.id === id);
   closeModal('modalPago');
-  if (v && v._importadoSura && typeof abrirEditarSura === 'function') abrirEditarSura(id);
+  if (v && _esImportadaOHeredada(v) && typeof abrirEditarSura === 'function') abrirEditarSura(id);
   else if (typeof editarVenta === 'function') editarVenta(id);
 }
 
@@ -20342,7 +20342,7 @@ function renderPersistencia() {
   // Solo voluntarios no importados
   const ventas = state.ventas.filter(v =>
     PRODS.includes(v.producto) &&
-    !v._importadoSura &&
+    !_esImportadaOHeredada(v) &&
     (!filtroP || v.producto === filtroP) &&
     v.fechaExp
   );
@@ -20550,7 +20550,7 @@ function _lanzarNotifRenovaciones() {
   const hoy = new Date(); hoy.setHours(0,0,0,0);
   const PRODS = ['SPTI','SPD','PSM','PAC60'];
   const conVenc = s.ventas
-    .filter(v => PRODS.includes(v.producto) && v.tipo !== 'CANCELACION' && !v._importadoSura && v.fechaExp && !_f2eEsProyectada(v))
+    .filter(v => PRODS.includes(v.producto) && v.tipo !== 'CANCELACION' && !_esImportadaOHeredada(v) && v.fechaExp && !_f2eEsProyectada(v))
     .map(v => {
       const pv = calcProxVencimiento(v.fechaExp, v.periodicidad, v.id);
       if (!pv) return null;
@@ -21101,7 +21101,7 @@ async function renovGenerarBandeja() {
   const nuevos = [];
 
   state.ventas
-    .filter(v => PRODS.includes(v.producto) && v.tipo !== 'CANCELACION' && !v._importadoSura && v.fechaExp && !_f2eEsProyectada(v))
+    .filter(v => PRODS.includes(v.producto) && v.tipo !== 'CANCELACION' && !_esImportadaOHeredada(v) && v.fechaExp && !_f2eEsProyectada(v))
     .forEach(v => {
       const proxVenc = calcProxVencimiento(v.fechaExp, v.periodicidad, v.id);
       if (!proxVenc) return;
@@ -21590,7 +21590,7 @@ function renderRenovaciones() {
   const ventas = state.ventas.filter(v =>
     PRODS.includes(v.producto) &&
     v.tipo !== 'CANCELACION' &&
-    !v._importadoSura &&
+    !_esImportadaOHeredada(v) &&
     (!filtroP || v.producto === filtroP) &&
     v.fechaExp
   );
@@ -21978,7 +21978,7 @@ function _f2cImpactoCancelacion({ primaMens, pagos, periodicidad, esNoPago, fech
 function _f2cContextoImpacto(v, pListRaw, fechaEfectiva) {
   let pList = pListRaw || [];
   let suraPeriodos = 0;
-  if (v._importadoSura && v.pagadaHasta) {
+  if (_esImportadaOHeredada(v) && v.pagadaHasta) {
     const corte = v.corteSura || '2026-10-25';
     pList = pList.filter(p => String(p.fecha || p.fechaPago || '').slice(0, 10) >= corte);
     const feI = String(fechaEfectiva || v.fechaEfectivaCancelacion || v.fechaCancelacion || '').slice(0, 10);
@@ -23829,6 +23829,8 @@ function revertirImportVol() {
   showToast('Importación revertida.');
 }
 
+// Pólizas que no suman a producción ni presupuesto: importadas desde cartera SURA y heredadas de otros asesores (BR-022).
+function _esImportadaOHeredada(v) { return !!(v && (v._importadoSura || v.heredada)); }
 // ── Importador v8 (bloque 2b): lector de la plantilla con asegurados, módulos y prima sin IVA ──
 // Precios con las funciones del CRM (MotorProducto). Tolerancia de 1 peso sobre la prima sin IVA.
 function _parseVolV8(rows, headerIdx) {
@@ -23863,6 +23865,8 @@ function _parseVolV8(rows, headerIdx) {
     if (!fexp) { exc('FALTA_FECHA_EXPEDICION'); continue; }
     const tomNom = txt(get(r, 'TOMADOR NOMBRE'));
     if (!tomNom) { exc('FALTA_TOMADOR_NOMBRE'); continue; }
+    const origen = txt(get(r, 'ORIGEN')).toUpperCase();
+    if (!['PROPIA','HEREDADA'].includes(origen)) { exc('ORIGEN_NO_DEFINIDO', { origen }); continue; }
     // asegurados (hasta 3)
     const aseg = []; let errAseg = null;
     for (const k of [1, 2, 3]) {
@@ -23935,6 +23939,7 @@ function _parseVolV8(rows, headerIdx) {
       aseguradoNombre: tit.nombre, aseguradoDoc: tit.doc, fechaNac: tit.fechaNac || '',
       telefono: txt(get(r, 'TELÉFONO')), correo: txt(get(r, 'CORREO')), ciudad: txt(get(r, 'CIUDAD')),
       prima: primaCon, tarifaCongelada: cong, anioTarifa: cong ? anio : null,
+      heredada: origen === 'HEREDADA',
       modulos: producto === 'PSM' ? modsLabel(tit.mods) : [],
       conAnexo: producto === 'PAC60' ? tit.mods.includes('ANEXO') : false,
       aseguradosImport: aseg.slice(1).map(a => ({ nombre: a.nombre, tipoDoc: a.tipoDoc, doc: a.doc, fechaNac: a.fechaNac || '',
@@ -24208,6 +24213,7 @@ function confirmarImportVol() {
         tarifaCongelada: !!v.tarifaCongelada,
         anioTarifa: v.tarifaCongelada ? (v.anioTarifa || parseInt(String(v.fechaExp || '').slice(0, 4), 10) || null) : null,
         origenImport: true,
+        heredada: !!v.heredada,
         modulos: v.modulos || [],
         conAnexo: !!v.conAnexo,
         aseguradosImport: v.aseguradosImport || [],
@@ -30955,7 +30961,7 @@ function renderRadar() {
 
   // Fuente B: ventas PBS — solo como fallback si no hay actividad más reciente
   if (!fuenteFiltro || fuenteFiltro === 'ventas') {
-    ventas.filter(v => v.producto === 'PBS' && !v._importadoSura).forEach(v => {
+    ventas.filter(v => v.producto === 'PBS' && !_esImportadaOHeredada(v)).forEach(v => {
       const key = normalize(v.nombre);
       if (!key) return;
       const fecha = v.fecha || '';
@@ -31010,7 +31016,7 @@ function renderRadar() {
   const recientes     = resultados.filter(c => c.diasSin <= 7).length;
 
   // ── MEJORA 3: KPI Cartera en riesgo ──────────────────────────────────────
-  const ventasVoluntarias = ventas.filter(v => PRODUCTOS_VOL.includes(v.producto) && v.tipo !== 'CANCELACION' && !v._importadoSura);
+  const ventasVoluntarias = ventas.filter(v => PRODUCTOS_VOL.includes(v.producto) && v.tipo !== 'CANCELACION' && !_esImportadaOHeredada(v));
   const enRiesgo = ventasVoluntarias.filter(v => {
     const est = getCarteraEstado(v, pagos);
     if (!est) return false;
@@ -35852,7 +35858,7 @@ function cancelarVentaCartera(id) {
   const v = state.ventas.find(x => x.id === id);
   if (!v) return;
   // OP Fase 2j-guardia (BR-020): importada sin dato de SURA no se cancela desde la app
-  if (v._importadoSura && !v.pagoMaxPendiente) {
+  if (_esImportadaOHeredada(v) && !v.pagoMaxPendiente) {
     showToast('Esta póliza importada no tiene datos de SURA. Verifícala en SURA antes de cualquier cancelación.');
     return;
   }
@@ -35888,7 +35894,7 @@ function cancelarVentaCartera(id) {
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
 
   // OP Fase 2j-guardia: aviso y verificación en SURA para importadas
-  const _avisoSura = v._importadoSura
+  const _avisoSura = _esImportadaOHeredada(v)
     ? `<div style="background:rgba(217,119,6,0.10);border:1px solid rgba(217,119,6,0.35);border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:12px;color:var(--text);">
          <strong>Póliza importada de SURA.</strong> Confirma en SURA que esté cancelada antes de registrar.
          <label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;">
@@ -37140,7 +37146,7 @@ function contactoEstadoPoliza(v) {
   if (v.tipo === 'CANCELACION') return 'CANCELADO';
   // OP Fase 2i-4: importadas se evalúan con los recibos de SURA (misma base que la cartera).
   // Sin dato de SURA no se marca cancelación.
-  if (v._importadoSura && !v.pagoMaxPendiente) return 'VIGENTE';
+  if (_esImportadaOHeredada(v) && !v.pagoMaxPendiente) return 'VIGENTE';
   if (_f2gEsImportadaSura(v)) {
     const hoyI = new Date(); hoyI.setHours(12,0,0,0);
     const intI = { MENSUAL:1, TRIMESTRAL:3, SEMESTRAL:6, ANUAL:12 }[v.periodicidad] || 1;
@@ -37450,7 +37456,7 @@ function calcularIndicadorCancelaciones(anio) {
     // Para importados de Sura: usar fechaExpOriginal (expedición real de la póliza)
     // en lugar de fechaExp (inicio del período vigente importado), para no
     // contar como prematura una cancelación de una póliza ya antigua.
-    const anclaFecha = (v._importadoSura && v.fechaExpOriginal)
+    const anclaFecha = (_esImportadaOHeredada(v) && v.fechaExpOriginal)
       ? v.fechaExpOriginal : v.fechaExp;
     const fechaExp  = new Date(anclaFecha + 'T12:00:00');
     const fechaCanc = new Date(v.fechaCancelacion + 'T12:00:00');
@@ -42382,8 +42388,8 @@ function _agenteConstruirContexto() {
       PBS:   getVentasByProduct ? getVentasByProduct(mesActual, 'PBS').length : 0,
       SPTI:  getVentasByProduct ? contarPolizas(getVentasByProduct(mesActual, 'SPTI')) : 0,
       SPD:   getVentasByProduct ? contarPolizas(getVentasByProduct(mesActual, 'SPD')) : 0,
-      PSM:   (s.ventas||[]).filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto==='PSM'  && parseFechaLocal(v.fecha).getMonth()===mesActual && parseFechaLocal(v.fecha).getFullYear()===anio).length,
-      PAC60: (s.ventas||[]).filter(v => !v._importadoSura && !_esReingresoVenta(v) && v.producto==='PAC60' && parseFechaLocal(v.fecha).getMonth()===mesActual && parseFechaLocal(v.fecha).getFullYear()===anio).length,
+      PSM:   (s.ventas||[]).filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto==='PSM'  && parseFechaLocal(v.fecha).getMonth()===mesActual && parseFechaLocal(v.fecha).getFullYear()===anio).length,
+      PAC60: (s.ventas||[]).filter(v => !_esImportadaOHeredada(v) && !_esReingresoVenta(v) && v.producto==='PAC60' && parseFechaLocal(v.fecha).getMonth()===mesActual && parseFechaLocal(v.fecha).getFullYear()===anio).length,
     };
 
     // Metas del mes
@@ -42430,7 +42436,7 @@ function _agenteConstruirContexto() {
     // Cartera voluntarios — estado real desde la app
     const pagos = window.__FB_CACHE__?.pagos || {};
     const PRODS_VOL = ['SPTI','SPD','PSM','PAC60'];
-    const ventasVol = (s.ventas||[]).filter(v => PRODS_VOL.includes(v.producto) && !v._importadoSura && v.tipo !== 'CANCELACION');
+    const ventasVol = (s.ventas||[]).filter(v => PRODS_VOL.includes(v.producto) && !_esImportadaOHeredada(v) && v.tipo !== 'CANCELACION');
     const carteraResumen = { AL_DIA:0, VENCIDO:0, MORA:0, SUSPENDIDO:0, sinInfo:0, totalPrima:0 };
     const clientesMora = [];
     const clientesSuspendido = [];
