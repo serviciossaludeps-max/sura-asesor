@@ -4835,7 +4835,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
           <div class="card" style="margin-bottom:20px;">
             <div class="card-title">Paso 1 — Selecciona tu archivo Excel de Voluntarios</div>
             <div style="margin-bottom:16px;font-size:13px;color:var(--text-muted);">
-              Usa la plantilla <strong>Plantilla_Voluntarios_v8d</strong> (botón de descarga). Una fila por póliza, hasta 3 asegurados. Las columnas obligatorias están marcadas en la plantilla.
+              Usa la plantilla <strong>Plantilla_Voluntarios_v8f</strong> (botón de descarga). Una fila por póliza, hasta 3 asegurados. Las columnas obligatorias están marcadas en la plantilla.
             </div>
             <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
               <label style="cursor:pointer;">
@@ -4895,7 +4895,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
 
           <!-- Mapeo columnas voluntarios -->
           <div class="card" style="margin-top:24px;">
-            <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="17" y2="22" /> <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" /></svg> Columnas de la plantilla Voluntarios v8d</div>
+            <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="17" y2="22" /> <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" /></svg> Columnas de la plantilla Voluntarios v8f</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:12.5px;color:var(--text-muted);line-height:1.9;">
               <span><strong style="color:var(--text)">POLIZA</strong> → número de póliza SURA (sin ramo)</span>
               <span><strong style="color:var(--text)">PRODUCTO</strong> → SPTI, SPD, PSM o PAC60 (obligatorio)</span>
@@ -4907,7 +4907,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
               <span><strong style="color:var(--text)">MÓDULOS/ANEXO</strong> → PSM: EMD; ALTO_COSTO; CIRUGIA; MATERNIDAD. PAC60: ANEXO</span>
               <span><strong style="color:var(--text)">TARIFA CONGELADA</strong> → SI o NO. Con SI, indica TARIFA AÑO y TARIFA MES</span>
               <span><strong style="color:var(--text)">PRIMA ACTUAL SIN IVA</strong> → prima del periodo, sin IVA (tolerancia de 1 peso)</span>
-              <span><strong style="color:var(--text)">GENERA COMISIÓN</strong> → en la hoja PAGOS: SI o NO por cuota (obligatorio)</span>
+              <span><strong style="color:var(--text)">FECHA PAGO SURA y GENERA COMISIÓN</strong> → en la hoja PAGOS_AUTO, solo en las cuotas pagadas: fecha de pago de SURA y SI o NO</span>
               <span><strong style="color:var(--text)">ORIGEN</strong> → PROPIA o HEREDADA (obligatorio). Las heredadas no suman a producción ni presupuesto</span>
               <span><strong style="color:var(--text)">FECHA CORTE</strong> → fecha de corte del reporte o de la declaración</span>
               <span><strong style="color:var(--text)">TELÉFONO, CORREO, CIUDAD</strong> → opcionales</span>
@@ -19329,6 +19329,8 @@ function registrarPago(ventaId, fechaPago, opts) {
   const _piR = _impR ? _f2gPeriodoImportada(venta, pagosExistentes) : null; // OP Fase 2h
   let periodoDesde = _impR ? _piR.desde : desde.toISOString().slice(0,10);
   let periodoHasta = _impR ? _piR.hasta : hasta.toISOString().slice(0,10);
+// bloque 2d: heredadas registran la cuota que indica PAGOS_AUTO (empiezan desde la asignación)
+if (opts && opts.periodoDesde && venta.heredada && !_impR) { periodoDesde = opts.periodoDesde; periodoHasta = opts.periodoHasta || periodoHasta; }
 
   const COM_PCT = window.BusinessConfig.commissions.COM_PCT; // BR-009 consolidada (Sprint 0.2)
   // Para modo sumado usar primaTotal (suma de todos los planes)
@@ -23705,7 +23707,7 @@ async function descargarPlantillaPBS() {
 }
 
 // Descarga la plantilla v8b (con fórmulas, listas e instrucciones). Debe estar en la misma carpeta que crm.html.
-const PLANTILLA_VOL_ARCHIVO = 'Plantilla_Voluntarios_v8d.xlsx';
+const PLANTILLA_VOL_ARCHIVO = 'Plantilla_Voluntarios_v8f.xlsx';
 async function descargarPlantillaVol() {
   try {
     const r = await fetch(PLANTILLA_VOL_ARCHIVO, { cache: 'no-cache' });
@@ -24161,20 +24163,22 @@ function _pagoNum(x) {
 }
 function _volPagosLeerHoja(wb) {
   if (!wb) return { filas: [], error: null };
-  const nombre = wb.SheetNames.find(n => String(n).trim().toUpperCase() === 'PAGOS');
+  const nombre = wb.SheetNames.find(n => String(n).trim().toUpperCase() === 'PAGOS_AUTO');
   if (!nombre) return { filas: [], error: null };
   const rows = XLSX.utils.sheet_to_json(wb.Sheets[nombre], { header: 1, defval: '', raw: true });
-  const hi = rows.findIndex(r => String(r[0] || '').trim().toUpperCase() === 'POLIZA');
-  if (hi < 0) return { filas: [], error: 'La hoja PAGOS no tiene el encabezado POLIZA.' };
+  const hi = rows.findIndex(r => r.some(x => String(x || '').trim().toUpperCase() === 'POLIZA'));
+  if (hi < 0) return { filas: [], error: 'La hoja PAGOS_AUTO no tiene el encabezado POLIZA.' };
   const h = rows[hi].map(x => String(x || '').trim().toUpperCase());
-  const c = { P: h.indexOf('POLIZA'), F: h.indexOf('FECHA PAGO (SURA)'), D: h.indexOf('PERIODO DESDE'), H: h.indexOf('PERIODO HASTA'), V: h.indexOf('VALOR SIN IVA'), I: h.indexOf('IVA'), R: h.indexOf('RECIBO SURA'), G: h.indexOf('GENERA COMISIÓN') };
-  const faltan = Object.keys(c).filter(k => c[k] < 0);
-  if (faltan.length) return { filas: [], error: 'La hoja PAGOS no tiene todas las columnas obligatorias.' };
+  const idx = (pref) => h.findIndex(x => x.startsWith(pref));
+  const c = { P: idx('POLIZA'), D: idx('PERIODO DESDE'), H: idx('PERIODO HASTA'), F: idx('FECHA PAGO SURA'), G: idx('GENERA COMISIÓN') };
+  if (Object.keys(c).some(k => c[k] < 0)) return { filas: [], error: 'La hoja PAGOS_AUTO no tiene las columnas FECHA PAGO SURA y GENERA COMISIÓN.' };
   const filas = [];
   for (let i = hi + 1; i < rows.length; i++) {
     const r = rows[i];
+    const fechaTxt = String(r[c.F] === undefined ? '' : r[c.F]).trim();
+    if (!fechaTxt) continue; // solo cuotas con fecha de SURA capturada
     if (!String(r[c.P] || '').trim()) continue;
-    filas.push({ fila: i + 1, poliza: String(r[c.P]).trim(), fecha: _pagoFechaIso(r[c.F]), desde: _pagoFechaIso(r[c.D]), hasta: _pagoFechaIso(r[c.H]), valorSinIva: _pagoNum(r[c.V]), iva: _pagoNum(r[c.I]), recibo: String(r[c.R] || '').trim(), genera: String(r[c.G] || '').trim().toUpperCase() });
+    filas.push({ fila: i + 1, poliza: String(r[c.P]).trim(), desde: _pagoFechaIso(r[c.D]), hasta: _pagoFechaIso(r[c.H]), fecha: _pagoFechaIso(r[c.F]), genera: String(r[c.G] || '').trim().toUpperCase() });
   }
   return { filas, error: null };
 }
@@ -24185,8 +24189,6 @@ function _volPagosValidar(filas) {
     if (f.genera !== 'SI' && f.genera !== 'NO') return no('GENERA_COMISION_INVALIDO');
     if (!f.fecha) return no('FECHA_PAGO_INVALIDA');
     if (!f.desde || !f.hasta) return no('PERIODO_INVALIDO');
-    if (!(f.valorSinIva > 0) || isNaN(f.iva)) return no('VALOR_O_IVA_INVALIDO');
-    if (Math.abs(Math.round(f.valorSinIva * 0.05) - f.iva) > 1) return no('IVA_NO_COINCIDE_CON_5_POR_CIENTO');
     const key = String(f.poliza).trim().toUpperCase();
     const cand = (getState().ventas || []).filter(v => String(v.poliza || '').trim().toUpperCase() === key);
     if (!cand.length) return no('POLIZA_NO_EXISTE_EN_CRM');
@@ -24195,8 +24197,6 @@ function _volPagosValidar(filas) {
     if ((getPagos()[v.id] || []).some(p => p.periodoDesde === f.desde)) return no('CUOTA_YA_REGISTRADA');
     const rt = resolverTarifaPeriodo(v, f.desde);
     if (!rt || rt.estado === 'BLOQUEADO' || rt.valor === null || rt.valor === undefined) return no('TARIFA_BLOQUEADA: ' + ((rt && rt.motivo) || 'sin tarifa'));
-    const total = f.valorSinIva + f.iva;
-    if (Math.abs(rt.valor - total) > 1) return no('VALOR_NO_COINCIDE_CON_TARIFA: CRM ' + rt.valor + ' / hoja ' + total);
     ok.push(Object.assign({}, f, { ventaId: v.id }));
   });
   return { ok, exc };
@@ -24206,21 +24206,28 @@ function _volPagosAplicar(ok) {
   const grupos = {};
   ok.forEach(f => { (grupos[f.ventaId] = grupos[f.ventaId] || []).push(f); });
   Object.keys(grupos).forEach(vid => {
-    const filasV = grupos[vid].slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.desde.localeCompare(b.desde));
+    const venta = getState().ventas.find(v => v.id === vid);
+    const esHer = !!(venta && venta.heredada);
+    const filasV = grupos[vid].slice().sort((a, b) => a.desde.localeCompare(b.desde));
     for (const f of filasV) {
-      if ((getPagos()[vid] || []).some(p => p.periodoDesde === f.desde)) { res.exc.push(Object.assign({}, f, { motivo: 'CUOTA_YA_REGISTRADA' })); continue; }
-      const antes = JSON.parse(JSON.stringify(getPagos()[vid] || []));
+      const existentes = getPagos()[vid] || [];
+      if (existentes.some(p => p.periodoDesde === f.desde)) { res.exc.push(Object.assign({}, f, { motivo: 'CUOTA_YA_REGISTRADA' })); continue; }
+      if (esHer && existentes.length) {
+        const ultimo = existentes.slice().sort((x, y) => String(x.periodoDesde).localeCompare(String(y.periodoDesde))).pop();
+        if (ultimo.periodoHasta !== f.desde) { res.exc.push(Object.assign({}, f, { motivo: 'PERIODO_NO_CONSECUTIVO: la última cuota registrada termina en ' + ultimo.periodoHasta })); break; }
+      }
+      const antes = JSON.parse(JSON.stringify(existentes));
       let msg = '', nuevo = null;
       const prevToast = window.showToast;
       window.showToast = (m) => { msg = m; };
       registrarPago.ultimoBloqueo = null;
-      try { nuevo = registrarPago(vid, f.fecha, { generaComision: f.genera === 'SI' }); }
+      try { nuevo = registrarPago(vid, f.fecha, { generaComision: f.genera === 'SI', periodoDesde: f.desde, periodoHasta: f.hasta }); }
       catch (e) { msg = 'ERROR: ' + e.message; }
       finally { window.showToast = prevToast; }
       if (!nuevo) {
         const motivo = (registrarPago.ultimoBloqueo && registrarPago.ultimoBloqueo.motivo) || msg || 'sin detalle';
         res.exc.push(Object.assign({}, f, { motivo: 'NO_REGISTRADO: ' + motivo }));
-        break; // no seguir con las cuotas posteriores de esta póliza
+        break;
       }
       if (nuevo.periodoDesde !== f.desde) {
         const t = getPagos(); t[vid] = antes; setPagos(t);
