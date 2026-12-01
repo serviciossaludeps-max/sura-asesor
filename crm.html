@@ -4835,7 +4835,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
           <div class="card" style="margin-bottom:20px;">
             <div class="card-title">Paso 1 — Selecciona tu archivo Excel de Voluntarios</div>
             <div style="margin-bottom:16px;font-size:13px;color:var(--text-muted);">
-              Usa la plantilla <strong>Plantilla_Voluntarios_v8f</strong> (botón de descarga). Una fila por póliza, hasta 3 asegurados. Las columnas obligatorias están marcadas en la plantilla.
+              Usa la plantilla <strong>Plantilla_Voluntarios_v8g</strong> (botón de descarga). Una fila por póliza, hasta 3 asegurados. Las columnas obligatorias están marcadas en la plantilla.
             </div>
             <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
               <label style="cursor:pointer;">
@@ -4895,7 +4895,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
 
           <!-- Mapeo columnas voluntarios -->
           <div class="card" style="margin-top:24px;">
-            <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="17" y2="22" /> <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" /></svg> Columnas de la plantilla Voluntarios v8f</div>
+            <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="17" y2="22" /> <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" /></svg> Columnas de la plantilla Voluntarios v8g</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:12.5px;color:var(--text-muted);line-height:1.9;">
               <span><strong style="color:var(--text)">POLIZA</strong> → número de póliza SURA (sin ramo)</span>
               <span><strong style="color:var(--text)">PRODUCTO</strong> → SPTI, SPD, PSM o PAC60 (obligatorio)</span>
@@ -23707,7 +23707,7 @@ async function descargarPlantillaPBS() {
 }
 
 // Descarga la plantilla v8b (con fórmulas, listas e instrucciones). Debe estar en la misma carpeta que crm.html.
-const PLANTILLA_VOL_ARCHIVO = 'Plantilla_Voluntarios_v8f.xlsx';
+const PLANTILLA_VOL_ARCHIVO = 'Plantilla_Voluntarios_v8g.xlsx';
 async function descargarPlantillaVol() {
   try {
     const r = await fetch(PLANTILLA_VOL_ARCHIVO, { cache: 'no-cache' });
@@ -23938,6 +23938,15 @@ function _parseVolV8(rows, headerIdx) {
     // registro listo para confirmarImportVol
     const tit = aseg[0];
     const modsLabel = mods => ['Básico'].concat(Object.keys(ETIQ).filter(k => mods.includes(k)).map(k => ETIQ[k]));
+    let ph = null, pc = null, pmp = null;
+    if (origen === 'HEREDADA') {
+      ph = _pagoFechaIso(get(r, 'PAGADA HASTA'));
+      pc = _pagoFechaIso(get(r, 'FECHA CORTE'));
+      if (!ph) { exc('PAGADA_HASTA_REQUERIDA'); continue; }
+      if (!pc) { exc('FECHA_CORTE_REQUERIDA'); continue; }
+      pmp = (window.MotorProducto && MotorProducto.sumarMesesFinDeMes) ? MotorProducto.sumarMesesFinDeMes(ph, PASO[per]) : null;
+      if (!pmp) { exc('PAGADA_HASTA_NO_VALIDA'); continue; }
+    }
     _volImportData.push({
       _row: i, poliza, producto, plan, planRaw: plan, periodicidad: per,
       fechaExp: fexp, fecha: fexp,
@@ -23946,6 +23955,7 @@ function _parseVolV8(rows, headerIdx) {
       telefono: txt(get(r, 'TELÉFONO')), correo: txt(get(r, 'CORREO')), ciudad: txt(get(r, 'CIUDAD')),
       prima: primaCon, tarifaCongelada: cong, anioTarifa: cong ? anio : null,
       heredada: origen === 'HEREDADA',
+      pagadaHasta: ph || undefined, pagoMaxPendiente: pmp || undefined, corteSura: pc || undefined,
       modulos: producto === 'PSM' ? modsLabel(tit.mods) : [],
       conAnexo: producto === 'PAC60' ? tit.mods.includes('ANEXO') : false,
       aseguradosImport: aseg.slice(1).map(a => ({ nombre: a.nombre, tipoDoc: a.tipoDoc, doc: a.doc, fechaNac: a.fechaNac || '',
@@ -24338,6 +24348,7 @@ function confirmarImportVol() {
         anioTarifa: v.tarifaCongelada ? (v.anioTarifa || parseInt(String(v.fechaExp || '').slice(0, 4), 10) || null) : null,
         origenImport: true,
         heredada: !!v.heredada,
+        ...(v.heredada ? { pagadaHasta: v.pagadaHasta, pagoMaxPendiente: v.pagoMaxPendiente, corteSura: v.corteSura } : {}),
         modulos: v.modulos || [],
         conAnexo: !!v.conAnexo,
         aseguradosImport: v.aseguradosImport || [],
