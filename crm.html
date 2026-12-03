@@ -24166,12 +24166,17 @@ function procesarVolSheet(sheetName) {
 
 // ── Bloque 2b-2 · pagos reales desde la hoja PAGOS (autorizado PO 30-nov-2026) ──
 // Usa registrarPago con la fecha de pago de SURA. Valida antes de escribir y restaura si el periodo no coincide.
+function _isoLocal(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 function _pagoFechaIso(x) {
   if (x === null || x === undefined || x === '') return null;
+  if (x instanceof Date) return isNaN(x) ? null : _isoLocal(x);   // celdas de fecha de SheetJS (cellDates)
   if (typeof x === 'number') return new Date(Math.round((x - 25569) * 86400 * 1000)).toISOString().slice(0, 10);
   const t = String(x).trim();
   let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); if (m) return m[1] + '-' + m[2] + '-' + m[3];
   m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  if (/[A-Za-z]{3}/.test(t)) { const d = new Date(t); if (!isNaN(d)) return _isoLocal(d); } // texto tipo Date.toString()
   return null;
 }
 function _pagoNum(x) {
@@ -24264,7 +24269,7 @@ function _volPagosHojaFlujo() {
   if (!leido.filas.length) return;
   const val = _volPagosValidar(leido.filas);
   const lineas = val.exc.slice(0, 15).map(e => 'Fila ' + e.fila + ' · ' + e.poliza + ' · ' + e.motivo).join('\n');
-  const resumen = 'Hoja PAGOS: ' + leido.filas.length + ' fila(s). Válidas: ' + val.ok.length + '. Excepciones: ' + val.exc.length + '.\n\n' + lineas + (val.exc.length > 15 ? '\n…' : '') + '\n\nLa fecha de cada pago es la de SURA. Se guardará un respaldo que se puede revertir.';
+  const resumen = 'Hoja PAGOS_AUTO: ' + leido.filas.length + ' fila(s). Válidas: ' + val.ok.length + '. Excepciones: ' + val.exc.length + '.\n\n' + lineas + (val.exc.length > 15 ? '\n…' : '') + '\n\nLa fecha de cada pago es la de SURA. Se guardará un respaldo que se puede revertir.';
   if (!val.ok.length) { alert(resumen); return; }
   if (!confirm(resumen + '\n\n¿Aplicar las filas válidas?')) return;
   const frase = prompt('Escribe exactamente: APLICAR PAGOS VOLUNTARIOS');
