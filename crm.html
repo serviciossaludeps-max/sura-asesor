@@ -23773,7 +23773,9 @@ async function previewImportVol(event) {
       hojasSel.innerHTML = _volImportWB.SheetNames.map(s => `<option value="${s}">${s}</option>`).join('');
       hojaDiv.style.display = _volImportWB.SheetNames.length > 1 ? '' : 'none';
 
-      procesarVolSheet(_volImportWB.SheetNames[0]);
+      const _hojaV = _volImportWB.SheetNames.find(n => String(n).trim().toUpperCase() === 'VENTAS') || _volImportWB.SheetNames[0];
+      hojasSel.value = _hojaV;
+      procesarVolSheet(_hojaV);
     } catch(err) {
       showToast('Error leyendo el archivo: ' + err.message);
       console.error(err);
@@ -23888,17 +23890,23 @@ function _parseVolV8(rows, headerIdx) {
     // tarifa: congelada (año y mes elegidos) o la del año de expedición
     const cong = txt(get(r, 'TARIFA CONGELADA')).toUpperCase() === 'SI';
     let anio, mes;
+    let refFecha = fexp;
     if (cong) {
       anio = parseInt(get(r, 'TARIFA AÑO'), 10); mes = parseInt(get(r, 'TARIFA MES'), 10);
       if (!anio || !mes || mes < 1 || mes > 12) { exc('FALTA_AÑO_O_MES_TARIFA'); continue; }
-    } else { anio = parseInt(fexp.slice(0, 4), 10); mes = parseInt(fexp.slice(5, 7), 10); }
+    } else {
+      const _fc = _pagoFechaIso(get(r, 'FECHA CORTE')) || new Date().toISOString().slice(0, 10);
+      const _k = window.MotorProducto.cicloDeFecha(fexp, _fc);
+      refFecha = (_k > 0) ? window.MotorProducto.aniversarioEn(fexp, _k) : fexp;
+      anio = parseInt(refFecha.slice(0, 4), 10); mes = parseInt(refFecha.slice(5, 7), 10);
+    }
     const sel = _tcVersionPara(producto, anio, mes);
     if (!sel) { exc('SIN_TABLA_PARA_AÑO_MES', { anio, mes }); continue; }
     const primaAct = Number(get(r, 'PRIMA ACTUAL SIN IVA'));
     if (!isFinite(primaAct) || primaAct <= 0) { exc('FALTA_PRIMA_ACTUAL_SIN_IVA'); continue; }
     // precio esperado sin IVA y con IVA por producto
     let esperadaSin = null, primaCon = null;
-    const edadEn = fn => window.MotorProducto.edadEnFecha(fn, fexp);
+    const edadEn = fn => window.MotorProducto.edadEnFecha(fn, refFecha);
     if (producto === 'SPTI') {
       const pl = /PREFER/.test(plan) ? 'PREFERENCIAL' : /CL[AÁ]SIC/.test(plan) ? 'CLASICO' : null;
       if (!pl) { exc('PLAN_NO_RECONOCIDO', { plan }); continue; }
