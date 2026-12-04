@@ -1824,27 +1824,6 @@
   .origen-chip { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; vertical-align: middle; }
   .origen-is { background: rgba(37,88,240,0.16); color: var(--sura-blue); }
   .origen-iv { background: rgba(6,182,212,0.16); color: var(--teal); }
-
-/* ===== Menú en grupos desplegables (vn) ===== */
-.vn-group{position:relative;margin-bottom:2px;}
-.vn-group-head{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border:0;background:transparent;color:var(--text-muted);font-family:inherit;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;border-radius:8px;transition:background .2s,color .2s;}
-.vn-group-head:hover{background:rgba(0,0,0,.04);color:var(--text-heading,inherit);}
-.vn-group-head .vn-ico{display:none;align-items:center;justify-content:center;}
-.vn-group-head .vn-label{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.vn-chev{flex-shrink:0;transition:transform .3s ease;}
-.vn-group.vn-open>.vn-group-head .vn-chev{transform:rotate(180deg);}
-.vn-group-body{display:none;flex-direction:column;gap:2px;padding:2px 0 6px;}
-.vn-group.vn-open>.vn-group-body{display:flex;animation:vnSlide .28s ease-out;}
-@keyframes vnSlide{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
-.sidebar.collapsed .vn-group{width:100%;}
-.sidebar.collapsed .vn-group-head{justify-content:center;padding:9px 0;font-size:0;gap:0;}
-.sidebar.collapsed .vn-group-head .vn-label,.sidebar.collapsed .vn-chev{display:none;}
-.sidebar.collapsed .vn-group-head .vn-ico{display:flex;}
-.sidebar.collapsed .vn-group-body{position:fixed;top:60px;left:64px;min-width:210px;max-height:70vh;overflow-y:auto;background:var(--surface,#fff);border:1px solid var(--border,#E2E8F0);border-radius:12px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:1000;display:none;}
-.sidebar.collapsed .vn-group.vn-open>.vn-group-body{display:flex;animation:vnSlide .2s ease-out;}
-.sidebar.collapsed .vn-group-body .nav-item{font-size:13px;justify-content:flex-start;padding:9px 12px;gap:10px;width:auto;}
-.sidebar.collapsed .vn-group-body .nav-item .icon{font-size:16px;width:auto;margin:0;}
-.sidebar.collapsed .vn-group.vn-open>.vn-group-head{background:var(--active-bg,rgba(37,88,240,.1));}
 </style>
 </head>
 <body>
@@ -2191,8 +2170,8 @@
       <div id="sidebarNombreAsesor" style="font-size:11.5px;font-weight:600;color:var(--sura-lime);margin-top:2px;display:none;"></div>
     </div>
     <nav class="nav">
-      
-      <div class="vn-group vn-open" data-vn="0"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" title="Principal" aria-expanded="true"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="vn-label">Principal</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('inicio')" data-label="Inicio" id="navBtnInicio">
+      <div class="nav-section">Principal</div>
+      <button class="nav-item" onclick="navigate('inicio')" data-label="Inicio" id="navBtnInicio">
         <span class="icon" style="position:relative;"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> <polyline points="9 22 9 12 15 12 15 22" /></svg><span class="notif-dot" role="img" aria-label="Nuevas alertas"></span></span> Inicio
       </button>
       <button class="nav-item active" onclick="navigate('dashboard')" data-label="Dashboard">
@@ -2200,18 +2179,18 @@
       </button>
       <button class="nav-item" onclick="navigate('registro')" data-label="Registro Ventas">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg></span> Registro Ventas
-      </button></div></div>
+      </button>
 
-      
-      <div class="vn-group" data-vn="1"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" title="Productos" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span><span class="vn-label">Productos</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('pbs')" data-label="PBS / EPS">
+      <div class="nav-section">Productos</div>
+      <button class="nav-item" onclick="navigate('pbs')" data-label="PBS / EPS">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" /> <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" /> <circle cx="20" cy="10" r="2" /></svg></span> PBS / EPS
       </button>
       <button class="nav-item" onclick="navigate('voluntarios')" data-label="Voluntarios">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /> <path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66" /> <path d="m18 15-2-2" /> <path d="m15 18-2-2" /></svg></span> Voluntarios (SPTI/SPD Plus)
-      </button></div></div>
+      </button>
 
-      
-      <div class="vn-group" data-vn="2"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" title="Metas y Pagos" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="vn-label">Metas y Pagos</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('campanas')" data-label="Campañas 2026">
+      <div class="nav-section">Metas y Pagos</div>
+      <button class="nav-item" onclick="navigate('campanas')" data-label="Campañas 2026">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z" /> <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></svg></span> Campañas 2026
       </button>
       <button class="nav-item" onclick="navigate('simulador')" data-label="Simulador Campañas">
@@ -2225,12 +2204,12 @@
       </button>
       <button class="nav-item" onclick="navigate('comisiones')" data-label="Comisiones y Pagos">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="5" y1="5" y2="19" /> <circle cx="6.5" cy="6.5" r="2.5" /> <circle cx="17.5" cy="17.5" r="2.5" /></svg></span> Comisiones y Pagos
-      </button></div></div>
+      </button>
 
-      
+      <div class="nav-section">Gestión Clientes</div>
       <!-- Banner días 1-5 -->
       <div id="menuDias15Banner" style="display:none;font-size:11px;color:var(--sura-lime);background:rgba(200,229,43,0.08);border-radius:6px;padding:6px 10px;margin:4px 8px 8px;border:1px solid rgba(200,229,43,0.2);"></div>
-      <div class="vn-group" data-vn="3"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" title="Gestión Clientes" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="vn-label">Gestión Clientes</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('empresas')" data-label="Empresas">
+      <button class="nav-item" onclick="navigate('empresas')" data-label="Empresas">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /> <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /> <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /> <path d="M10 6h4" /> <path d="M10 10h4" /> <path d="M10 14h4" /> <path d="M10 18h4" /></svg></span> Empresas
       </button>
       <button class="nav-item" onclick="navigate('cartera')" data-label="Gestión de Cartera">
@@ -2253,10 +2232,10 @@
       </button>
       <button class="nav-item" onclick="navigate('plantillas')" data-label="Plantillas Mensajes">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg></span> Plantillas Mensajes
-      </button></div></div>
+      </button>
 
-      
-      <div class="vn-group" data-vn="4"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" title="Herramientas" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="vn-label">Herramientas</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('cotizaciones')" data-label="Cotizaciones">
+      <div class="nav-section">Herramientas</div>
+      <button class="nav-item" onclick="navigate('cotizaciones')" data-label="Cotizaciones">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg></span> Cotizaciones
       </button>
       <button class="nav-item" onclick="navigate('buscador')" data-label="Buscador Global">
@@ -2285,10 +2264,10 @@
       </button>
       <button class="nav-item" onclick="navigate('agente')" data-label="Asistente Clausulados">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /> <path d="M5 3v4" /> <path d="M19 17v4" /> <path d="M3 5h4" /> <path d="M17 19h4" /></svg></span> Asistente Planes
-      </button></div></div>
+      </button>
 
-      
-      <div class="vn-group" data-vn="5"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" title="Configuración" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="vn-label">Configuración</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" id="navAdminBtn" onclick="navigate('admin')" data-label="Administración" style="display:none;">
+      <div class="nav-section">Configuración</div>
+      <button class="nav-item" id="navAdminBtn" onclick="navigate('admin')" data-label="Administración" style="display:none;">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></svg></span> Administración
       </button>
       <button class="nav-item" onclick="navigate('configanio')" data-label="Config. por Año">
@@ -2328,7 +2307,7 @@
           style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;transition:all .15s;">
           <span id="sidebarCollapseBtnIcon">◀</span>
           <span id="sidebarCollapseBtnLabel">Ocultar barra</span>
-        </button></div></div>
+        </button>
       </div>
     </nav>
   </aside>
@@ -43486,42 +43465,6 @@ async function _agenteEnviar() {
   watch(document.getElementById('kpi-efect'), setRing);
   watch(document.getElementById('dash-com-vol-real'), setBars);
   watch(document.getElementById('monthSelectorDash'), setBars, { attributes: true, subtree: true, attributeFilter: ['class'] });
-})();
-</script>
-<script>
-/* Menú agrupado: varios grupos abiertos en modo normal; un solo flyout en modo colapsado */
-function vnToggleGroup(btn){
-  var g=btn.parentElement, sb=document.getElementById('sidebar');
-  var colapsado=!!(sb && sb.classList.contains('collapsed'));
-  if(colapsado){
-    var abrir=!g.classList.contains('vn-open');
-    document.querySelectorAll('.vn-group.vn-open').forEach(function(x){x.classList.remove('vn-open');});
-    if(abrir){
-      var body=g.querySelector('.vn-group-body'), r=btn.getBoundingClientRect(), sr=sb.getBoundingClientRect();
-      body.style.left=(sr.right+8)+'px';
-      body.style.top=Math.max(8, Math.min(r.top, window.innerHeight-160))+'px';
-      g.classList.add('vn-open');
-    }
-  } else {
-    g.classList.toggle('vn-open');
-  }
-  document.querySelectorAll('.vn-group-head').forEach(function(h){
-    h.setAttribute('aria-expanded', h.parentElement.classList.contains('vn-open') ? 'true' : 'false');
-  });
-}
-(function(){
-  function cerrarFlyouts(){
-    var sb=document.getElementById('sidebar');
-    if(sb && sb.classList.contains('collapsed')) document.querySelectorAll('.vn-group.vn-open').forEach(function(x){ x.classList.remove('vn-open'); });
-  }
-  document.addEventListener('click', function(e){
-    if(!e.target.closest('.vn-group')) cerrarFlyouts();
-    else if(e.target.closest('.vn-group-body .nav-item')) cerrarFlyouts();
-  });
-  var sb=document.getElementById('sidebar');
-  if(sb){ new MutationObserver(function(){
-    if(sb.classList.contains('collapsed')) document.querySelectorAll('.vn-group.vn-open').forEach(function(x){ x.classList.remove('vn-open'); });
-  }).observe(sb,{attributes:true,attributeFilter:['class']}); }
 })();
 </script>
 </body>
