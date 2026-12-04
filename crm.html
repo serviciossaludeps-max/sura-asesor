@@ -42502,6 +42502,12 @@ function _agenteInyectarHTML() {
 .topbar{height:72px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box !important;}
 .sidebar-logo{height:72px !important;box-sizing:border-box !important;padding:0 20px !important;justify-content:center !important;}
 .sidebar.collapsed .sidebar-logo{height:72px !important;padding:0 !important;justify-content:center !important;}
+
+/* ── v14: el logo oscuro cabe en el bloque de 72 px (solo menú expandido) ── */
+.sidebar:not(.collapsed) .sidebar-logo{gap:6px !important;}
+.sidebar:not(.collapsed) .sidebar-logo .logo-badge.glass-logo,
+.sidebar:not(.collapsed) .sidebar-logo .brand-isotipo-wrap{width:40px !important;height:40px !important;padding:0 !important;margin:0 !important;}
+.sidebar:not(.collapsed) .sidebar-logo .brand-isotipo{width:30px !important;height:30px !important;}
 </style>`;
 
   const wrapper = document.createElement('div');
