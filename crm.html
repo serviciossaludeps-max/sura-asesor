@@ -42508,6 +42508,24 @@ function _agenteInyectarHTML() {
 .sidebar:not(.collapsed) .sidebar-logo .logo-badge.glass-logo,
 .sidebar:not(.collapsed) .sidebar-logo .brand-isotipo-wrap{width:40px !important;height:40px !important;padding:0 !important;margin:0 !important;}
 .sidebar:not(.collapsed) .sidebar-logo .brand-isotipo{width:30px !important;height:30px !important;}
+
+/* ── v15: búsqueda global en el encabezado (reutiliza la búsqueda de Herramientas) ── */
+.gs-wrap{position:relative;display:flex;align-items:center;margin-left:24px;width:260px;max-width:34vw;flex-shrink:1;min-width:0;height:36px;transition:width .2s ease;}
+.gs-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text-dim);}
+.gs-input{width:100%;height:36px;padding:0 44px 0 34px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);color:var(--text);font:inherit;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s;}
+.gs-input::placeholder{color:var(--text-dim);}
+.gs-input:focus{border-color:rgba(26,76,232,.45);box-shadow:0 0 0 3px rgba(26,76,232,.12);}
+.gs-input::-webkit-search-cancel-button{-webkit-appearance:none;}
+.gs-kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10.5px;color:var(--text-dim);border:1px solid var(--border);border-radius:5px;padding:1px 5px;pointer-events:none;white-space:nowrap;}
+.gs-wrap:focus-within .gs-kbd{display:none;}
+@media (max-width:820px){
+  .gs-wrap{width:36px;margin-left:12px;}
+  .gs-input{padding:0;background:transparent;border-color:transparent;cursor:pointer;color:transparent;}
+  .gs-ico{left:10px;}
+  .gs-kbd{display:none;}
+  .gs-wrap:focus-within{width:200px;}
+  .gs-wrap:focus-within .gs-input{padding:0 12px 0 34px;background:var(--surface2);border-color:var(--border);color:var(--text);cursor:text;}
+}
 </style>`;
 
   const wrapper = document.createElement('div');
@@ -43566,6 +43584,40 @@ function vnToggleGroup(btn){
   if(sb){ new MutationObserver(function(){
     if(sb.classList.contains('collapsed')) document.querySelectorAll('.vn-group.vn-open').forEach(function(x){ x.classList.remove('vn-open'); });
   }).observe(sb,{attributes:true,attributeFilter:['class']}); }
+})();
+</script>
+<script>
+/* Búsqueda global: Enter abre la página de búsqueda con el texto; Ctrl/⌘+K enfoca la barra */
+(function(){
+  var top=document.querySelector('.topbar');
+  if(!top || !top.firstElementChild || document.getElementById('gsInput')) return;
+  var wrap=document.createElement('div');
+  wrap.className='gs-wrap';
+  wrap.innerHTML='<svg class="gs-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
+    +'<input id="gsInput" class="gs-input" type="search" placeholder="Buscar cliente, documento, póliza..." autocomplete="off" aria-label="Búsqueda global">'
+    +'<span class="gs-kbd">Ctrl K</span>';
+  top.firstElementChild.appendChild(wrap);
+  var inp=document.getElementById('gsInput');
+  function irABuscador(){
+    var q=(inp.value||'').trim();
+    if(!q) return;
+    var destino=document.getElementById('buscadorInput');
+    if(destino) destino.value=q;
+    try{ navigate('buscador'); if(typeof renderBuscador==='function') renderBuscador(); }catch(e){}
+    inp.blur();
+    inp.value='';
+  }
+  inp.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ e.preventDefault(); irABuscador(); }
+    else if(e.key==='Escape'){ inp.value=''; inp.blur(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if((e.ctrlKey||e.metaKey) && (e.key==='k'||e.key==='K')){
+      var t=e.target, tag=(t&&t.tagName)||'';
+      if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable)) return;
+      e.preventDefault(); inp.focus(); inp.select();
+    }
+  });
 })();
 </script>
 </body>
