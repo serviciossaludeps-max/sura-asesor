@@ -19767,7 +19767,8 @@ function _aseguradosGrupo(venta) {
   const vistos = new Set(); const out = [];
   lista.forEach((a, i) => {
     if (!a) return;
-    const clave = String(a.doc || a.documento || a.cedula || a.numDoc || ('idx' + i));
+    // bloque 2g: un mismo asegurado puede venir en ambas listas; se cuenta una sola vez, incluso sin documento
+    const clave = String(a.doc || a.documento || a.cedula || a.numDoc || ((a.nombre || '') + '|' + (a.fechaNac || '') + '|' + i));
     if (vistos.has(clave)) return;
     vistos.add(clave); out.push(a);
   });
@@ -23894,6 +23895,10 @@ function _parseVolV8(rows, headerIdx) {
     if (cong) {
       anio = parseInt(get(r, 'TARIFA AÑO'), 10); mes = parseInt(get(r, 'TARIFA MES'), 10);
       if (!anio || !mes || mes < 1 || mes > 12) { exc('FALTA_AÑO_O_MES_TARIFA'); continue; }
+      // bloque 2f: una tarifa congelada solo vale en los 12 meses desde la expedición
+      { const _fcV = _pagoFechaIso(get(r, 'FECHA CORTE')) || new Date().toISOString().slice(0, 10);
+        const _vence = window.MotorProducto.sumarMesesFinDeMes(fexp, 12);
+        if (_vence && _fcV >= _vence) { exc('CONGELADA_VENCIDA', { tarifaHasta: _vence, fechaCorte: _fcV }); continue; } }
     } else {
       const _fc = _pagoFechaIso(get(r, 'FECHA CORTE')) || new Date().toISOString().slice(0, 10);
       const _k = window.MotorProducto.cicloDeFecha(fexp, _fc);
