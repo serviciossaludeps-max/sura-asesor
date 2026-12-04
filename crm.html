@@ -42497,6 +42497,11 @@ function _agenteInyectarHTML() {
 #sidebarCollapseBtnLabel{display:none !important;}
 #sidebarCollapseBtn{background:transparent !important;border:0 !important;box-shadow:none !important;width:32px !important;height:32px !important;padding:0 !important;border-radius:8px !important;color:var(--text-muted) !important;opacity:.6;margin:0 auto;justify-content:center !important;}
 #sidebarCollapseBtn:hover{opacity:1;background:color-mix(in srgb, var(--text) 6%, transparent) !important;}
+
+/* ── v12: alineación de la línea de encabezado (menú y contenido) ── */
+.topbar{height:72px !important;padding-top:0 !important;padding-bottom:0 !important;box-sizing:border-box !important;}
+.sidebar-logo{height:72px !important;box-sizing:border-box !important;padding:0 20px !important;justify-content:center !important;}
+.sidebar.collapsed .sidebar-logo{height:72px !important;padding:0 !important;justify-content:center !important;}
 </style>`;
 
   const wrapper = document.createElement('div');
