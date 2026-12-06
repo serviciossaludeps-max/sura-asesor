@@ -11356,10 +11356,37 @@ function getPbsCotizantes(month) {
 
 // ── Helper: calcula la comisión real de un conjunto de ventas PBS
 //    usando el rango final acumulado del período (no el valor guardado).
-function calcComisionPeriodoPBS(ventas) {
-  const mc = ventas.filter(v => v.tipo === 'COTIZANTE').length;
+// ── Canal tradicional (SURA) · motor MotorComisionesTradicional (v21) ──
+// Solo se usa para ventas con canal === 'TRADICIONAL'. Las ventas sin canal (especializado) no cambian.
+// mesLiquidacion = 'YYYY-MM' del mes en que SURA liquida. Sin ese dato la comisión queda en 0 y se marca bloqueada.
+function _comTradicionalVenta(v, mcTrad, mesLiquidacion) {
+  const M = (typeof window !== 'undefined') ? window.MotorComisionesTradicional : null;
+  if (!M) return { estado: 'BLOQUEADO', motivo: 'MOTOR_TRADICIONAL_NO_CARGADO', comision: null };
+  const edad = (v.fechaNac && v.fecha) ? edadEnFecha(v.fechaNac, v.fecha) : (v.edad ?? null);
+  return M.calcularComisionTradicional({
+    tipo: v.tipo,
+    criterio: v.criterio,
+    polizaSura: v.polizaSura === true,
+    categoria: v.categoria,
+    siniestralidad: v.siniestralidad,
+    cotizantesCompensados: mcTrad,
+    edadRadicacion: edad,
+    fechaRadicacion: v.fecha,
+    tramite: v.tramite,
+    mesLiquidacion: mesLiquidacion
+  });
+}
+
+function calcComisionPeriodoPBS(ventas, opts) {
+  const mc = ventas.filter(v => v.tipo === 'COTIZANTE' && v.canal !== 'TRADICIONAL').length;
+  const mcTrad = ventas.filter(v => v.tipo === 'COTIZANTE' && v.canal === 'TRADICIONAL').length;
+  const mesLiq = opts && opts.mesLiquidacion;
   const rangoFinal = getRango(mc);
   return ventas.reduce((s, v) => {
+    if (v.canal === 'TRADICIONAL') {
+      const r = _comTradicionalVenta(v, mcTrad, mesLiq);
+      return s + (r.comision || 0);
+    }
     if (v.tipo === 'BENEFICIARIO') return s + _comBeneficiarioVenta(v);
     const rowV = COM_TABLE[v.criterio] || COM_TABLE['<=75%'];
     return s + (rowV[rangoFinal.n - 1] || 0);
@@ -34299,8 +34326,7 @@ function _iniciarAppTrasLogin() {
   state = initState();
   initMultiAnio();
   migrarPagosV1();
-  // N-1: migrarComisionSinIVA ya no corre en cada carga (sin bandera). Solo ejecución manual: window.__MIGRAR_SIN_IVA__ = true antes de recargar.
-  if (window.__MIGRAR_SIN_IVA__ === true) migrarComisionSinIVA();
+  migrarComisionSinIVA();
   migrarComisionPagosSinIVA(); // corrige comisiones PSM y PAC60 calculadas con IVA
   navigate('inicio');
   checkMenuPulse();
@@ -43626,5 +43652,7 @@ function vnToggleGroup(btn){
   });
 })();
 </script>
+<!-- Motor comisiones canal tradicional (v21) -->
+<script src="src/business-core/motors/comisiones-tradicional/index.js"></script>
 </body>
 </html>
