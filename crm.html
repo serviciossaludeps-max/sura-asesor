@@ -961,7 +961,53 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
-  import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, deleteDoc, collection, getDocs, addDoc, updateDoc, onSnapshot, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc as _getDocRaw, setDoc as _setDocRaw, deleteDoc, collection, getDocs, addDoc, updateDoc, onSnapshot, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // ── GUARDA DE LECTURA/ESCRITURA (v22) ──
+  // Si una lectura de Firestore falla en esta sesión, las escrituras de esa colección
+  // quedan bloqueadas hasta recargar la página. Así una carga parcial no sobrescribe la nube.
+  const _cargaFallida = new Set();
+  window.__NUBE_CARGA_FALLIDA__ = _cargaFallida;
+  const _claveGuarda = (col) => {
+    if (!col) return '';
+    if (col.startsWith('estado')) return 'estado';
+    if (col.startsWith('bdSin')) return 'bdSiniestralidad';
+    if (col.startsWith('ipsDb')) return 'ipsDb';
+    return col;
+  };
+  const _colDeRef = (ref) => ((ref && ref.path) ? ref.path.split('/')[0] : '');
+  function _avisoCargaNube(col) {
+    try {
+      let el = document.getElementById('aviso-carga-nube');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'aviso-carga-nube';
+        el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 16px;font:600 13px system-ui,sans-serif;text-align:center;';
+        document.body.appendChild(el);
+      }
+      el.textContent = 'No se pudo leer "' + col + '" desde la nube. Los guardados de esa sección están bloqueados para proteger tus datos. Recarga la página (Ctrl+R).';
+    } catch (e) {}
+  }
+  const getDoc = async (ref) => {
+    try { return await _getDocRaw(ref); }
+    catch (e) {
+      const col = _colDeRef(ref);
+      _cargaFallida.add(_claveGuarda(col));
+      _avisoCargaNube(col);
+      throw e;
+    }
+  };
+  const setDoc = (ref, data, opts) => {
+    const k = _claveGuarda(_colDeRef(ref));
+    if (_cargaFallida.has(k)) {
+      const err = new Error('Escritura bloqueada: lectura fallida de ' + k + '. Recarga la página.');
+      console.error(err.message);
+      _avisoCargaNube(k);
+      return Promise.reject(err);
+    }
+    return (opts === undefined) ? _setDocRaw(ref, data) : _setDocRaw(ref, data, opts);
+  };
+  // ── FIN GUARDA (v22) ──
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
