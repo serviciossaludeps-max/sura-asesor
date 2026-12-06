@@ -34299,7 +34299,8 @@ function _iniciarAppTrasLogin() {
   state = initState();
   initMultiAnio();
   migrarPagosV1();
-  migrarComisionSinIVA();
+  // N-1: migrarComisionSinIVA ya no corre en cada carga (sin bandera). Solo ejecución manual: window.__MIGRAR_SIN_IVA__ = true antes de recargar.
+  if (window.__MIGRAR_SIN_IVA__ === true) migrarComisionSinIVA();
   migrarComisionPagosSinIVA(); // corrige comisiones PSM y PAC60 calculadas con IVA
   navigate('inicio');
   checkMenuPulse();
