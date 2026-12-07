@@ -955,6 +955,63 @@
   .pin-pad:hover, .pin-pad:active { filter: blur(0); }
   /* ── Logo animado de la pantalla de carga ── */
   @keyframes popBounce { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* ══ UNIFICACIÓN VISUAL · tokens de color (OP visual 06-dic-2026) ══ */
+  /* Tokens limitados a la página de Inicio. Modo oscuro = predeterminado; modo claro = body.theme-light. */
+  #page-inicio {
+    --bg-app: #09090B; --bg-card: #121215; --border: rgba(255,255,255,0.08);
+    --text-heading: #F8FAFC; --text-body: #CBD5E1; --text-muted: #94A3B8;
+    --shadow: 0 8px 30px rgba(0,0,0,0.3);
+    --primary: #3B82F6; --success: #34D399; --danger: #F87171; --amber: #FBBF24;
+    --icon-bg-blue: rgba(59,130,246,0.1); --icon-bg-green: rgba(16,185,129,0.1);
+    --icon-bg-amber: rgba(245,158,11,0.1); --icon-bg-danger: rgba(239,68,68,0.1);
+    --icon-bg-purple: rgba(168,85,247,0.13); --accent-purple: #C084FC;
+    --bg: var(--bg-app);
+  }
+  body.theme-light #page-inicio {
+    --bg-app: #F8FAFC; --bg-card: #FFFFFF; --border: #E2E8F0;
+    --text-heading: #1E293B; --text-body: #334155; --text-muted: #64748B;
+    --shadow: 0 4px 20px rgba(0,0,0,0.02);
+    --primary: #3B82F6; --success: #047857; --danger: #991B1B; --amber: #B45309;
+    --icon-bg-blue: #EFF6FF; --icon-bg-green: #ECFDF5; --icon-bg-amber: #FFFBEB; --icon-bg-danger: #FEF2F2;
+    --icon-bg-purple: #FAF5FF; --accent-purple: #7E22CE;
+    --bg: var(--bg-app);
+  }
+  /* Fondo general del CRM: oscuro con degradado azul sutil arriba a la izquierda; claro plano. */
+  body {
+    background: radial-gradient(circle at 0% 0%, rgba(59,130,246,0.08) 0%, transparent 40%), #09090B;
+    transition: background-color .3s ease, color .3s ease;
+  }
+  body.theme-light { background: #F8FAFC; }
+  /* El contenedor de Inicio no tapa el degradado general */
+  #inicioBannerWrap { background: transparent !important; }
+  /* Tarjetas KPI, acceso rápido y alertas */
+  .inicio-kpi, .inicio-link, .inicio-alerta {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: var(--shadow);
+    transition: transform .2s ease, border-color .3s ease, background-color .3s ease, box-shadow .3s ease;
+  }
+  .inicio-kpi { padding: 16px 18px; }
+  .inicio-link { padding: 18px; cursor: pointer; position: relative; }
+  .inicio-kpi:hover, .inicio-link:hover { transform: translateY(-4px); }
+  .inicio-link:hover { border-color: var(--primary); }
+  /* Iconos: fondo con token, trazo con token */
+  .inicio-ico { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .inicio-ico svg { stroke: var(--primary); }
+  .ico-primary { background: var(--icon-bg-blue); }
+  .ico-success { background: var(--icon-bg-green); }
+  .ico-amber { background: var(--icon-bg-amber); }
+  .ico-purple { background: var(--icon-bg-purple); }
+  .ico-success svg { stroke: var(--success); }
+  .ico-amber svg { stroke: var(--amber); }
+  .ico-purple svg { stroke: var(--accent-purple); }
+  /* Botones secundarios */
+  .inicio-btn-sec { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-heading); transition: background-color .3s ease, border-color .3s ease; }
+  .inicio-btn-sec:hover { background: var(--bg-card); border-color: var(--primary); }
+  /* Bloque de alertas (banner IA): fondo y borde con tokens; display lo controla el JS */
+  #bannerIA { background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  /* Punto morado de alertas con brillo suave */
+  .banner-ia-dot { box-shadow: 0 0 10px rgba(139,92,246,0.4); }
 </style>
 
 <!-- ===== FIREBASE SDK ===== -->
@@ -2412,11 +2469,8 @@
           <!-- HERO -->
           <div style="position:relative;padding:44px 36px 36px;overflow:hidden;flex:0 0 auto;">
             <!-- grid decorativo -->
-            <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(37,88,240,0.055) 1px,transparent 1px),linear-gradient(90deg,rgba(37,88,240,0.055) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;"></div>
             <!-- glow azul -->
-            <div style="position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(37,88,240,0.15) 0%,transparent 68%);pointer-events:none;"></div>
             <!-- glow lima -->
-            <div style="position:absolute;bottom:-60px;left:15%;width:320px;height:320px;background:radial-gradient(circle,rgba(200,229,43,0.06) 0%,transparent 70%);pointer-events:none;"></div>
 
             <!-- badge -->
             <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(37,88,240,0.16);border:1px solid rgba(37,88,240,0.32);border-radius:20px;padding:4px 13px;font-size:11px;font-weight:700;color:#7AA2F7;letter-spacing:.07em;text-transform:uppercase;margin-bottom:20px;position:relative;">
@@ -2425,10 +2479,10 @@
             </div>
 
             <!-- headline -->
-            <div style="font-size:36px;font-weight:700;line-height:1.15;color:var(--text);margin-bottom:10px;letter-spacing:-0.02em;position:relative;">
+            <div style="font-size:36px;font-weight:700;line-height:1.15;color:var(--text-heading);margin-bottom:10px;letter-spacing:-0.02em;position:relative;">
               Hola, <span id="inicioNombreAsesor" style="color:var(--sura-lime);">Asesor</span>
             </div>
-            <div style="font-size:15px;color:var(--text-muted);max-width:500px;line-height:1.65;margin-bottom:28px;position:relative;">
+            <div style="font-size:15px;color:var(--text-body);max-width:500px;line-height:1.65;margin-bottom:28px;position:relative;">
               Gestiona tu cartera, cotiza en segundos, registra ventas PBS y voluntarios, y monitorea tus comisiones en tiempo real.
             </div>
 
@@ -2441,26 +2495,26 @@
 
             <!-- KPIs -->
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:relative;">
-              <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;">
-                <div style="margin-bottom:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sura-lime)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h2v5H7zM11 10h2v3h-2zM15 6h2v7h-2z"/></svg></div>
-                <div id="inicioKpiPBS" style="font-family:var(--mono);font-size:22px;font-weight:500;color:var(--sura-lime);line-height:1;">0</div>
+              <div class="inicio-kpi">
+                <div class="inicio-ico ico-success" style="margin-bottom:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sura-lime)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h2v5H7zM11 10h2v3h-2zM15 6h2v7h-2z"/></svg></div>
+                <div id="inicioKpiPBS" style="font-family:var(--mono);font-size:22px;font-weight:500;color:var(--success);line-height:1;">0</div>
                 <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em;">Ventas PBS</div>
                 <div id="inicioKpiPBSSub" style="font-size:10px;color:var(--text-dim);margin-top:2px;">Mes activo</div>
               </div>
-              <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;">
-                <div style="margin-bottom:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-                <div id="inicioKpiVol" style="font-family:var(--mono);font-size:22px;font-weight:500;color:var(--teal);line-height:1;">0</div>
+              <div class="inicio-kpi">
+                <div class="inicio-ico ico-primary" style="margin-bottom:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                <div id="inicioKpiVol" style="font-family:var(--mono);font-size:22px;font-weight:500;color:var(--primary);line-height:1;">0</div>
                 <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em;">Voluntarios 2026</div>
                 <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">SPTI + SPD Plus + Mod. + 60+</div>
               </div>
-              <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;">
-                <div style="margin-bottom:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sura-lime)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-                <div id="inicioKpiCom" style="font-family:var(--mono);font-size:22px;font-weight:500;color:var(--sura-lime);line-height:1;">$0</div>
+              <div class="inicio-kpi">
+                <div class="inicio-ico ico-success" style="margin-bottom:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sura-lime)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                <div id="inicioKpiCom" style="font-family:var(--mono);font-size:22px;font-weight:500;color:var(--success);line-height:1;">$0</div>
                 <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em;">Com. Total</div>
                 <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">PBS + todos los vol.</div>
               </div>
-              <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;">
-                <div style="margin-bottom:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+              <div class="inicio-kpi">
+                <div class="inicio-ico ico-amber" style="margin-bottom:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
                 <div id="inicioKpiMora" style="font-family:var(--mono);font-size:22px;font-weight:500;color:var(--amber);line-height:1;">0</div>
                 <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em;">Vencidos 1-30 días</div>
                 <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">Pago pendiente · aún no en mora</div>
@@ -2519,46 +2573,46 @@
             <div style="font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:16px;">Herramientas rápidas</div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:11px;">
 
-              <div onclick="navigate('dashboard')" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .18s;position:relative;" onmouseover="this.style.borderColor='rgba(37,88,240,0.35)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+              <div onclick="navigate('dashboard')" class="inicio-link">
                 <span style="position:absolute;top:16px;right:14px;color:var(--text-dim);font-size:13px;transition:color .2s;">&#8599;</span>
-                <div style="width:34px;height:34px;border-radius:9px;background:rgba(37,88,240,0.16);display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7AA2F7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><path d="M13 13h9v9h-9z" rx="1"/></svg></div>
-                <div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px;">Dashboard</div>
-                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">Ventas vs presupuesto, comisiones y efectividad del mes.</div>
+                <div class="inicio-ico ico-primary"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7AA2F7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><path d="M13 13h9v9h-9z" rx="1"/></svg></div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text-heading);margin-bottom:4px;">Dashboard</div>
+                <div style="font-size:11.5px;color:var(--text-body);line-height:1.5;">Ventas vs presupuesto, comisiones y efectividad del mes.</div>
               </div>
 
-              <div onclick="navigate('cotizaciones')" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .18s;position:relative;" onmouseover="this.style.borderColor='rgba(6,182,212,0.35)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+              <div onclick="navigate('cotizaciones')" class="inicio-link">
                 <span style="position:absolute;top:16px;right:14px;color:var(--text-dim);font-size:13px;">&#8599;</span>
-                <div style="width:34px;height:34px;border-radius:9px;background:rgba(6,182,212,0.14);display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></div>
-                <div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px;">Cotizaciones</div>
-                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">Cotiza SPTI, SPD Plus, Modular y 60+ con PDF y comparador.</div>
+                <div class="inicio-ico ico-primary"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text-heading);margin-bottom:4px;">Cotizaciones</div>
+                <div style="font-size:11.5px;color:var(--text-body);line-height:1.5;">Cotiza SPTI, SPD Plus, Modular y 60+ con PDF y comparador.</div>
               </div>
 
-              <div onclick="navigate('cartera')" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .18s;position:relative;" onmouseover="this.style.borderColor='rgba(34,197,94,0.3)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+              <div onclick="navigate('cartera')" class="inicio-link">
                 <span style="position:absolute;top:16px;right:14px;color:var(--text-dim);font-size:13px;">&#8599;</span>
-                <div style="width:34px;height:34px;border-radius:9px;background:rgba(34,197,94,0.13);display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
-                <div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px;">Cartera</div>
-                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">Mora, suspensiones y mensajes de gestión por WhatsApp.</div>
+                <div class="inicio-ico ico-success"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text-heading);margin-bottom:4px;">Cartera</div>
+                <div style="font-size:11.5px;color:var(--text-body);line-height:1.5;">Mora, suspensiones y mensajes de gestión por WhatsApp.</div>
               </div>
 
-              <div onclick="navigate('pbs')" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .18s;position:relative;" onmouseover="this.style.borderColor='rgba(245,158,11,0.3)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+              <div onclick="navigate('pbs')" class="inicio-link">
                 <span style="position:absolute;top:16px;right:14px;color:var(--text-dim);font-size:13px;">&#8599;</span>
-                <div style="width:34px;height:34px;border-radius:9px;background:rgba(245,158,11,0.13);display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
-                <div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px;">Ventas PBS</div>
-                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">Registro de afiliaciones, compensación y comisiones reales.</div>
+                <div class="inicio-ico ico-amber"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text-heading);margin-bottom:4px;">Ventas PBS</div>
+                <div style="font-size:11.5px;color:var(--text-body);line-height:1.5;">Registro de afiliaciones, compensación y comisiones reales.</div>
               </div>
 
-              <div onclick="navigate('simulador')" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .18s;position:relative;" onmouseover="this.style.borderColor='rgba(168,85,247,0.3)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+              <div onclick="navigate('simulador')" class="inicio-link">
                 <span style="position:absolute;top:16px;right:14px;color:var(--text-dim);font-size:13px;">&#8599;</span>
-                <div style="width:34px;height:34px;border-radius:9px;background:rgba(168,85,247,0.13);display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C084FC" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polyline points="7 10 10 13 14 8 17 11"/></svg></div>
-                <div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px;">Simuladores</div>
-                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">Campañas, seguridad social y proyección de ingresos.</div>
+                <div class="inicio-ico ico-purple"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#C084FC" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polyline points="7 10 10 13 14 8 17 11"/></svg></div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text-heading);margin-bottom:4px;">Simuladores</div>
+                <div style="font-size:11.5px;color:var(--text-body);line-height:1.5;">Campañas, seguridad social y proyección de ingresos.</div>
               </div>
 
-              <div onclick="navigate('accesos')" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .18s;position:relative;" onmouseover="this.style.borderColor='rgba(200,229,43,0.25)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+              <div onclick="navigate('accesos')" class="inicio-link">
                 <span style="position:absolute;top:16px;right:14px;color:var(--text-dim);font-size:13px;">&#8599;</span>
-                <div style="width:34px;height:34px;border-radius:9px;background:rgba(200,229,43,0.1);display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#BEF264" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-                <div style="font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:4px;">Mi Ecosistema</div>
-                <div style="font-size:11.5px;color:var(--text-muted);line-height:1.5;">Portales SURA, herramientas y recursos del canal.</div>
+                <div class="inicio-ico ico-success"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#BEF264" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text-heading);margin-bottom:4px;">Mi Ecosistema</div>
+                <div style="font-size:11.5px;color:var(--text-body);line-height:1.5;">Portales SURA, herramientas y recursos del canal.</div>
               </div>
 
             </div>
