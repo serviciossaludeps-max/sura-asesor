@@ -989,8 +989,9 @@
   .inicio-kpi, .inicio-link, .inicio-alerta {
     background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
     box-shadow: var(--shadow);
-    transition: transform .2s ease, border-color .3s ease, background-color .3s ease, box-shadow .3s ease;
+    transition: transform .18s ease, border-color .18s ease, background-color .18s ease;
   }
+  .inicio-kpi, .inicio-link { will-change: transform; }
   .inicio-kpi { padding: 16px 18px; }
   .inicio-link { padding: 18px; cursor: pointer; position: relative; }
   .inicio-kpi:hover, .inicio-link:hover { transform: translateY(-4px); }
@@ -1010,6 +1011,10 @@
   .inicio-btn-sec:hover { background: var(--bg-card); border-color: var(--primary); }
   /* Bloque de alertas (banner IA): fondo y borde con tokens; display lo controla el JS */
   #bannerIA { background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  /* Cambio de tema uniforme: solo colores, misma duración para todos los elementos, solo durante el cambio */
+  html.tema-cambiando, html.tema-cambiando *, html.tema-cambiando *::before, html.tema-cambiando *::after {
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease, stroke .25s ease, box-shadow .25s ease !important;
+  }
   /* Punto morado de alertas con brillo suave */
   .banner-ia-dot { box-shadow: 0 0 10px rgba(139,92,246,0.4); }
 </style>
@@ -2295,130 +2300,130 @@
     </div>
     <nav class="nav">
       
-      <div class="vn-group vn-open" data-vn="0"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Principal" aria-expanded="true"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="vn-label">Principal</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('inicio')" data-label="Inicio" id="navBtnInicio">
+      <div class="vn-group vn-open" data-vn="0"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Principal" aria-expanded="true"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="vn-label">Principal</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigateMenu('inicio', this)" data-label="Inicio" id="navBtnInicio">
         <span class="icon" style="position:relative;"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> <polyline points="9 22 9 12 15 12 15 22" /></svg><span class="notif-dot" role="img" aria-label="Nuevas alertas"></span></span> Inicio
       </button>
-      <button class="nav-item active" onclick="navigate('dashboard')" data-label="Dashboard">
+      <button class="nav-item active" onclick="navigateMenu('dashboard', this)" data-label="Dashboard">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></svg></span> Dashboard
       </button>
-      <button class="nav-item" onclick="navigate('registro')" data-label="Registro Ventas">
+      <button class="nav-item" onclick="navigateMenu('registro', this)" data-label="Registro Ventas">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg></span> Registro Ventas
       </button></div></div>
 
       
-      <div class="vn-group" data-vn="1"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Productos" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span><span class="vn-label">Productos</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('pbs')" data-label="PBS / EPS">
+      <div class="vn-group" data-vn="1"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Productos" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span><span class="vn-label">Productos</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigateMenu('pbs', this)" data-label="PBS / EPS">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" /> <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" /> <circle cx="20" cy="10" r="2" /></svg></span> PBS / EPS
       </button>
-      <button class="nav-item" onclick="navigate('voluntarios')" data-label="Voluntarios">
+      <button class="nav-item" onclick="navigateMenu('voluntarios', this)" data-label="Voluntarios">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /> <path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66" /> <path d="m18 15-2-2" /> <path d="m15 18-2-2" /></svg></span> Voluntarios (SPTI/SPD Plus)
       </button></div></div>
 
       
-      <div class="vn-group" data-vn="2"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Metas y Pagos" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="vn-label">Metas y Pagos</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('campanas')" data-label="Campañas 2026">
+      <div class="vn-group" data-vn="2"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Metas y Pagos" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="vn-label">Metas y Pagos</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigateMenu('campanas', this)" data-label="Campañas 2026">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z" /> <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></svg></span> Campañas 2026
       </button>
-      <button class="nav-item" onclick="navigate('simulador')" data-label="Simulador Campañas">
+      <button class="nav-item" onclick="navigateMenu('simulador', this)" data-label="Simulador Campañas">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></svg></span> Simulador Campañas
       </button>
-      <button class="nav-item" onclick="navigate('semaforo')" data-label="Semáforo Ppto">
+      <button class="nav-item" onclick="navigateMenu('semaforo', this)" data-label="Semáforo Ppto">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg></span> Semáforo Ppto
       </button>
-      <button class="nav-item" onclick="navigate('simuladorpbs')" data-label="Simulador PBS">
+      <button class="nav-item" onclick="navigateMenu('simuladorpbs', this)" data-label="Simulador PBS">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></svg></span> Simulador PBS
       </button>
-      <button class="nav-item" onclick="navigate('comisiones')" data-label="Comisiones y Pagos">
+      <button class="nav-item" onclick="navigateMenu('comisiones', this)" data-label="Comisiones y Pagos">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="5" y1="5" y2="19" /> <circle cx="6.5" cy="6.5" r="2.5" /> <circle cx="17.5" cy="17.5" r="2.5" /></svg></span> Comisiones y Pagos
       </button></div></div>
 
       
       <!-- Banner días 1-5 -->
       <div id="menuDias15Banner" style="display:none;font-size:11px;color:var(--sura-lime);background:rgba(200,229,43,0.08);border-radius:6px;padding:6px 10px;margin:4px 8px 8px;border:1px solid rgba(200,229,43,0.2);"></div>
-      <div class="vn-group" data-vn="3"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Gestión Clientes" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="vn-label">Gestión Clientes</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('empresas')" data-label="Empresas">
+      <div class="vn-group" data-vn="3"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Gestión Clientes" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="vn-label">Gestión Clientes</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigateMenu('empresas', this)" data-label="Empresas">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /> <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /> <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /> <path d="M10 6h4" /> <path d="M10 10h4" /> <path d="M10 14h4" /> <path d="M10 18h4" /></svg></span> Empresas
       </button>
-      <button class="nav-item" onclick="navigate('cartera')" data-label="Gestión de Cartera">
+      <button class="nav-item" onclick="navigateMenu('cartera', this)" data-label="Gestión de Cartera">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2" ry="2" /> <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg></span> Gestión de Cartera
       </button>
-      <button class="nav-item" onclick="navigate('cobertura')" data-label="Inicio Cobertura">
+      <button class="nav-item" onclick="navigateMenu('cobertura', this)" data-label="Inicio Cobertura">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /> <line x1="9" x2="9" y1="3" y2="18" /> <line x1="15" x2="15" y1="6" y2="21" /></svg></span> Inicio Cobertura
       </button>
-      <button class="nav-item" onclick="navigate('pipeline')" data-label="Pipeline Voluntarios">
+      <button class="nav-item" onclick="navigateMenu('pipeline', this)" data-label="Pipeline Voluntarios">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v11" /> <path d="M12 5v6" /> <path d="M18 5v14" /></svg></span> Pipeline Voluntarios
       </button>
-      <button class="nav-item" id="navRadar" onclick="navigate('radar')" data-label="Radar de Clientes">
+      <button class="nav-item" id="navRadar" onclick="navigateMenu('radar', this)" data-label="Radar de Clientes">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34" /> <path d="M4 6h.01" /> <path d="M2.29 9.62A10 10 0 1 0 21.31 8.35" /> <path d="M16.24 7.76A6 6 0 1 0 8.23 16.67" /> <path d="M12 18h.01" /> <path d="M17.99 11.66A6 6 0 0 1 15.77 16.67" /> <circle cx="12" cy="12" r="2" /> <path d="m13.41 10.59 5.66-5.66" /></svg></span> Radar de Clientes
       </button>
-      <button class="nav-item" onclick="navigate('cumpleanos')" data-label="Cumpleaños Clientes">
+      <button class="nav-item" onclick="navigateMenu('cumpleanos', this)" data-label="Cumpleaños Clientes">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" /> <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" /> <path d="M2 21h20" /> <path d="M7 8v3" /> <path d="M12 8v3" /> <path d="M17 8v3" /> <path d="M7 4h0.01" /> <path d="M12 4h0.01" /> <path d="M17 4h0.01" /></svg></span> Cumpleaños Clientes
       </button>
-      <button class="nav-item" onclick="navigate('actividad')" data-label="Actividad Diaria">
+      <button class="nav-item" onclick="navigateMenu('actividad', this)" data-label="Actividad Diaria">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg></span> Actividad Diaria
       </button>
-      <button class="nav-item" onclick="navigate('plantillas')" data-label="Plantillas Mensajes">
+      <button class="nav-item" onclick="navigateMenu('plantillas', this)" data-label="Plantillas Mensajes">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg></span> Plantillas Mensajes
       </button></div></div>
 
       
-      <div class="vn-group" data-vn="4"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Herramientas" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="vn-label">Herramientas</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigate('cotizaciones')" data-label="Cotizaciones">
+      <div class="vn-group" data-vn="4"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Herramientas" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="vn-label">Herramientas</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" onclick="navigateMenu('cotizaciones', this)" data-label="Cotizaciones">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg></span> Cotizaciones
       </button>
-      <button class="nav-item" onclick="navigate('buscador')" data-label="Buscador Global">
+      <button class="nav-item" onclick="navigateMenu('buscador', this)" data-label="Buscador Global">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></svg></span> Buscador Global
       </button>
-      <button class="nav-item" onclick="navigate('backup')" data-label="Backup de Datos">
+      <button class="nav-item" onclick="navigateMenu('backup', this)" data-label="Backup de Datos">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg></span> Backup de Datos
       </button>
-      <button class="nav-item" onclick="navigate('plantilla-pbs')" data-label="Plantilla PBS">
+      <button class="nav-item" onclick="navigateMenu('plantilla-pbs', this)" data-label="Plantilla PBS">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" /> <rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /></svg></span> Plantilla PBS
       </button>
-      <button class="nav-item" onclick="navigate('conciliacion')" data-label="Conciliación PBS">
+      <button class="nav-item" onclick="navigateMenu('conciliacion', this)" data-label="Conciliación PBS">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /> <path d="M13 6h8" /> <path d="M13 12h8" /> <path d="M13 18h8" /></svg></span> Conciliación PBS
       </button>
-      <button class="nav-item" onclick="navigate('plantilla-vol')" data-label="Plantilla Voluntarios">
+      <button class="nav-item" onclick="navigateMenu('plantilla-vol', this)" data-label="Plantilla Voluntarios">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" /> <rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /></svg></span> Plantilla Voluntarios
       </button>
-      <button class="nav-item" onclick="navigate('importar')" data-label="Importar Excel">
+      <button class="nav-item" onclick="navigateMenu('importar', this)" data-label="Importar Excel">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <polyline points="17 8 12 3 7 8" /> <line x1="12" x2="12" y1="3" y2="15" /></svg></span> Importar Excel
       </button>
-      <button class="nav-item" onclick="navigate('segsocial')" data-label="Liquidador Seg. Social">
+      <button class="nav-item" onclick="navigateMenu('segsocial', this)" data-label="Liquidador Seg. Social">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22" /> <line x1="6" x2="6" y1="18" y2="11" /> <line x1="10" x2="10" y1="18" y2="11" /> <line x1="14" x2="14" y1="18" y2="11" /> <line x1="18" x2="18" y1="18" y2="11" /> <polygon points="12 2 20 7 4 7" /></svg></span> Liquidador Seg. Social
       </button>
-      <button class="nav-item" onclick="navigate('ips')" data-label="Buscador IPS SURA">
+      <button class="nav-item" onclick="navigateMenu('ips', this)" data-label="Buscador IPS SURA">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /> <circle cx="12" cy="10" r="3" /></svg></span> IPS Cercanas
       </button>
-      <button class="nav-item" onclick="navigate('agente')" data-label="Asistente Clausulados">
+      <button class="nav-item" onclick="navigateMenu('agente', this)" data-label="Asistente Clausulados">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /> <path d="M5 3v4" /> <path d="M19 17v4" /> <path d="M3 5h4" /> <path d="M17 19h4" /></svg></span> Asistente Planes
       </button></div></div>
 
       
-      <div class="vn-group" data-vn="5"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Configuración" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="vn-label">Configuración</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" id="navAdminBtn" onclick="navigate('admin')" data-label="Administración" style="display:none;">
+      <div class="vn-group" data-vn="5"><button type="button" class="vn-group-head" onclick="vnToggleGroup(this)" data-label="Configuración" aria-expanded="false"><span class="vn-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="vn-label">Configuración</span><svg class="vn-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="vn-group-body"><button class="nav-item" id="navAdminBtn" onclick="navigateMenu('admin', this)" data-label="Administración" style="display:none;">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></svg></span> Administración
       </button>
-      <button class="nav-item" onclick="navigate('configanio')" data-label="Config. por Año">
+      <button class="nav-item" onclick="navigateMenu('configanio', this)" data-label="Config. por Año">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M16 2v4" /> <path d="M3 10h18" /> <path d="M8 2v4" /> <path d="M17 14h-6" /> <path d="M13 18H7" /> <path d="M7 14h.01" /> <path d="M17 18h.01" /></svg></span> Config. por Año
       </button>
-      <button class="nav-item" onclick="navigate('historico')" data-label="Histórico Multi-año">
+      <button class="nav-item" onclick="navigateMenu('historico', this)" data-label="Histórico Multi-año">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /> <polyline points="16 7 22 7 22 13" /></svg></span> Histórico Multi-año
       </button>
-      <button class="nav-item" onclick="navigate('cierres')" data-label="Cierres de Mes">
+      <button class="nav-item" onclick="navigateMenu('cierres', this)" data-label="Cierres de Mes">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /> <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg></span> Cierres de Mes
       </button>
-      <button class="nav-item" onclick="navigate('config')" data-label="Configurar Presupuesto">
+      <button class="nav-item" onclick="navigateMenu('config', this)" data-label="Configurar Presupuesto">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></svg></span> Configurar Presupuesto
       </button>
-      <button class="nav-item" onclick="navigate('herramientas')" data-label="Herramientas">
+      <button class="nav-item" onclick="navigateMenu('herramientas', this)" data-label="Herramientas">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg></span><span class="label">Herramientas</span>
       </button>
-      <button class="nav-item" onclick="navigate('sync')" data-label="Sincronización">
+      <button class="nav-item" onclick="navigateMenu('sync', this)" data-label="Sincronización">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></svg></span> Sincronización
       </button>
-      <button class="nav-item" onclick="navigate('contactos')" data-label="BD Contactos">
+      <button class="nav-item" onclick="navigateMenu('contactos', this)" data-label="BD Contactos">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <circle cx="12" cy="10" r="2" /> <line x1="8" x2="8" y1="2" y2="4" /> <line x1="16" x2="16" y1="2" y2="4" /></svg></span> BD Contactos
       </button>
-      <button class="nav-item" onclick="navigate('accesos')" data-label="Mi Ecosistema">
+      <button class="nav-item" onclick="navigateMenu('accesos', this)" data-label="Mi Ecosistema">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1" /> <rect x="2" y="16" width="6" height="6" rx="1" /> <rect x="9" y="2" width="6" height="6" rx="1" /> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /> <path d="M12 12V8" /></svg></span> Mi Ecosistema
       </button>
-      <button class="nav-item" onclick="navigate('enviomasivo')" data-label="Envío Masivo WhatsApp">
+      <button class="nav-item" onclick="navigateMenu('enviomasivo', this)" data-label="Envío Masivo WhatsApp">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z" /> <path d="M22 2 11 13" /></svg></span> Envío Masivo WA
       </button>
 
@@ -11078,6 +11083,10 @@ function actualizarNombreSidebar() {
 }
 
 function toggleTheme() {
+  // Cambio uniforme: activa transición de color común por un instante (ver CSS .tema-cambiando)
+  document.documentElement.classList.add('tema-cambiando');
+  clearTimeout(window._temaTimer);
+  window._temaTimer = setTimeout(() => document.documentElement.classList.remove('tema-cambiando'), 320);
   const isLight = document.body.classList.toggle('theme-light');
   const btn = document.getElementById('themeToggleBtn');
   if (btn) btn.innerHTML = isLight ? '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></svg>' : '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>';
@@ -11315,6 +11324,14 @@ function animarKPIs() {
     requestAnimationFrame(paso);
   });
 }
+// Menú lateral: marca el ítem al instante y difiere el render dos cuadros para que el resaltado se pinte primero.
+// navigate() no cambia; solo el clic del menú lateral usa esta función.
+function navigateMenu(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  requestAnimationFrame(() => requestAnimationFrame(() => navigate(page)));
+}
+
 function navigate(page) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
