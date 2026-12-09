@@ -1173,7 +1173,7 @@
   async function fbAuthSignIn(cc, pinHash) {
     if (!cc || cc === '__meta__') return false;
     try {
-      console.log('[Auth] signIn intentando para CC:', cc);
+      console.log('[Auth] signIn intentando');
       await signInWithEmailAndPassword(auth, _authEmail(cc), _authPassword(cc, pinHash));
       console.log('[Auth] signIn OK — currentUser:', auth.currentUser?.uid);
       try { localStorage.setItem('sura_auth_ph_' + cc, pinHash); } catch(_) {}
@@ -1247,7 +1247,7 @@
     if (_sess && _sess.cc && (Date.now() - _sess.ts) < 8 * 60 * 60 * 1000) UID = _sess.cc;
     else { const _lsCC = localStorage.getItem('sura_last_cc'); if (_lsCC) UID = _lsCC; }
   } catch(_) {}
-  console.log('[Firebase] UID inicial:', UID || '(sin sesión)');
+  console.log('[Firebase] Sesión inicializada');
   function fbSetUID(cc) { UID = cc; if (window.FB) window.FB.UID = cc; }
 
   // ── Gestión de usuarios en Firestore ────────────────────────────────────────────
@@ -1650,7 +1650,7 @@
     const COLECCIONES = ['pagos','pipeline','pipelineEmpresas','actividades','cierres','configAnios',
                          'productosExtra','empresas','cotizaciones','syncConfig',
                          'plantillas','bdSiniestralidad','contactos'];
-    console.log(`[Migración] Copiando datos de '${UID_LEGADO}' → '${UID}'…`);
+    console.log('[Migración] Copiando datos a la cuenta nueva…');
 
     // 1. Migrar estado (chunked)
     try {
@@ -20888,7 +20888,7 @@ function iniciarListenerLeads() {
       console.warn('[Leads] onSnapshot error:', err.message);
     });
 
-    console.log('[Leads] Escuchando leads de landing... UID:', UID, '| Asesor:', nombreAsesor);
+    console.log('[Leads] Escuchando leads de landing... Asesor:', nombreAsesor);
   } catch(e) {
     console.warn('[Leads] No se pudo iniciar listener:', e.message);
   }
@@ -33804,7 +33804,7 @@ async function pinVerificar() {
         console.error('[PIN] fbAuthSignIn falló:', e?.code, e?.message);
       });
       const authUID = window.__fbAuth__?.currentUser?.uid;
-      console.log('[PIN] Auth tras login:', authUID || 'NO AUTH');
+      console.log('[PIN] Auth tras login:', authUID ? 'OK' : 'NO AUTH');
       if (!authUID) {
         // Auth sigue sin establecerse — mostrar error claro con diagnóstico
         const _lastAuthErr = window.__lastAuthError__ || 'desconocido';
@@ -34963,7 +34963,7 @@ async function ipsImportarJSON(input) {
     }
     if (fb) fb.innerHTML = `<span style="color:var(--red);"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg> Error al guardar: ${causa}</span>`;
     showToast('No se pudo guardar la BD IPS: ' + causa);
-    console.error('[ipsImportarJSON] Error guardando. UID:', uid, '| Error:', errorMsg);
+    console.error('[ipsImportarJSON] Error guardando. Error:', errorMsg);
   }
 }
 
