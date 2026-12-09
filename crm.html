@@ -33568,6 +33568,7 @@ function _gEstilos() {
   #gLoginOverlay .glo-campo input{background:#F8FAFC;color:#0F172A;border-color:#E2E8F0;}
   #gLoginOverlay .glo-hint{color:#64748B;}
   #gLoginOverlay .glo-msg{color:#475569;}
+  #gLoginOverlay .glo-logo{display:block;margin:0 auto 14px;width:64px;height:64px;object-fit:contain;border-radius:16px;}
   #gLoginOverlay .glo-divisor{display:flex;align-items:center;gap:12px;margin:24px 0 4px;font:500 12px system-ui,sans-serif;color:#94A3B8;}
   #gLoginOverlay .glo-divisor::before,#gLoginOverlay .glo-divisor::after{content:'';flex:1;height:1px;background:#E2E8F0;}
   @media (prefers-reduced-motion: reduce){.glo-marca::before,.glo-spin,.glo-check circle,.glo-check path{animation:none !important;}.glo-check circle,.glo-check path{stroke-dashoffset:0;}}
@@ -33583,13 +33584,13 @@ function _gOverlay() {
   el.innerHTML =
     '<div class="glo-wrap">' +
       '<aside class="glo-marca">' +
-        '<span class="glo-etiqueta">SURA · Canal Especializado en Salud</span>' +
         '<div class="glo-marca-txt"><h1 class="glo-titulo">Vyloriam<br><em>Portal Asesor</em></h1>' +
         '<p class="glo-sub">Gestiona tu cartera, cotiza, registra ventas y monitorea tus comisiones en un solo lugar.</p></div>' +
         '<span class="glo-pie">I am Value</span>' +
       '</aside>' +
       '<section class="glo-form"><div class="glo-card">' +
         '<div class="glo-check-wrap"><svg class="glo-check" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26.5"/><path d="M20 33 l8 8 l16 -18"/></svg></div>' +
+        '<img class="glo-logo" src="crm-icon-192.png" alt="Vyloriam" width="64" height="64">' +
         '<h2>Acceso al CRM</h2>' +
         '<p class="glo-ayuda">Ingresa con tu cuenta de Google</p>' +
         '<button id="gLoginBtn" class="glo-btn" onclick="gLoginGoogle()">Continuar con Google</button>' +
@@ -33674,17 +33675,22 @@ async function gLoginEntrar(cc, perfil, conAnimacion) {
   pinGuardarSesion(cc);
   window.fbSetUID && window.fbSetUID(cc);
   const el = document.getElementById('gLoginOverlay');
-  if (el && conAnimacion) {
-    el.classList.add('glo-exito');
-    gLoginMsg('');
-    await new Promise(r => setTimeout(r, 1000));
-    el.classList.add('glo-salida');
-    await new Promise(r => setTimeout(r, 450));
+  // La pantalla de acceso se mantiene encima hasta que el panel termina de cargar,
+  // así no se ve el dashboard vacío durante la carga de datos.
+  if (el && conAnimacion) el.classList.add('glo-exito');
+  try {
+    await pinOnLoginExitoso();
+  } finally {
+    if (el) {
+      if (conAnimacion) await new Promise(r => setTimeout(r, 600));
+      el.classList.add('glo-salida');
+      await new Promise(r => setTimeout(r, 450));
+      el.style.display = 'none';
+      el.classList.remove('glo-salida', 'glo-exito');
+    }
+    const ps = document.getElementById('pinScreen');
+    if (ps) ps.style.display = 'none';
   }
-  if (el) { el.style.display = 'none'; el.classList.remove('glo-salida', 'glo-exito'); }
-  const ps = document.getElementById('pinScreen');
-  if (ps) ps.style.display = 'none';
-  await pinOnLoginExitoso();
 }
 async function gRegEnviar() {
   const cc = (document.getElementById('gRegCC').value || '').replace(/\D/g, '');
