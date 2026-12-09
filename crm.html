@@ -1228,7 +1228,8 @@
     return cred.user;
   }
   async function fbGetPerfilAsesor(uid) {
-    const snap = await getDoc(doc(db, 'asesores', uid));
+    // Lectura del perfil en el login: sus errores los maneja el login y no bloquean la guarda de datos.
+    const snap = await _getDocRaw(doc(db, 'asesores', uid));
     return snap.exists() ? snap.data() : null;
   }
   async function fbCrearPerfilPendiente(uid, cc, nombre, email) {
@@ -34254,6 +34255,8 @@ function bootApp() {
     const decidir = async (user) => {
       if (!user) { pinMostrarPantalla(); return; }
       try {
+        // Espera el token de la sesión recuperada antes de leer el perfil
+        await user.getIdToken().catch(() => {});
         const perfil = await window.fbGetPerfilAsesor(user.uid);
         if (perfil && perfil.estado === 'aprobado' && perfil.cc) { await gLoginEntrar(perfil.cc, perfil); return; }
       } catch (e) { console.warn('[F2a] perfil no disponible:', e && e.code); }
