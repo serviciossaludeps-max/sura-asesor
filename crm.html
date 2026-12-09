@@ -1250,9 +1250,10 @@
 
   // ── Gestión de usuarios en Firestore ────────────────────────────────────────────
   // Estructura: usuarios/{cc} → { cc, nombre, email, rol, estado, pinHash, creadoEn, aprobadoEn? }
+  // F2a: no se lee usuarios. Devuelve el perfil de asesores/{uid} ya validado en el login.
   async function fbGetUsuario(cc) {
-    try { const snap = await getDoc(doc(db, 'usuarios', cc)); return snap.exists() ? snap.data() : null; }
-    catch(e) { console.error('fbGetUsuario', e); return null; }
+    const p = window._perfilAsesor;
+    return (p && String(p.cc) === String(cc)) ? p : null;
   }
   async function fbSetUsuario(cc, data) {
     try { await setDoc(doc(db, 'usuarios', cc), data, { merge: true }); return true; }
@@ -14620,14 +14621,14 @@ function _sincronizarEmailAsesorFirestore() {
     const email = s.config?.emailNotif?.trim() || '';
     if (!uid || !email) return; // Sin UID o sin email no hay nada que sincronizar
     if (!window.FB?.patchDoc) return; // Firebase no disponible aún
-    window.FB.patchDoc('usuarios', uid, {
+    window.FB.patchDoc('asesores', uid, {
       emailNotif:   email,
       notifActivo:  !!s.config?.notifEmailActivo,
       nombreAsesor: s.config?.nombreAsesor || '',
       tipoAsesor:   s.config?.tipoAsesor   || '',
       ultimaSync:   new Date().toISOString()
     });
-    console.log('[SyncAsesor] ✅ Perfil sincronizado a Firestore usuarios/', uid);
+    console.log('[SyncAsesor] ✅ Perfil sincronizado a Firestore asesores/', uid);
   } catch(e) {
     console.warn('[SyncAsesor] Error sincronizando a Firestore:', e.message);
   }
@@ -33538,7 +33539,7 @@ async function gLoginGoogle() {
       document.getElementById('gRegBox').style.display = 'block';
       return;
     }
-    if (perfil.estado === 'aprobado' && perfil.cc) { await gLoginEntrar(perfil.cc); return; }
+    if (perfil.estado === 'aprobado' && perfil.cc) { await gLoginEntrar(perfil.cc, perfil); return; }
     if (perfil.estado === 'pendiente') { gLoginMsg('Tu acceso está pendiente de aprobación.', '#B45309'); await window.fbAuthSignOut(); return; }
     gLoginMsg('Acceso no disponible. Contacta al administrador.', '#991B1B');
     await window.fbAuthSignOut();
@@ -33551,7 +33552,8 @@ async function gLoginGoogle() {
     if (btn) btn.disabled = false;
   }
 }
-async function gLoginEntrar(cc) {
+async function gLoginEntrar(cc, perfil) {
+  window._perfilAsesor = perfil || null;
   _ccIngresada = cc;
   pinGuardarSesion(cc);
   window.fbSetUID && window.fbSetUID(cc);
@@ -34112,7 +34114,7 @@ function bootApp() {
       if (!user) { pinMostrarPantalla(); return; }
       try {
         const perfil = await window.fbGetPerfilAsesor(user.uid);
-        if (perfil && perfil.estado === 'aprobado' && perfil.cc) { await gLoginEntrar(perfil.cc); return; }
+        if (perfil && perfil.estado === 'aprobado' && perfil.cc) { await gLoginEntrar(perfil.cc, perfil); return; }
       } catch (e) { console.warn('[F2a] perfil no disponible:', e && e.code); }
       pinMostrarPantalla();
     };
