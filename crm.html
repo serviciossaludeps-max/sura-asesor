@@ -1011,6 +1011,8 @@
   .inicio-btn-sec:hover { background: var(--bg-card); border-color: var(--primary); }
   /* Bloque de alertas (banner IA): fondo y borde con tokens; display lo controla el JS */
   #bannerIA { background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  /* Transición de vista (cambio de tema): duración única para toda la página */
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; animation-timing-function: ease; }
   /* Cambio de tema uniforme: solo colores, misma duración para todos los elementos, solo durante el cambio */
   html.tema-cambiando, html.tema-cambiando *, html.tema-cambiando *::before, html.tema-cambiando *::after {
     transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease, stroke .25s ease, box-shadow .25s ease !important;
@@ -11108,10 +11110,21 @@ function actualizarNombreSidebar() {
 }
 
 function toggleTheme() {
-  // Cambio uniforme: activa transición de color común por un instante (ver CSS .tema-cambiando)
+  // Cambio uniforme de tema: la API de transiciones de vista funde toda la página como un solo bloque.
+  // Esto evita que los degradados (no animables) cambien de golpe mientras el resto se desvanece.
+  const reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.startViewTransition && !reducir) {
+    const vt = document.startViewTransition(() => _aplicarCambioTema());
+    if (vt && vt.finished) vt.finished.catch(() => {});
+    return;
+  }
+  // Respaldo (navegadores sin transiciones de vista): transición de color común por un instante
   document.documentElement.classList.add('tema-cambiando');
   clearTimeout(window._temaTimer);
   window._temaTimer = setTimeout(() => document.documentElement.classList.remove('tema-cambiando'), 320);
+  _aplicarCambioTema();
+}
+function _aplicarCambioTema() {
   const isLight = document.body.classList.toggle('theme-light');
   const btn = document.getElementById('themeToggleBtn');
   if (btn) btn.innerHTML = isLight ? '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></svg>' : '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>';
@@ -14617,7 +14630,8 @@ function guardarConfig() {
 function _sincronizarEmailAsesorFirestore() {
   try {
     const s   = getState();
-    const uid = window.FB?.UID || '';
+    // F2a: el documento de asesores/{uid} usa el uid de Google, no la cédula (window.FB.UID)
+    const uid = window.__fbAuth__?.currentUser?.uid || '';
     const email = s.config?.emailNotif?.trim() || '';
     if (!uid || !email) return; // Sin UID o sin email no hay nada que sincronizar
     if (!window.FB?.patchDoc) return; // Firebase no disponible aún
