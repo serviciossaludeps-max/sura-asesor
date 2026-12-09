@@ -1,0 +1,67 @@
+/* Servicios Seguros · Oficina virtual — encabezado de marca y cobranding SURA
+   Regla de protección: 1x = altura del símbolo cóndor de SURA (manual de cobranding).
+   Los logos SURA y Servicios Seguros se usan sin deformar ni recolorear. */
+:root { --cb-x: 22px; --cb-line: #9AA5B5; }
+
+nav { background: #FFFFFF; border-bottom: 1px solid var(--border, #DDE5F0); box-shadow: 0 2px 14px rgba(0,26,82,.07); }
+nav .nav-inner { min-height: 72px; }
+nav .nav-brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+nav .nav-brand .nb-ss { height: 44px; width: auto; display: block; flex-shrink: 0; }
+nav .nav-brand .nb-sep { width: 1px; height: 34px; background: var(--cb-line); flex-shrink: 0; }
+nav .nav-brand .nb-sura { height: 26px; width: auto; display: block; flex-shrink: 0; margin-left: var(--cb-x); }
+nav .nav-name { color: var(--text, #0A1628); font-family: var(--sans, 'Inter', sans-serif); font-size: .7rem; font-weight: 700;
+  letter-spacing: .02em; line-height: 1.2; max-width: none; text-transform: none; white-space: nowrap; }
+nav .nav-name small { color: var(--muted, #526075); font-size: .62rem; font-weight: 500; letter-spacing: 0;
+  text-transform: none; margin-top: 2px; }
+
+nav .nav-links a { color: var(--navy, #003087); }
+nav .nav-links a:hover { color: var(--mid, #0047BB); background: var(--off, #F4F7FC); }
+nav .nav-links a.ext { color: var(--mid, #0047BB); }
+nav .nav-links a.ext:hover { color: var(--navy, #003087); }
+nav .nav-links a.crm-link { color: #7A8799; font-size: .72rem; }
+nav .nav-toggle span { background: var(--navy, #003087); }
+nav .nav-mobile { background: #FFFFFF; border-bottom: 1px solid var(--border, #DDE5F0); }
+nav .nav-mobile a { color: var(--text, #0A1628); border-bottom-color: var(--border, #DDE5F0); }
+nav .nav-mobile a.ext { color: var(--mid, #0047BB); }
+nav .nav-mobile a.pago-link { color: #8A5F00; }
+nav .nav-mobile a.crm-link { color: #7A8799; }
+
+@media (max-width: 1499px) {
+  nav .nav-name { display: none; }
+}
+/* Menú en hamburguesa desde 1200px: con 10 enlaces no cabe entre 820px y 1200px (desbordaba en 1024px) */
+@media (max-width: 1200px) {
+  nav .nav-links { display: none; }
+  nav .nav-toggle { display: flex; flex-direction: column; justify-content: center; }
+}
+@media (max-width: 900px) {
+  nav .nav-name { display: none; }
+  nav .nav-brand { gap: 10px; }
+  nav .nav-brand .nb-ss { height: 34px; }
+  nav .nav-brand .nb-sep { height: 26px; }
+  nav .nav-brand .nb-sura { height: 22px; margin-left: calc(var(--cb-x) * .6); }
+}
+@media (max-width: 420px) {
+  nav .nav-brand { gap: 8px; }
+  nav .nav-brand .nb-ss { height: 30px; }
+  nav .nav-brand .nb-sep { height: 22px; }
+  nav .nav-brand .nb-sura { height: 19px; margin-left: 10px; }
+  nav .nav-btn { padding-left: .6rem; padding-right: .6rem; font-size: .7rem; }
+}
+footer img { max-width: 100%; }
+
+/* Canal Tradicional SURA — Próximamente */
+.ct-sec { background: #F4F7FC; }
+.ct-badge { display:inline-block; margin: .4rem 0 .8rem; padding:.3rem .85rem; border-radius:999px;
+  background:rgba(255,184,0,.18); color:#7A5200; font-weight:600; font-size:.8rem; }
+
+/* Ajustes v3: desbordes móviles (preexistentes en planes; nuevos en traslado a 360px) */
+@media (max-width: 600px) {
+  .plan-filter { overflow: hidden; }
+  .plan-filter-inner { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .cov-search-input-wrap { max-width: 100%; }
+  .cov-search-input { min-width: 0; width: 100%; }
+}
+@media (max-width: 380px) {
+  nav .nav-btn { font-size: .6rem; padding: .35rem .45rem; letter-spacing: 0; white-space: nowrap; }
+}
