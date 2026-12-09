@@ -1072,7 +1072,7 @@
     return (opts === undefined) ? _setDocRaw(ref, data) : _setDocRaw(ref, data, opts);
   };
   // ── FIN GUARDA (v22) ──
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, setPersistence, browserSessionPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDQEMeKa8yGsdvyW3qoC9w1ITMCzNN0TTI",
@@ -1089,6 +1089,13 @@
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
   });
   const auth = getAuth(app);
+  // Sesión solo mientras la pestaña esté abierta: al cerrar la página, siempre se pide el login.
+  setPersistence(auth, browserSessionPersistence).catch(() => {});
+  // Limpieza única: cerrar cualquier sesión guardada en el navegador antes de este cambio.
+  if (!localStorage.getItem('sura_sesion_pestana_v36')) {
+    localStorage.setItem('sura_sesion_pestana_v36', '1');
+    signOut(auth).catch(() => {});
+  }
   let _fcmMessaging = null;
   try { _fcmMessaging = getMessaging(app); } catch(_) {}
 
