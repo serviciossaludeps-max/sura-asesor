@@ -1070,7 +1070,7 @@
     return (opts === undefined) ? _setDocRaw(ref, data) : _setDocRaw(ref, data, opts);
   };
   // ── FIN GUARDA (v22) ──
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDQEMeKa8yGsdvyW3qoC9w1ITMCzNN0TTI",
@@ -1209,6 +1209,30 @@
   window.fbAuthCrear     = fbAuthCrear;
   window.fbAuthActualizar = fbAuthActualizar;
   window.fbAuthSignOut   = fbAuthSignOut;
+
+  // ── F2a · Login con Google (autorizado 07-dic-2026) ──
+  // Autenticación con Google y perfil del asesor en asesores/{uid}. No se lee usuarios antes de entrar.
+  const _googleProvider = new GoogleAuthProvider();
+  _googleProvider.setCustomParameters({ prompt: 'select_account' });
+  async function fbGoogleSignIn() {
+    const cred = await signInWithPopup(auth, _googleProvider);
+    return cred.user;
+  }
+  async function fbGetPerfilAsesor(uid) {
+    const snap = await getDoc(doc(db, 'asesores', uid));
+    return snap.exists() ? snap.data() : null;
+  }
+  async function fbCrearPerfilPendiente(uid, cc, nombre, email) {
+    await setDoc(doc(db, 'asesores', uid), {
+      cc: cc, nombre: nombre, email: email, estado: 'pendiente', rol: 'asesor',
+      aseguradoras: [], creadoEn: new Date().toISOString()
+    });
+    return true;
+  }
+  window.fbGoogleSignIn = fbGoogleSignIn;
+  window.fbGetPerfilAsesor = fbGetPerfilAsesor;
+  window.fbCrearPerfilPendiente = fbCrearPerfilPendiente;
+
   window.fbGetAuthUID    = () => auth.currentUser?.uid || null;
 
   // ── ID de usuario fijo (app monousuario) ──────────────────────────────────
@@ -33456,23 +33480,100 @@ function loginSetLabel(txt, color) {
 }
 
 function pinMostrarPantalla() {
-  _pinBuffer = ''; _ccIngresada = ''; _pinModo = 'verificar'; _usuarioActual = null;
-  // Cerrar sesión Firebase Auth al volver al login
+  _ccIngresada = ''; _usuarioActual = null;
   if (window.fbAuthSignOut) window.fbAuthSignOut().catch(() => {});
-  _loginMostrarPaso('CC');
-  loginSetLabel('Ingresa tu número de cédula');
-  const inp = document.getElementById('loginCC');
-  if (inp) inp.value = '';
-  pinActualizarDots();
-  document.getElementById('pinScreen').style.display = 'flex';
-  // Ocultar splash con fade y revelar body
-  const _bsSplash = document.getElementById('fb-splash');
-  if (_bsSplash && _bsSplash.style.display !== 'none') {
-    _bsSplash.classList.add('bs-hiding');
-    setTimeout(() => { _bsSplash.style.display = 'none'; _bsSplash.classList.remove('bs-hiding'); }, 340);
+  gLoginMostrar();
+}
+
+// ── F2a · Pantalla de acceso con Google ──
+let _gLoginUser = null;
+function _gOverlay() {
+  let el = document.getElementById('gLoginOverlay');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'gLoginOverlay';
+  el.style.cssText = 'position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;background:var(--bg);padding:24px;';
+  el.innerHTML =
+    '<div style="width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 26px;text-align:center;">' +
+      '<div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px;">Acceso al CRM</div>' +
+      '<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:20px;">Ingresa con tu cuenta de Google</div>' +
+      '<button id="gLoginBtn" onclick="gLoginGoogle()" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;cursor:pointer;">Continuar con Google</button>' +
+      '<div id="gLoginMsg" style="font-size:12.5px;margin-top:14px;color:var(--text-muted);min-height:18px;"></div>' +
+      '<div id="gRegBox" style="display:none;margin-top:16px;text-align:left;">' +
+        '<label style="font-size:12px;color:var(--text-muted);">Número de cédula</label>' +
+        '<input id="gRegCC" inputmode="numeric" maxlength="12" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin:4px 0 10px;">' +
+        '<label style="font-size:12px;color:var(--text-muted);">Nombre completo</label>' +
+        '<input id="gRegNombre" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin:4px 0 12px;">' +
+        '<button onclick="gRegEnviar()" style="width:100%;padding:10px;border-radius:8px;border:none;background:#2558F0;color:#fff;font-weight:600;cursor:pointer;">Solicitar acceso</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(el);
+  return el;
+}
+function gLoginMostrar() {
+  _gOverlay().style.display = 'flex';
+  const ps = document.getElementById('pinScreen');
+  if (ps) ps.style.display = 'none';
+  const sp = document.getElementById('fb-splash');
+  if (sp && sp.style.display !== 'none') {
+    sp.classList.add('bs-hiding');
+    setTimeout(() => { sp.style.display = 'none'; sp.classList.remove('bs-hiding'); }, 340);
   }
   document.body.classList.add('crm-ready');
-  setTimeout(() => inp && inp.focus(), 100);
+}
+function gLoginMsg(t, color) {
+  const m = document.getElementById('gLoginMsg');
+  if (m) { m.textContent = t; m.style.color = color || 'var(--text-muted)'; }
+}
+async function gLoginGoogle() {
+  const btn = document.getElementById('gLoginBtn');
+  if (btn) btn.disabled = true;
+  gLoginMsg('Abriendo Google…');
+  try {
+    const user = await window.fbGoogleSignIn();
+    _gLoginUser = user;
+    const perfil = await window.fbGetPerfilAsesor(user.uid);
+    if (!perfil) {
+      gLoginMsg('Primera vez: indica tu cédula y nombre para solicitar acceso.');
+      document.getElementById('gRegBox').style.display = 'block';
+      return;
+    }
+    if (perfil.estado === 'aprobado' && perfil.cc) { await gLoginEntrar(perfil.cc); return; }
+    if (perfil.estado === 'pendiente') { gLoginMsg('Tu acceso está pendiente de aprobación.', '#B45309'); await window.fbAuthSignOut(); return; }
+    gLoginMsg('Acceso no disponible. Contacta al administrador.', '#991B1B');
+    await window.fbAuthSignOut();
+  } catch (e) {
+    const c = e && e.code;
+    if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') gLoginMsg('Ingreso cancelado.');
+    else if (c === 'permission-denied') gLoginMsg('No se pudo verificar tu perfil. Contacta al administrador.', '#991B1B');
+    else gLoginMsg('Error al ingresar (' + (c || (e && e.message)) + ').', '#991B1B');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+async function gLoginEntrar(cc) {
+  _ccIngresada = cc;
+  pinGuardarSesion(cc);
+  window.fbSetUID && window.fbSetUID(cc);
+  const el = document.getElementById('gLoginOverlay');
+  if (el) el.style.display = 'none';
+  const ps = document.getElementById('pinScreen');
+  if (ps) ps.style.display = 'none';
+  await pinOnLoginExitoso();
+}
+async function gRegEnviar() {
+  const cc = (document.getElementById('gRegCC').value || '').replace(/\D/g, '');
+  const nombre = (document.getElementById('gRegNombre').value || '').trim();
+  if (!/^[0-9]{5,12}$/.test(cc)) { gLoginMsg('Cédula no válida.', '#991B1B'); return; }
+  if (nombre.length < 3) { gLoginMsg('Escribe tu nombre completo.', '#991B1B'); return; }
+  try {
+    await window.fbCrearPerfilPendiente(_gLoginUser.uid, cc, nombre, _gLoginUser.email || '');
+    document.getElementById('gRegBox').style.display = 'none';
+    gLoginMsg('Solicitud enviada. El administrador revisará tu acceso.', '#047857');
+    await window.fbAuthSignOut();
+  } catch (e) {
+    gLoginMsg('No se pudo enviar la solicitud (' + ((e && e.code) || (e && e.message)) + ').', '#991B1B');
+  }
 }
 
 // PASO 1 → consultar Firestore con la CC ingresada
@@ -34003,76 +34104,33 @@ function renderAdmin() {
 function bootApp() {
   if (window.__APP_BOOTED__) return;
   window.__APP_BOOTED__ = true;
-
-  if (!pinTieneSesion()) {
-    // Sin sesión activa — mostrar login
-    // Si Firebase ya está listo, mostrar directamente; si no, esperar
-    if (window.__FB_READY__) {
+  const _arrancar = () => {
+    const auth = window.__fbAuth__;
+    if (!auth || !window.__fbOnAuthStateChanged__) { pinMostrarPantalla(); return; }
+    let resuelto = false, unsub = null;
+    const decidir = async (user) => {
+      if (!user) { pinMostrarPantalla(); return; }
+      try {
+        const perfil = await window.fbGetPerfilAsesor(user.uid);
+        if (perfil && perfil.estado === 'aprobado' && perfil.cc) { await gLoginEntrar(perfil.cc); return; }
+      } catch (e) { console.warn('[F2a] perfil no disponible:', e && e.code); }
       pinMostrarPantalla();
-    } else {
-      document.addEventListener('fb-ready', () => pinMostrarPantalla(), { once: true });
-    }
-    return;
-  }
-
-  // Hay sesión activa — restaurar UID y arrancar
-  window.fbSetUID && window.fbSetUID(_ccIngresada);
-
-  // Restaurar sesión Firebase Auth y ESPERAR antes de cargar datos de Firestore
-  if (window.fbGetUsuario && _ccIngresada) {
-    // Esperar a que Firebase esté listo antes de intentar restaurar usuario
-    const _doRestaurar = async () => {
-      let u = null;
-      try { u = await window.fbGetUsuario(_ccIngresada); } catch(e) {
-        console.warn('[bootApp] fbGetUsuario falló — mostrando login:', e?.message);
-        pinMostrarPantalla(); return;
-      }
-      if (u) {
-        _usuarioActual = u;
-        if (window.fbAuthSignIn && u.pinHash && !window.fbGetAuthUID?.()) {
-          await window.fbAuthSignIn(_ccIngresada, u.pinHash).catch(e => {
-            console.error('[bootApp] fbAuthSignIn falló en restauración de sesión:', e?.code, e?.message);
-          });
-        }
-      }
-      // Verificar si Auth quedó activo tras la restauración
-      // Esperar hasta 3s a que onAuthStateChanged confirme (evita falsos negativos por timing)
-      let authActivo = window.__fbAuth__?.currentUser != null;
-      if (!authActivo && window.__fbAuth__ && window.__fbOnAuthStateChanged__) {
-        authActivo = await new Promise(resolve => {
-          const unsub = window.__fbOnAuthStateChanged__(window.__fbAuth__, user => {
-            unsub(); resolve(!!user);
-          });
-          setTimeout(() => resolve(false), 3000);
-        });
-      }
-      console.log('[bootApp] Auth tras restauración:', authActivo ? window.__fbAuth__?.currentUser?.uid : 'NO AUTH — mostrando PIN');
-      if (!authActivo) {
-        // Auth no se pudo restaurar → pedir PIN (con CC pre-llenada)
-        _pinModo = 'verificar';
-        _pinBuffer = '';
-        document.getElementById('pinScreen').style.display = 'flex';
-        _loginMostrarPaso('PIN');
-        loginSetLabel('Confirma tu PIN para continuar');
-        pinActualizarDots();
-        const splash = document.getElementById('fb-splash');
-        if (splash && splash.style.display !== 'none') { splash.classList.add('bs-hiding'); setTimeout(()=>{ splash.style.display='none'; splash.classList.remove('bs-hiding'); }, 340); }
-        document.body.classList.add('crm-ready');
-        return; // no cargar Firestore sin auth
-      }
-      _esperarFirebaseYArrancar();
     };
-
-    if (window.__FB_READY__) {
-      _doRestaurar().catch(() => pinMostrarPantalla());
-    } else {
-      document.addEventListener('fb-ready', () => {
-        _doRestaurar().catch(() => pinMostrarPantalla());
-      }, { once: true });
-    }
-  } else {
-    _esperarFirebaseYArrancar();
-  }
+    unsub = window.__fbOnAuthStateChanged__(auth, (user) => {
+      if (resuelto) return;
+      resuelto = true;
+      if (unsub) unsub();
+      decidir(user);
+    });
+    setTimeout(() => {
+      if (resuelto) return;
+      resuelto = true;
+      if (unsub) unsub();
+      decidir(null);
+    }, 3000);
+  };
+  if (window.__FB_READY__) _arrancar();
+  else document.addEventListener('fb-ready', _arrancar, { once: true });
 }
 
 // Recarga forzada desde Firebase — para cuando el archivo se actualiza y los datos no aparecen
