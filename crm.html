@@ -1761,13 +1761,8 @@
   async function arrancarApp() {
     // Solo verificar que Firebase SDK cargó correctamente y señalar que está listo.
     // La carga real de datos ocurre DESPUÉS del login, cuando UID ya está establecido.
-    try {
-      // Ping de conexión: leer appMeta (colección de sistema siempre accesible)
-      await getDoc(doc(db, 'appMeta', 'config'));
-      console.log('[Firebase] Conexión verificada ✓');
-    } catch(e) {
-      console.warn('[Firebase] Ping falló (puede ser normal):', e.message);
-    }
+    // Sin lectura previa al login: las reglas no permiten leer appMeta sin sesión.
+    console.log('[Firebase] SDK listo');
     window.__FB_READY__ = true;
     document.dispatchEvent(new Event('fb-ready'));
   }
@@ -33675,12 +33670,18 @@ async function gLoginEntrar(cc, perfil, conAnimacion) {
   pinGuardarSesion(cc);
   window.fbSetUID && window.fbSetUID(cc);
   const el = document.getElementById('gLoginOverlay');
-  // La pantalla de acceso se mantiene encima hasta que el panel termina de cargar,
-  // así no se ve el dashboard vacío durante la carga de datos.
-  if (el && conAnimacion) el.classList.add('glo-exito');
+  // La pantalla de acceso se mantiene encima mientras el panel carga, con mensajes de progreso.
+  if (el && conAnimacion) {
+    el.classList.add('glo-exito');
+    gLoginMsg('Cargando tus datos…', '#2558F0');
+  }
+  const avisoLento = setTimeout(() => {
+    if (el && conAnimacion) gLoginMsg('Sigue cargando. Esto puede tardar unos segundos…', '#475569');
+  }, 8000);
   try {
     await pinOnLoginExitoso();
   } finally {
+    clearTimeout(avisoLento);
     if (el) {
       if (conAnimacion) await new Promise(r => setTimeout(r, 600));
       el.classList.add('glo-salida');
