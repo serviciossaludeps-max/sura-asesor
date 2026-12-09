@@ -239,17 +239,6 @@ nav { position:sticky; top:0; z-index:100; background:rgba(0,26,82,.97); backdro
 .pcard-arr { position:absolute; bottom:1.5rem; right:1.5rem; font-size:.8rem; color:var(--border); transition:color .18s; }
 .pcard:hover .pcard-arr { color:var(--navy); }
 
-/* ─ COTIZADOR / EMPRESA — Tabs + iframes ─ */
-.forms-sec { background:var(--white); padding:0; border-top:1px solid var(--border); }
-.forms-tabs { display:flex; background:var(--white); border-bottom:2px solid var(--border); }
-.ftab { flex:1; padding:1.1rem 2rem; font-size:.82rem; font-weight:600; color:var(--muted); cursor:pointer; transition:all .18s; border:none; background:transparent; font-family:var(--sans); display:flex; align-items:center; justify-content:center; gap:.5rem; border-bottom:2px solid transparent; }
-.ftab svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; opacity:.6; }
-.ftab:hover { color:var(--navy); }
-.ftab.active { color:var(--navy); border-bottom-color:var(--navy); background:rgba(0,48,135,.04); }
-.ftab-panels { position:relative; }
-.fpanel { display:none; }
-.fpanel.active { display:block; }
-.fpanel iframe { width:100%; border:none; display:block; }
 
 /* ─ BLOG ─ */
 .blog-sec { background:var(--white); }
@@ -660,19 +649,15 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 <!-- TICKER -->
 <div class="ticker-outer" aria-hidden="true">
   <div class="ticker-track">
-    <span class="ti"><span class="ti-dot"></span>Asesor certificado <b>SURA</b> Colombia</span>
-    <span class="ti"><span class="ti-dot"></span>+500 familias protegidas en Colombia</span>
+    <span class="ti"><span class="ti-dot"></span>Asesor autorizado <b>SURA</b> Colombia</span>
+    <span class="ti"><span class="ti-dot"></span>+500 familias acompañadas en trámites EPS</span>
     <span class="ti"><span class="ti-dot"></span>Cotización gratuita y sin compromiso</span>
     <span class="ti"><span class="ti-dot"></span>Planes de salud · Complementarios · Empresariales · Traslados EPS</span>
-    <span class="ti"><span class="ti-dot"></span>Respuesta en menos de 2 horas</span>
-    <span class="ti"><span class="ti-dot"></span>Red de más de <b>216 IPS</b> en Colombia</span>
-    <span class="ti"><span class="ti-dot"></span>Asesor certificado <b>SURA</b> Colombia</span>
-    <span class="ti"><span class="ti-dot"></span>+500 familias protegidas en Colombia</span>
+    <span class="ti"><span class="ti-dot"></span>Asesor autorizado <b>SURA</b> Colombia</span>
+    <span class="ti"><span class="ti-dot"></span>+500 familias acompañadas en trámites EPS</span>
     <span class="ti"><span class="ti-dot"></span>Cotización gratuita y sin compromiso</span>
     <span class="ti"><span class="ti-dot"></span>Planes de salud · Complementarios · Empresariales · Traslados EPS</span>
-    <span class="ti"><span class="ti-dot"></span>Respuesta en menos de 2 horas</span>
-    <span class="ti"><span class="ti-dot"></span>Red de más de <b>216 IPS</b> en Colombia</span>
-  </div>
+    </div>
 </div>
 
 <!-- NAV -->
@@ -686,26 +671,28 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
     </a>
     <ul class="nav-links">
       <li><a href="planes.html">Planes</a></li>
-      <li><a href="#forms" onclick="activarTab('cotizador')">Cotizador</a></li>
-      <li><a href="#forms" onclick="activarTab('empresa')">Empresas</a></li>
+      <li><a href="cotizar.html">Cotizador</a></li>
+      <li><a href="empresa.html">Empresas</a></li>
+      <li><a href="traslado.html">Traslados</a></li>
       <li><a href="https://pagos.segurossura.com.co/pagos" target="_blank" rel="noopener" class="ext">Pagar en línea ↗</a></li>
       <li><a href="https://directoriomedico.segurossura.com.co/#/instituciones/CI/S/S/N" target="_blank" rel="noopener" class="ext">Directorio médico ↗</a></li>
-      <li><a href="#comparador">Comparador</a></li><li><a href="#faq">FAQ</a></li><li><a href="#blog">Blog</a></li>
+      <li><a href="#comparador">Comparador</a></li><li><a href="#faq">FAQ</a></li><li><a href="blog.html">Blog</a></li>
       <li><a href="#contacto">Contacto</a></li>
       <li><a href="/crm" class="crm-link">Acceso asesor</a></li>
     </ul>
-    <a href="#forms" class="nav-btn" onclick="activarTab('cotizador')">Cotizar gratis</a>
+    <a href="cotizar.html" class="nav-btn">Cotizar gratis</a>
     <button class="nav-toggle" id="nav-toggle" aria-label="Menú" onclick="toggleNav()">
       <span></span><span></span><span></span>
     </button>
   </div>
   <div class="nav-mobile" id="nav-mobile">
     <a href="planes.html">Planes</a>
-    <a href="#forms" onclick="activarTab('cotizador');cerrarNav()">Cotizador</a>
-    <a href="#forms" onclick="activarTab('empresa');cerrarNav()">Empresas</a>
+    <a href="cotizar.html">Cotizador</a>
+    <a href="empresa.html">Empresas</a>
+    <a href="traslado.html">Traslados</a>
     <a href="#comparador" onclick="cerrarNav()">Comparador</a>
     <a href="#faq" onclick="cerrarNav()">FAQ</a>
-    <a href="#blog" onclick="cerrarNav()">Blog</a>
+    <a href="blog.html">Blog</a>
     <a href="#contacto" onclick="cerrarNav()">Contacto</a>
     <a href="https://pagos.segurossura.com.co/pagos" target="_blank" rel="noopener" class="pago-link">Pagar en línea ↗</a>
     <a href="https://directoriomedico.segurossura.com.co/#/instituciones/CI/S/S/N" target="_blank" rel="noopener" class="ext">Directorio médico ↗</a>
@@ -735,11 +722,11 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
       <div class="decision ha">
         <p class="decision-q">¿Qué estás buscando hoy?</p>
         <div class="decision-opts">
-          <button class="dopt" onclick="irA('cotizador',this)">
+          <button class="dopt" onclick="location.href='cotizar.html'">
             <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             Quiero un plan de salud
           </button>
-          <button class="dopt" onclick="irA('empresa',this)">
+          <button class="dopt" onclick="location.href='empresa.html'">
             <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/></svg>
             Es para mi empresa
           </button>
@@ -752,22 +739,22 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 
       <div class="hero-trust ha">
         <div class="ht-dot"></div>
-        <span class="ht-txt">Asesor certificado y autorizado por Seguros SURA · Colombia</span>
+        <span class="ht-txt">Asesor autorizado SURA · Colombia · Certificación relacionada con la Circular 050 de 2015</span>
       </div>
     </div>
 
     <div class="hero-stats">
       <div class="hstat">
         <div class="hstat-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-        <div><div class="hstat-lbl">Familias protegidas</div><div class="hstat-val">+500</div></div>
+        <div><div class="hstat-lbl">Familias acompañadas en trámites EPS</div><div class="hstat-val">+500</div></div>
       </div>
       <div class="hstat">
         <div class="hstat-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-        <div><div class="hstat-lbl">Años de experiencia</div><div class="hstat-val">8+</div></div>
+        <div><div class="hstat-lbl">Años de asesoría comercial con SURA</div><div class="hstat-val">8+</div></div>
       </div>
       <div class="hstat">
         <div class="hstat-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-        <div><div class="hstat-lbl">Satisfacción</div><div class="hstat-val">98%</div></div>
+        <div><div class="hstat-lbl">Años orientando salud y productos voluntarios</div><div class="hstat-val">2</div></div>
       </div>
     </div>
   </div>
@@ -789,7 +776,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
   <div class="wrap">
     <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Portafolio SURA</span></div>
     <h2 class="h2">Planes pensados<br>para cada momento</h2>
-    <p class="lead">Desde planes individuales hasta pólizas empresariales. Te asesoro para encontrar la cobertura exacta que necesitas en toda Colombia.</p>
+    <p class="lead">Planes voluntarios de salud del Canal Especializado en Salud SURA, pólizas empresariales y traslados de EPS. Te asesoro para encontrar la cobertura exacta que necesitas en toda Colombia.</p>
     <div class="planes-grid">
       <a href="planes.html" class="pcard feat rv">
         <div class="pcard-top">
@@ -799,7 +786,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         <div class="pcard-name">Planes de Salud SURA</div>
         <div class="pcard-desc">SPTI Clásico, SPTI Preferencial, SPD Plus y Plan Modular. Red premium de clínicas y especialistas en Colombia.</div>
         <ul class="pcard-list">
-          <li>Red de más de 216 IPS nacionales</li>
+          
           <li>Especialistas sin lista de espera</li>
           <li>Hospitalización y cirugías</li>
           <li>Urgencias sin copago</li>
@@ -832,7 +819,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         </div>
         <span class="pcard-arr">→</span>
       </a>
-      <a href="#forms" class="pcard rv" onclick="activarTab('empresa')">
+      <a href="empresa.html" class="pcard rv">
         <div class="pcard-top"><div class="pcard-ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/></svg></div></div>
         <div class="pcard-name">Pólizas Empresariales</div>
         <div class="pcard-desc">Beneficios de salud colectivos para tu equipo desde 10 empleados con respaldo SURA.</div>
@@ -854,7 +841,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
       <a href="traslado.html" class="pcard rv">
         <div class="pcard-top"><div class="pcard-ico"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div></div>
         <div class="pcard-name">Traslado de EPS</div>
-        <div class="pcard-desc">¿Tu EPS no responde? Te guío en el traslado paso a paso sin complicaciones.</div>
+        <div class="pcard-desc">¿Tu EPS no responde? Te guío en el traslado paso a paso. Servicio transversal, disponible para todos los canales.</div>
         <ul class="pcard-list">
           <li>Asesoría completamente gratuita</li>
           <li>Proceso 100% digital</li>
@@ -873,135 +860,6 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
     </div>
   </div>
 </section>
-
-<!-- COTIZADOR + EMPRESA CON TABS -->
-<section class="forms-sec rv" id="forms">
-  <div class="forms-tabs">
-    <button class="ftab active" id="tab-cotizador" onclick="activarTab('cotizador')">
-      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      Cotizador de planes
-    </button>
-    <button class="ftab" id="tab-empresa" onclick="activarTab('empresa')">
-      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/></svg>
-      Planes empresa y traslado
-    </button>
-  </div>
-  <div class="ftab-panels">
-    <div class="fpanel active" id="panel-cotizador">
-      <iframe id="iframe-cotizador" src="cotizar.html" title="Cotizador SURA" style="height:900px;"
-        onload="autoHeight(this)"></iframe>
-    </div>
-    <div class="fpanel" id="panel-empresa">
-      <iframe id="iframe-empresa" src="empresa.html" title="Pólizas empresariales SURA" style="height:900px;"
-        onload="autoHeight(this)"></iframe>
-    </div>
-  </div>
-</section>
-
-<!-- BLOG -->
-<section class="sec blog-sec rv" id="blog">
-  <div class="wrap">
-    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Blog de salud</span></div>
-    <h2 class="h2">Lo que deberías saber<br>sobre tu salud.</h2>
-    <div class="blog-grid">
-      <article class="bcard rv">
-        <div class="bthumb bth4">
-          <span class="bnew-badge">✨ Nuevo</span>
-          <img src="blog-como-elegir-plan-salud-sura.png" alt="Familia colombiana conversando con un asesor de Servicios Seguros sobre opciones de planes de salud SURA.">
-        </div>
-        <div class="bbody">
-          <p class="btag">Salud</p>
-          <h3 class="btitle">¿Cómo elegir la solución de salud SURA ideal para ti?</h3>
-          <p class="bexc">Conoce las soluciones de salud comercializadas por SURA y descubre cuál se adapta mejor a tus necesidades con la asesoría de Servicios Seguros.</p>
-        </div>
-        <div class="bfoot"><span class="bdate">20 jul 2026 · 6 min</span><a href="blog.html?a=como-elegir-plan-salud-sura" class="bread">Leer más →</a></div>
-      </article>
-      <article class="bcard rv">
-        <div class="bthumb bth4"><img src="blog-eps-cobertura-limites.png" alt="Familia recibiendo asesoría sobre cobertura en salud y EPS."></div>
-        <div class="bbody">
-          <p class="btag">EPS · Cobertura</p>
-          <h3 class="btitle">¿Qué cubre realmente una EPS en Colombia y cuáles son sus límites?</h3>
-          <p class="bexc">La EPS no siempre cubre todo lo que necesitas. Conoce el alcance real del PBS y cuándo conviene complementarlo.</p>
-        </div>
-        <div class="bfoot"><span class="bdate">Julio 2026</span><a href="blog.html?a=eps-cobertura-limites" class="bread">Leer más →</a></div>
-      </article>
-      <article class="bcard rv">
-        <div class="bthumb bth1"><img src="blog-traslado-eps.png" alt="¿Cuándo conviene trasladar tu EPS?"></div>
-        <div class="bbody">
-          <p class="btag">EPS · Traslados</p>
-          <h3 class="btitle">¿Cuándo conviene trasladar tu EPS? Señales que no debes ignorar</h3>
-          <p class="bexc">Si llevas meses con barreras de acceso o negaciones de servicios, puede ser momento de evaluar un cambio.</p>
-        </div>
-        <div class="bfoot"><span class="bdate">Junio 2026</span><a href="blog.html?a=traslado-eps" class="bread">Leer más →</a></div>
-      </article>
-      <article class="bcard rv">
-        <div class="bthumb bth2"><img src="blog-planes-vs-complementario.png" alt="Plan de salud SURA vs. plan complementario"></div>
-        <div class="bbody">
-          <p class="btag">Planes de salud</p>
-          <h3 class="btitle">Plan de salud SURA vs. plan complementario: ¿cuál es la diferencia?</h3>
-          <p class="bexc">Muchos los confunden. Aquí la diferencia real, cuánto cuestan y cuál encaja mejor con tu vida.</p>
-        </div>
-        <div class="bfoot"><span class="bdate">Mayo 2026</span><a href="blog.html?a=planes-vs-complementario" class="bread">Leer más →</a></div>
-      </article>
-      <article class="bcard rv">
-        <div class="bthumb bth3"><img src="blog-empresas.png" alt="Cómo un beneficio de salud mejora la productividad"></div>
-        <div class="bbody">
-          <p class="btag">Empresas</p>
-          <h3 class="btitle">Cómo un beneficio de salud mejora la productividad de tu equipo</h3>
-          <p class="bexc">Las empresas con pólizas colectivas tienen menor ausentismo y mayor retención de talento.</p>
-        </div>
-        <div class="bfoot"><span class="bdate">Abril 2026</span><a href="blog.html?a=beneficio-salud-productividad" class="bread">Leer más →</a></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACTO -->
-<section class="sec contact-sec rv" id="contacto">
-  <div class="wrap">
-    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Contáctame</span></div>
-    <h2 class="h2">Hablemos sin<br>compromiso.</h2>
-    <div class="contact-wrap">
-      <div class="c-info">
-        <p class="c-intro">Resuelvo tus dudas sobre coberturas, traslados y planes. Sin presión y con información clara desde el primer contacto.</p>
-        <div class="citem">
-          <div class="citem-ico"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
-          <div><p class="citem-lbl">Correo</p><p class="citem-val" id="asesor-email">fran.viloria@asesorsura.com</p></div>
-        </div>
-        <div class="citem">
-          <div class="citem-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.77 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.88a16 16 0 0 0 8 8l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
-          <div><p class="citem-lbl">WhatsApp</p><p class="citem-val" id="asesor-tel">+57 300 851 4699</p></div>
-        </div>
-        <div class="citem">
-          <div class="citem-ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
-          <div><p class="citem-lbl">Cobertura</p><p class="citem-val" id="asesor-ciudad">Colombia</p></div>
-        </div>
-      </div>
-      <div class="c-form">
-        <div class="fg"><label class="fl">Nombre completo</label><input type="text" class="fi" id="cf-n" placeholder="¿Cómo te llamas?"></div>
-        <div class="fg"><label class="fl">Teléfono o WhatsApp</label><input type="tel" class="fi" id="cf-t" placeholder="300 000 0000"></div>
-        <div class="fg"><label class="fl">Ciudad</label><input type="text" class="fi" id="cf-c" placeholder="¿En qué ciudad estás?"></div>
-        <div class="fg">
-          <label class="fl">¿Qué necesitas?</label>
-          <select class="fi" id="cf-tp">
-            <option>Cotizar un plan de salud SURA</option>
-            <option>Información sobre traslado de EPS</option>
-            <option>Póliza para mi empresa</option>
-            <option>Plan complementario</option>
-            <option>Otra consulta</option>
-          </select>
-        </div>
-        <div class="fg"><label class="fl">Mensaje (opcional)</label><textarea class="fi" id="cf-m" placeholder="Cuéntame algo más..."></textarea></div>
-        <div class="politica-check">
-          <input type="checkbox" id="cf-pol">
-          <label for="cf-pol">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label>
-        </div>
-        <button class="btn-navy" onclick="enviar()">Enviar por WhatsApp →</button>
-      </div>
-    </div>
-  </div>
-</section>
-
 
 <!-- COMPARADOR DE PLANES -->
 <section class="sec comp-sec rv" id="comparador">
@@ -1160,6 +1018,125 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
   </div>
 </section>
 
+
+<!-- CANAL TRADICIONAL SURA — PRÓXIMAMENTE (informativo; sin productos, precios ni condiciones) -->
+<section class="sec ct-sec rv" id="canal-tradicional">
+  <div class="wrap">
+    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Próximas incorporaciones</span></div>
+    <h2 class="h2">Canal Tradicional SURA</h2>
+    <span class="ct-badge">Próximamente</span>
+    <p class="lead">Estamos preparando la ampliación de nuestro portafolio de asesoría en seguros para personas, familias y empresas. Próximamente encontrarás aquí más información sobre este canal de atención.</p>
+  </div>
+</section>
+
+
+<!-- BLOG -->
+<section class="sec blog-sec rv" id="blog">
+  <div class="wrap">
+    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Blog de salud</span></div>
+    <h2 class="h2">Lo que deberías saber<br>sobre tu salud.</h2>
+    <div class="blog-grid">
+      <article class="bcard rv">
+        <div class="bthumb bth4">
+          <span class="bnew-badge">✨ Nuevo</span>
+          <img src="blog-como-elegir-plan-salud-sura.png" alt="Familia colombiana conversando con un asesor de Servicios Seguros sobre opciones de planes de salud SURA.">
+        </div>
+        <div class="bbody">
+          <p class="btag">Salud</p>
+          <h3 class="btitle">¿Cómo elegir la solución de salud SURA ideal para ti?</h3>
+          <p class="bexc">Conoce las soluciones de salud comercializadas por SURA y descubre cuál se adapta mejor a tus necesidades con la asesoría de Servicios Seguros.</p>
+        </div>
+        <div class="bfoot"><span class="bdate">20 jul 2026 · 6 min</span><a href="blog.html?a=como-elegir-plan-salud-sura" class="bread">Leer más →</a></div>
+      </article>
+      <article class="bcard rv">
+        <div class="bthumb bth4"><img src="blog-eps-cobertura-limites.png" alt="Familia recibiendo asesoría sobre cobertura en salud y EPS."></div>
+        <div class="bbody">
+          <p class="btag">EPS · Cobertura</p>
+          <h3 class="btitle">¿Qué cubre realmente una EPS en Colombia y cuáles son sus límites?</h3>
+          <p class="bexc">La EPS no siempre cubre todo lo que necesitas. Conoce el alcance real del PBS y cuándo conviene complementarlo.</p>
+        </div>
+        <div class="bfoot"><span class="bdate">Julio 2026</span><a href="blog.html?a=eps-cobertura-limites" class="bread">Leer más →</a></div>
+      </article>
+      <article class="bcard rv">
+        <div class="bthumb bth1"><img src="blog-traslado-eps.png" alt="¿Cuándo conviene trasladar tu EPS?"></div>
+        <div class="bbody">
+          <p class="btag">EPS · Traslados</p>
+          <h3 class="btitle">¿Cuándo conviene trasladar tu EPS? Señales que no debes ignorar</h3>
+          <p class="bexc">Si llevas meses con barreras de acceso o negaciones de servicios, puede ser momento de evaluar un cambio.</p>
+        </div>
+        <div class="bfoot"><span class="bdate">Junio 2026</span><a href="blog.html?a=traslado-eps" class="bread">Leer más →</a></div>
+      </article>
+      <article class="bcard rv">
+        <div class="bthumb bth2"><img src="blog-planes-vs-complementario.png" alt="Plan de salud SURA vs. plan complementario"></div>
+        <div class="bbody">
+          <p class="btag">Planes de salud</p>
+          <h3 class="btitle">Plan de salud SURA vs. plan complementario: ¿cuál es la diferencia?</h3>
+          <p class="bexc">Muchos los confunden. Aquí la diferencia real, cuánto cuestan y cuál encaja mejor con tu vida.</p>
+        </div>
+        <div class="bfoot"><span class="bdate">Mayo 2026</span><a href="blog.html?a=planes-vs-complementario" class="bread">Leer más →</a></div>
+      </article>
+      <article class="bcard rv">
+        <div class="bthumb bth3"><img src="blog-empresas.png" alt="Cómo un beneficio de salud mejora la productividad"></div>
+        <div class="bbody">
+          <p class="btag">Empresas</p>
+          <h3 class="btitle">Cómo un beneficio de salud mejora la productividad de tu equipo</h3>
+          <p class="bexc">Las empresas con pólizas colectivas tienen menor ausentismo y mayor retención de talento.</p>
+        </div>
+        <div class="bfoot"><span class="bdate">Abril 2026</span><a href="blog.html?a=beneficio-salud-productividad" class="bread">Leer más →</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section class="sec contact-sec rv" id="contacto">
+  <div class="wrap">
+    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Contáctame</span></div>
+    <h2 class="h2">Hablemos sin<br>compromiso.</h2>
+    <div class="contact-wrap">
+      <div class="c-info">
+        <p class="c-intro">Resuelvo tus dudas sobre coberturas, traslados y planes. Sin presión y con información clara desde el primer contacto.</p>
+        <div class="citem">
+          <div class="citem-ico"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div><p class="citem-lbl">Correo</p><p class="citem-val" id="asesor-email">fran.viloria@asesorsura.com</p></div>
+        </div>
+        <div class="citem">
+          <div class="citem-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.77 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.88a16 16 0 0 0 8 8l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div><p class="citem-lbl">WhatsApp</p><p class="citem-val" id="asesor-tel">+57 300 851 4699</p></div>
+        </div>
+        <div class="citem">
+          <div class="citem-ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><p class="citem-lbl">Cobertura</p><p class="citem-val" id="asesor-ciudad">Colombia</p></div>
+        </div>
+      </div>
+      <div class="c-form">
+        <div class="fg"><label class="fl">Nombre completo</label><input type="text" class="fi" id="cf-n" placeholder="¿Cómo te llamas?"></div>
+        <div class="fg"><label class="fl">Teléfono o WhatsApp</label><input type="tel" class="fi" id="cf-t" placeholder="300 000 0000"></div>
+        <div class="fg"><label class="fl">Ciudad</label><input type="text" class="fi" id="cf-c" placeholder="¿En qué ciudad estás?"></div>
+        <div class="fg">
+          <label class="fl">¿Qué necesitas?</label>
+          <select class="fi" id="cf-tp">
+            <option>Cotizar un plan de salud SURA</option>
+            <option>Información sobre traslado de EPS</option>
+            <option>Póliza para mi empresa</option>
+            <option>Plan complementario</option>
+            <option>Otra consulta</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Mensaje (opcional)</label><textarea class="fi" id="cf-m" placeholder="Cuéntame algo más..."></textarea></div>
+        <div class="politica-check">
+          <input type="checkbox" id="cf-pol">
+          <label for="cf-pol">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label>
+        </div>
+        <button class="btn-navy" onclick="enviar()">Enviar por WhatsApp →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
 <!-- FAQ -->
 <section class="sec faq-sec rv" id="faq">
   <div class="wrap">
@@ -1242,38 +1219,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
       <span class="modal-title">Política de Tratamiento de Datos</span>
       <button class="modal-close" onclick="cerrarModal()">×</button>
     </div>
-    <div class="modal-body">
-      <p>De conformidad con la Ley 1581 de 2012 y el Decreto 1377 de 2013 sobre Protección de Datos Personales en Colombia, informamos lo siguiente:</p>
-
-      <h4>Responsable del tratamiento</h4>
-      <p>Fran Viloria, asesor autorizado SURA, con dominio <strong>serviciosseguros.co</strong>. Contacto: fran.viloria@asesorsura.com</p>
-
-      <h4>Datos que recopilamos</h4>
-      <ul>
-        <li>Nombre completo</li>
-        <li>Número de teléfono o WhatsApp</li>
-        <li>Ciudad de residencia</li>
-        <li>Tipo de consulta o necesidad en salud</li>
-        <li>Mensaje libre (opcional)</li>
-      </ul>
-
-      <h4>Finalidad del tratamiento</h4>
-      <ul>
-        <li>Brindar asesoría personalizada en planes de salud SURA</li>
-        <li>Contactarte para responder tu consulta</li>
-        <li>Enviarte información sobre productos y servicios de interés</li>
-        <li>Gestionar el proceso de vinculación a un plan si así lo decides</li>
-      </ul>
-
-      <h4>Derechos del titular</h4>
-      <p>Como titular de tus datos tienes derecho a conocer, actualizar, rectificar y suprimir tu información. Para ejercerlos escribe a fran.viloria@asesorsura.com con el asunto "Datos personales".</p>
-
-      <h4>Compartición de datos</h4>
-      <p>Tus datos podrán ser compartidos exclusivamente con Seguros SURA S.A. para efectos de cotización y vinculación, bajo sus propias políticas de privacidad. No vendemos ni cedemos datos a terceros.</p>
-
-      <h4>Vigencia</h4>
-      <p>Tus datos se conservarán mientras exista una relación comercial activa o hasta que solicites su eliminación.</p>
-    </div>
+    <div class="modal-body"><p>La política de tratamiento de datos de Servicios Seguros aplica a todos nuestros formularios.</p><p><a href="politica-datos.html">Leer la política de tratamiento de datos completa</a></p></div>
     <div class="modal-foot">
       <button class="modal-btn" onclick="aceptarPolitica()">Entendido, acepto</button>
       <button class="modal-link" onclick="cerrarModal()">Cerrar</button>
@@ -1290,7 +1236,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <div class="nav-logo"><img src="assets/sura/Seguros_SURA_Logo.svg" alt="SURA" width="67" height="26" style="display:block"></div>
         </div>
         <div class="fb-name">Servicios Seguros<small class="fb-sub">serviciosseguros.co</small></div>
-        <div class="fb-pill"><div class="fb-pill-dot"></div><span class="fb-pill-txt">Fran Viloria · Asesor certificado SURA Colombia</span></div>
+        <div class="fb-pill"><div class="fb-pill-dot"></div><span class="fb-pill-txt">Fran Viloria · Asesor autorizado SURA Colombia</span></div>
         <p class="fb-desc">Asesoría personalizada en planes de salud, complementarios, pólizas empresariales y traslados de EPS en toda Colombia.</p>
       </div>
       <div class="fc">
@@ -1298,14 +1244,14 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         <ul>
           <li><a href="#planes">Planes de salud</a></li>
           <li><a href="#planes">Complementarios</a></li>
-          <li><a href="#forms" onclick="activarTab('empresa')">Empresariales</a></li>
+          <li><a href="empresa.html">Empresariales</a></li>
           <li><a href="#planes">Traslado EPS</a></li>
         </ul>
       </div>
       <div class="fc">
         <h4>Recursos</h4>
         <ul>
-          <li><a href="#forms" onclick="activarTab('cotizador')">Cotizador</a></li>
+          <li><a href="cotizar.html">Cotizador</a></li>
           <li><a href="https://directoriomedico.segurossura.com.co/#/instituciones/CI/S/S/N" target="_blank" rel="noopener">Directorio médico ↗</a></li>
           <li><a href="#blog">Blog de salud</a></li>
           <li><a href="#contacto">Contacto</a></li>
@@ -1470,7 +1416,7 @@ function aplicarAsesor() {
   var telEl = document.getElementById('asesor-tel');
   if (telEl) telEl.textContent = '+57 ' + a.whatsapp.replace('57','');
   var footPill = document.querySelector('.fb-pill-txt');
-  if (footPill) footPill.textContent = a.nombre + ' \u00b7 Asesor certificado SURA Colombia';
+  if (footPill) footPill.textContent = a.nombre + ' \u00b7 Asesor autorizado SURA Colombia';
   var footCopy = document.querySelector('.fb2-copy');
   if (footCopy) footCopy.textContent = '\u00a9 2026 Servicios Seguros \u00b7 ' + a.nombre + ' \u00b7 Asesor SURA autorizado \u00b7 serviciosseguros.co';
   var waMsg = encodeURIComponent('Hola ' + a.nombre_corto + ', quiero informacion sobre planes de salud SURA');
@@ -1502,20 +1448,8 @@ function aplicarAsesor() {
 
 
 // NAVEGACION Y TABS
-function activarTab(id) {
-  ['cotizador','empresa'].forEach(function(t) {
-    var tab = document.getElementById('tab-'+t);
-    var panel = document.getElementById('panel-'+t);
-    if (tab) tab.classList.toggle('active', t===id);
-    if (panel) panel.classList.toggle('active', t===id);
-  });
-  setTimeout(function(){ var f = document.getElementById('forms'); if (f) f.scrollIntoView({behavior:'smooth'}); }, 80);
-}
-function irA(id, btn) {
-  document.querySelectorAll('.dopt').forEach(function(b){ b.classList.remove('on'); });
-  btn.classList.add('on');
-  activarTab(id);
-}
+
+
 
 
 // TOOLTIP TOUCH EN MÓVIL
@@ -1538,22 +1472,8 @@ document.addEventListener('touchstart', function(e) {
 });
 
 // IFRAMES
-function autoHeight(f) {
-  try {
-    var resize = function() {
-      var h = f.contentDocument.documentElement.scrollHeight || f.contentDocument.body.scrollHeight;
-      if (h > 400) f.style.height = (h + 32) + 'px';
-    };
-    resize(); setTimeout(resize, 800); setTimeout(resize, 2000);
-  } catch(e) { f.style.height = '1100px'; }
-}
-window.addEventListener('message', function(e) {
-  if (e.data && e.data.type === 'resize' && e.data.height) {
-    document.querySelectorAll('iframe').forEach(function(f) {
-      try { if (f.contentWindow === e.source) f.style.height = (e.data.height + 40) + 'px'; } catch(x){}
-    });
-  }
-});
+
+
 
 // SCROLL REVEAL
 var obs = new IntersectionObserver(function(entries) {
