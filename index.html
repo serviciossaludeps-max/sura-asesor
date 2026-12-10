@@ -656,6 +656,35 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
   .sobre-foto{max-width:300px;margin:0 auto}
 }
 </style>
+<style id="comp-tabla-clara">
+.comp-table{background:#F5F8FC;box-shadow:0 14px 36px rgba(0,8,40,.35)}
+.comp-table td{color:#1B2A41;border-top:1px solid #DCE3EE}
+.comp-table td.feat{color:#0A1628;background:#E8EEF7;font-weight:600}
+.comp-table th.ch0{background:#E1E8F3;color:#3D4F66}
+.comp-table th.ch1{background:#CFE3FA;color:#0B3D8C}
+.comp-table th.ch2{background:#FFE9B0;color:#7A5200}
+.comp-table th.ch3{background:#C8EFEA;color:#0A4D4D}
+.comp-table th.ch4{background:#DFD3F9;color:#2D1B5E}
+.comp-table td.c1{background:#EEF5FD}
+.comp-table td.c2{background:#FFF8E6}
+.comp-table td.c3{background:#EAF8F6}
+.comp-table td.c4{background:#F3EFFD}
+.comp-table tr:hover td.c1{background:#E0EDFB}
+.comp-table tr:hover td.c2{background:#FFF1CC}
+.comp-table tr:hover td.c3{background:#D9F2EE}
+.comp-table tr:hover td.c4{background:#E9E2FB}
+.comp-table tr:hover td.feat{background:#DCE5F2}
+.comp-table tr.sub-hd th.ch0{color:#4F5F75;background:#E1E8F3}
+.comp-table tr.sub-hd th.ch1{color:#2A5A9E;background:#CFE3FA}
+.comp-table tr.sub-hd th.ch2{color:#8A5C00;background:#FFE9B0}
+.comp-table tr.sub-hd th.ch3{color:#1E6E6E;background:#C8EFEA}
+.comp-table tr.sub-hd th.ch4{color:#4B2F8F;background:#DFD3F9}
+.comp-table .comp-check{color:#B07A00}
+.comp-table .comp-no{color:#7D8799}
+.comp-table .comp-tag{background:#B07A00;color:#fff}
+.comp-table td.c1,.comp-table td.c2,.comp-table td.c3,.comp-table td.c4{color:#1B2A41}
+.comp-table tr:hover td:not(.feat){filter:none}
+</style>
 </head>
 <body>
 
@@ -902,9 +931,9 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         <tr>
           <th class="ch0">Característica</th>
           <th class="ch1">SPTI Clásico</th>
-          <th class="ch2">SPTI Preferencial <span class="comp-tag">Más completo</span></th>
+          <th class="ch2">SPTI Preferencial</th>
           <th class="ch3">SPD Plus</th>
-          <th class="ch4">Plan Modular</th>
+          <th class="ch4">Plan Modular <span class="comp-tag">Más completo</span></th>
         </tr>
         <tr class="sub-hd">
           <th class="ch0" style="font-weight:400;">Salud para Todos / Dos · 1 año</th>
