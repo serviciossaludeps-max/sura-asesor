@@ -26,3 +26,8 @@
   .ss-cobrand img[alt="Servicios Seguros"] { height:30px !important; }
   .ss-cb-back { margin-left:0; }
 }
+
+/* Pie de Inicio: contenedor blanco para mantener los logos en color oficial sobre azul oscuro */
+.ss-cobrand-footer { background:#fff; padding:10px 16px; border-radius:12px; box-shadow:none; margin-bottom:12px; }
+.ss-cobrand-footer img[alt="Servicios Seguros"] { height:40px !important; }
+.fb-sub-line { font-size:.6rem; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.1em; margin-bottom:12px; }
