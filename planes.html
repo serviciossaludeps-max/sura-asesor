@@ -581,7 +581,7 @@ footer a:hover{color:#fff}
       <div class="fg fg-full"><label class="fl">Mensaje o comentario (opcional)</label><textarea class="fi" id="lf-m" rows="3" placeholder="Cuéntame algo más sobre lo que buscas..."></textarea></div>
     </div>
     <div class="politica-lf">
-      <input type="checkbox" id="lf-pol">
+      <input type="checkbox" id="lf-pol" data-consent-check>
       <label for="lf-pol">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label>
     </div>
     <div class="lf-btns">
@@ -736,7 +736,7 @@ footer a:hover{color:#fff}
       </div>
       <div class="fg fg-full"><label class="fl">Comentario (opcional)</label><textarea class="fi" id="lf-m2" rows="3" placeholder="Cuéntame algo más..."></textarea></div>
     </div>
-    <div class="politica-lf"><input type="checkbox" id="lf-pol2"><label for="lf-pol2">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label></div>
+    <div class="politica-lf"><input type="checkbox" id="lf-pol2" data-consent-check><label for="lf-pol2">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label></div>
     <div class="lf-btns">
       <button class="btn-wa" onclick="enviarWA2('SPTI Preferencial','lf-n2','lf-t2','lf-c2','lf-p2','lf-m2','lf-pol2','lf-msg2')">
         <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
@@ -900,7 +900,7 @@ footer a:hover{color:#fff}
       <div class="fg"><label class="fl">EPS actual</label><input class="fi" type="text" id="lf-p3" placeholder="¿Cuál es tu EPS?"></div>
       <div class="fg fg-full"><label class="fl">Comentario (opcional)</label><textarea class="fi" id="lf-m3" rows="3" placeholder="Cuéntame algo más..."></textarea></div>
     </div>
-    <div class="politica-lf"><input type="checkbox" id="lf-pol3"><label for="lf-pol3">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label></div>
+    <div class="politica-lf"><input type="checkbox" id="lf-pol3" data-consent-check><label for="lf-pol3">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label></div>
     <div class="lf-btns">
       <button class="btn-wa" onclick="enviarWA2('SPD Plus','lf-n3','lf-t3','lf-c3','lf-p3','lf-m3','lf-pol3','lf-msg3')">
         <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
@@ -1082,7 +1082,7 @@ footer a:hover{color:#fff}
       <div class="fg"><label class="fl">EPS actual</label><input class="fi" type="text" id="lf-p4" placeholder="¿Cuál es tu EPS?"></div>
       <div class="fg fg-full"><label class="fl">Módulos de interés (opcional)</label><textarea class="fi" id="lf-m4" rows="3" placeholder="¿Te interesa Alto Costo, Maternidad, Cirugía ambulatoria...?"></textarea></div>
     </div>
-    <div class="politica-lf"><input type="checkbox" id="lf-pol4"><label for="lf-pol4">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label></div>
+    <div class="politica-lf"><input type="checkbox" id="lf-pol4" data-consent-check><label for="lf-pol4">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label></div>
     <div class="lf-btns">
       <button class="btn-wa" onclick="enviarWA2('Plan Modular','lf-n4','lf-t4','lf-c4','lf-p4','lf-m4','lf-pol4','lf-msg4')">
         <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
@@ -1236,7 +1236,7 @@ footer a:hover{color:#fff}
       <div class="fg"><label class="fl">Edad del titular</label><input class="fi" type="number" id="lf-p5" placeholder="Ej: 65" min="60" max="99"></div>
       <div class="fg fg-full"><label class="fl">Comentario (opcional)</label><textarea class="fi" id="lf-m5" rows="3" placeholder="Cuéntame sobre tu situación actual con tu PBS..."></textarea></div>
     </div>
-    <div class="politica-lf"><input type="checkbox" id="lf-pol5"><label for="lf-pol5">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label></div>
+    <div class="politica-lf"><input type="checkbox" id="lf-pol5" data-consent-check><label for="lf-pol5">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label></div>
     <div class="lf-btns">
       <button class="btn-wa" onclick="enviarWA2('Plan 60+','lf-n5','lf-t5','lf-c5','lf-p5','lf-m5','lf-pol5','lf-msg5')">
         <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
@@ -1621,7 +1621,7 @@ function mostrarPlan(id, btn) {
 function abrirModal(){ document.getElementById('modal-privacidad').classList.add('open'); document.body.style.overflow='hidden'; }
 function cerrarModal(){ document.getElementById('modal-privacidad').classList.remove('open'); document.body.style.overflow=''; }
 function aceptarPolitica(){
-  document.querySelectorAll('[id^="lf-pol"]').forEach(function(el){ el.checked=true; });
+  document.querySelectorAll('[id^="lf-pol"]').forEach(function(el){ el.checked=true; el.dispatchEvent(new Event('change')); });
   cerrarModal();
 }
 document.getElementById('modal-privacidad').addEventListener('click',function(e){ if(e.target===this) cerrarModal(); });
@@ -1650,8 +1650,10 @@ function _validate(nId,tId,polId,msgId){
 }
 
 /* ─ FORMULARIO PLAN 1 (SPTI Clásico) ─ */
-function enviarWA(plan){
+async function enviarWA(plan){
   if(!_validate('lf-n','lf-t','lf-pol','lf-msg')) return;
+  var _win=window.open('','_blank');
+  if(!(await SSConsent.registrar('lf-pol','lf-n','planes_lead_wa'))){ if(_win) _win.close(); return; }
   var n=_san(document.getElementById('lf-n').value.trim());
   var t=_san(document.getElementById('lf-t').value.trim());
   var c=_san(document.getElementById('lf-c').value.trim());
@@ -1666,10 +1668,11 @@ function enviarWA(plan){
   msg+='📋 Plan de interés:\n'+plan+'\n';
   if(p) msg+='👥 Cobertura:\n'+p+'\n';
   if(m) msg+='💬 Comentario:\n"'+m+'"';
-  window.open('https://wa.me/'+W+'?text='+encodeURIComponent(msg),'_blank');
+  if(_win){ _win.location.href='https://wa.me/'+W+'?text='+encodeURIComponent(msg); } else { window.open('https://wa.me/'+W+'?text='+encodeURIComponent(msg),'_blank'); }
 }
-function enviarCRM(plan){
+async function enviarCRM(plan){
   if(!_validate('lf-n','lf-t','lf-pol','lf-msg')) return;
+  if(!(await SSConsent.registrar('lf-pol','lf-n','planes_lead_crm'))) return;
   var payload={
     plan:plan,
     nombre:document.getElementById('lf-n').value.trim(),
@@ -1684,8 +1687,10 @@ function enviarCRM(plan){
 }
 
 /* ─ FORMULARIO GENÉRICO PLANES 2-4 ─ */
-function enviarWA2(plan,nId,tId,cId,pId,mId,polId,msgId){
+async function enviarWA2(plan,nId,tId,cId,pId,mId,polId,msgId){
   if(!_validate(nId,tId,polId,msgId)) return;
+  var _win=window.open('','_blank');
+  if(!(await SSConsent.registrar(polId,nId,'planes_producto_wa'))){ if(_win) _win.close(); return; }
   var n=_san(document.getElementById(nId).value.trim());
   var t=_san(document.getElementById(tId).value.trim());
   var c=_san(document.getElementById(cId).value.trim());
@@ -1700,10 +1705,11 @@ function enviarWA2(plan,nId,tId,cId,pId,mId,polId,msgId){
   msg+='📋 Plan de interés:\n'+plan+'\n';
   if(p) msg+='👥 Cobertura:\n'+p+'\n';
   if(m) msg+='💬 Comentario:\n"'+m+'"';
-  window.open('https://wa.me/'+W+'?text='+encodeURIComponent(msg),'_blank');
+  if(_win){ _win.location.href='https://wa.me/'+W+'?text='+encodeURIComponent(msg); } else { window.open('https://wa.me/'+W+'?text='+encodeURIComponent(msg),'_blank'); }
 }
-function enviarCRM2(plan,nId,tId,cId,pId,mId,polId,msgId){
+async function enviarCRM2(plan,nId,tId,cId,pId,mId,polId,msgId){
   if(!_validate(nId,tId,polId,msgId)) return;
+  if(!(await SSConsent.registrar(polId,nId,'planes_producto_crm'))) return;
   var payload={
     plan:plan,
     nombre:document.getElementById(nId).value.trim(),
@@ -1850,5 +1856,6 @@ async function _enviarFirestore(payload, msgId){
 })();
 
 </script>
+<script type="module" src="assets/js/consentimiento.js"></script>
 </body>
 </html>

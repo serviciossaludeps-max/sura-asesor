@@ -643,6 +643,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Fran Viloria","jobTitle":"Asesor autorizado SURA","url":"https://serviciosseguros.co/","email":"fran.viloria@asesorsura.com","telephone":"+573008514699","address":{"@type":"PostalAddress","addressCountry":"CO"}}
 </script>
+<link rel="stylesheet" href="assets/css/cobrand.css">
 </head>
 <body>
 
@@ -1125,7 +1126,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         </div>
         <div class="fg"><label class="fl">Mensaje (opcional)</label><textarea class="fi" id="cf-m" placeholder="Cuéntame algo más..."></textarea></div>
         <div class="politica-check">
-          <input type="checkbox" id="cf-pol">
+          <input type="checkbox" id="cf-pol" data-consent-check>
           <label for="cf-pol">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label>
         </div>
         <button class="btn-navy" onclick="enviar()">Enviar por WhatsApp →</button>
@@ -1232,10 +1233,12 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
   <div class="fi2">
     <div class="ft">
       <div>
-        <div style="display:flex;align-items:center;gap:.6rem">
-          <div class="nav-logo"><img src="assets/sura/Seguros_SURA_Logo.svg" alt="SURA" width="67" height="26" style="display:block"></div>
+        <div class="ss-cobrand ss-cobrand-footer">
+          <img src="assets/brand/logotipo-servicios-seguros.png" alt="Servicios Seguros" height="40">
+          <span class="ss-cb-sep" aria-hidden="true"></span>
+          <img src="assets/sura/Seguros_SURA_Logo.svg" alt="SURA" height="24">
         </div>
-        <div class="fb-name">Servicios Seguros<small class="fb-sub">serviciosseguros.co</small></div>
+        <div class="fb-sub-line">serviciosseguros.co</div>
         <div class="fb-pill"><div class="fb-pill-dot"></div><span class="fb-pill-txt">Fran Viloria · Asesor autorizado SURA Colombia</span></div>
         <p class="fb-desc">Asesoría personalizada en planes de salud, complementarios, pólizas empresariales y traslados de EPS en toda Colombia.</p>
       </div>
@@ -1262,8 +1265,8 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
     <div class="fb2">
       <p class="fb2-copy">© 2026 Servicios Seguros · Fran Viloria · Asesor SURA autorizado · serviciosseguros.co</p>
       <div class="fb2-legal">
-        <a href="#" onclick="abrirModal()">Política de privacidad</a>
-        <a href="#">Términos de uso</a>
+        <a href="politica-datos.html">Política de privacidad</a>
+        
       </div>
     </div>
   </div>
@@ -1503,7 +1506,7 @@ function _validTel(t) {
   var clean = t.replace(/ /g,'').replace(/-/g,'').replace(/\(/g,'').replace(/\)/g,'').replace(/\+/g,'');
   return clean.length >= 7 && clean.length <= 15 && !isNaN(Number(clean));
 }
-function enviar() {
+async function enviar() {
   var now = Date.now();
   if (now - _rl.last > 60000) { _rl.count = 0; _rl.last = now; }
   _rl.count++;
@@ -1517,12 +1520,15 @@ function enviar() {
   if (!pol || !pol.checked) { alert('Debes aceptar la Politica de Tratamiento de Datos para continuar.'); return; }
   if (!n) { alert('Por favor ingresa tu nombre.'); return; }
   if (!t || !_validTel(t)) { alert('Por favor ingresa un telefono valido.'); return; }
+  var _win = window.open('', '_blank');
+  if (!(await SSConsent.registrar('cf-pol', 'cf-n', 'contacto_portada'))) { if (_win) _win.close(); return; }
   var asesor = ASESOR_DEFAULT;
   var msg = 'Hola ' + asesor.nombre_corto + ', soy ' + _sanitize(n) + '. Tel: ' + _sanitize(t);
   if (c) msg += '. Ciudad: ' + _sanitize(c);
   msg += '. Necesito: ' + _sanitize(tp);
   if (m) msg += '. ' + _sanitize(m);
-  window.open('https://wa.me/' + asesor.whatsapp + '?text=' + encodeURIComponent(msg), '_blank');
+  var _url = 'https://wa.me/' + asesor.whatsapp + '?text=' + encodeURIComponent(msg);
+  if (_win) { _win.location.href = _url; } else { window.open(_url, '_blank'); }
 }
 
 // FAQ
@@ -1591,5 +1597,6 @@ aplicarAsesor();
 })();
 </script>
 <script>if (location.hash === '#politica') { abrirModal(); }</script>
+<script type="module" src="assets/js/consentimiento.js"></script>
 </body>
 </html>

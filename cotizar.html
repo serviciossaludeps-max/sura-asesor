@@ -475,7 +475,7 @@ input.err,select.err{border-color:var(--red);}
     <!-- POLÍTICA DE TRATAMIENTO DE DATOS -->
     <div style="margin-bottom:12px;">
       <div class="politica-check" id="politicaBox">
-        <input type="checkbox" id="chkPolitica">
+        <input type="checkbox" id="chkPolitica" data-consent-check>
         <label for="chkPolitica">
           He leído y acepto la <a href="politica-datos.html" target="_blank" rel="noopener">Política de Tratamiento de Datos Personales</a>. Autorizo a Seguros SURA y a su asesor a contactarme para orientarme sobre los planes de salud de mi interés.
         </label>
@@ -1209,7 +1209,7 @@ function validarCelCo(el) {
   return ok;
 }
 
-function irPaso3() {
+async function irPaso3() {
   const nombre = document.getElementById('dNombre').value.trim();
   const doc    = document.getElementById('dDoc').value.trim();
   const tel    = document.getElementById('dTel').value.trim();
@@ -1237,6 +1237,8 @@ function irPaso3() {
   }
   polBox.classList.remove('err-check');
   polErr.style.display = 'none';
+
+  if (!(await SSConsent.registrar('chkPolitica', 'dNombre', 'cotizador'))) return;
 
   document.getElementById('step2Section').style.display = 'none';
   console.log('[cotizar] irPaso3 state:', JSON.stringify(state));
@@ -1868,5 +1870,6 @@ window.setPExtraSub = setPExtraSub;
 window.onFechaNacExtra = onFechaNacExtra;
 window.setTomadorEsAsegurado = setTomadorEsAsegurado;
 </script>
+<script type="module" src="assets/js/consentimiento.js"></script>
 </body>
 </html>

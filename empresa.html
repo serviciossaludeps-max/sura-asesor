@@ -1014,7 +1014,7 @@
         <button class="btn-secondary" onclick="goStepAtras2()">← Volver</button>
 
         <label id="checkDatosLabel" style="display:flex;align-items:flex-start;gap:10px;margin-top:16px;cursor:pointer;padding:12px 14px;border-radius:10px;border:1px solid rgba(26,76,232,0.15);background:rgba(26,76,232,0.04);transition:border-color 0.2s;">
-          <input type="checkbox" id="checkDatos" onchange="document.getElementById('btnEnviar').disabled=!this.checked;" style="margin-top:2px;width:16px;height:16px;accent-color:#1A4CE8;flex-shrink:0;cursor:pointer;" />
+          <input type="checkbox" data-consent-check id="checkDatos" onchange="document.getElementById('btnEnviar').disabled=!this.checked;" style="margin-top:2px;width:16px;height:16px;accent-color:#1A4CE8;flex-shrink:0;cursor:pointer;" />
           <span style="font-size:12px;color:var(--muted);line-height:1.6;">
             Autorizo el tratamiento de mis datos personales por Servicios Seguros conforme a la
             <a href="politica-datos.html" target="_blank" style="color:#1A4CE8;font-weight:700;text-decoration:none;">política de tratamiento de datos</a>
@@ -1404,6 +1404,8 @@ _capturarAtribucion();
     if (!doc_num)  { mostrarError('El número de documento es obligatorio.'); return; }
     if (!telefono || telefono.length < 7) { mostrarError('Ingresa un número de celular válido.'); return; }
 
+    if (!(await SSConsent.registrar('checkDatos', 'fNombre', 'empresa_lead'))) return;
+
     // Bloquear botón
     const btn = document.getElementById('btnEnviar');
     btn.disabled = true;
@@ -1486,5 +1488,6 @@ _capturarAtribucion();
   window.enviarFormulario  = enviarFormulario;
 </script>
 
+<script type="module" src="assets/js/consentimiento.js"></script>
 </body>
 </html>
