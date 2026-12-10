@@ -561,13 +561,13 @@ input.err,select.err{border-color:var(--red);}
 </footer>
 
 <!-- Business Configuration Module (ADR-003 / EPIC-002 Sprint 0.3 — BR-014) -->
-<script src="business-config/index.js?v=4ff07fb7"></script>
-<script src="business-config/constants.js?v=b4d09f8b"></script>
-<script src="business-config/pricing.js?v=31a35d72"></script>
+<script src="business-config/index.js"></script>
+<script src="business-config/constants.js"></script>
+<script src="business-config/pricing.js"></script>
 <!-- MotorValidación — Business Core Fase 1 (ADR-007/ADR-011) -->
-<script src="src/business-core/motors/validacion/index.js?v=a357667f"></script>
+<script src="src/business-core/motors/validacion/index.js"></script>
 <!-- MotorProducto — Business Core Fase 1 (ADR-007/ADR-011) — SPTI integrado (v1.0.0) -->
-<script src="src/business-core/motors/producto/index.js?v=1bd42e4a"></script>
+<script src="src/business-core/motors/producto/index.js"></script>
 <script>
   // Salvaguarda: mismo criterio de resiliencia aplicado en crm.html
   // (ver ADR-003/ADR-006). Si el módulo no carga, se usan los valores
@@ -707,7 +707,7 @@ _capturarAtribucion();
 // ═══════════════════════════════════════════════
 // TARIFAS (exactas del sistema SURA Asesor 2026)
 // BR-014 consolidada (Sprint 0.3): SPTI/PSM/PAC60 y sus descuentos ahora
-// vienen de business-config/pricing.js?v=31a35d72 — fuente única compartida con
+// vienen de business-config/pricing.js — fuente única compartida con
 // crm.html y planes.html. SPD_TARIFAS queda fuera de alcance (única
 // copia existente, no duplicada).
 // ═══════════════════════════════════════════════
