@@ -208,6 +208,23 @@ input.err,select.err{border-color:var(--red);}
 <link rel="stylesheet" href="assets/css/brand.css">
 <link rel="stylesheet" href="assets/css/cobrand.css">
 <style>.ico{width:16px;height:16px;vertical-align:-3px;display:inline-block;flex-shrink:0}.result-row-label .ico{margin-right:4px;color:var(--blue,#1A4CE8)}.copago-item .ico{margin-right:6px}</style>
+<style id="cotizar-header-movil">
+/* La cabecera tenía altura fija de 64px; con logos y textos crece: se deja en altura automática. */
+.header.ss-header{height:auto;min-height:64px;padding:10px 24px;flex-wrap:wrap;gap:10px 16px;row-gap:8px}
+.ss-header .ss-cb-text{flex:1 1 auto;min-width:0}
+.ss-header .ss-cb-text .logo-sub,.ss-header .ss-cb-text .ss-cb-sub{white-space:normal;line-height:1.35}
+.ss-header .ss-cb-back{white-space:nowrap}
+@media (max-width:640px){
+  .header.ss-header{position:relative;top:auto;padding:12px 14px;gap:8px 10px;justify-content:flex-start}
+  .ss-header .ss-cobrand{padding:6px 10px}
+  .ss-header .ss-cobrand img{max-height:34px;width:auto}
+  .ss-header .ss-cb-sep{margin:0 8px;height:24px}
+  .ss-header .ss-cb-text{order:3;flex-basis:100%;flex-grow:1}
+  .ss-header .header-badge{font-size:10.5px;padding:3px 8px}
+  .ss-header .ss-cb-back{margin-left:auto;font-size:13px}
+  .ss-disclaimer{padding:8px 14px;font-size:11.5px}
+}
+</style>
 </head>
 <body>
 
