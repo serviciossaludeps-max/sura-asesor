@@ -1817,5 +1817,22 @@ async function _enviarFirestore(payload, msgId){
 <script src="business-config/constants.js"></script>
 <script src="business-config/pricing.js"></script>
 <script src="assets/js/tarifas.js"></script>
+<script>
+/* Enlace directo a un plan desde el comparador: planes.html#spti-clasico (y demás claves). */
+(function () {
+  var PLANES = ['spti-clasico', 'spti-preferencial', 'spd-plus', 'plan-modular', 'plan-60-mas'];
+  function abrirDesdeHash() {
+    var h = (location.hash || '').replace('#', '');
+    if (PLANES.indexOf(h) === -1 || typeof mostrarPlan !== 'function') return;
+    var btn = Array.prototype.find.call(document.querySelectorAll('.pf-btn'), function (b) {
+      return (b.getAttribute('onclick') || '').indexOf("'" + h + "'") !== -1;
+    });
+    mostrarPlan(h, btn || null);
+  }
+  window.addEventListener('hashchange', abrirDesdeHash);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', abrirDesdeHash);
+  else abrirDesdeHash();
+})();
+</script>
 </body>
 </html>
