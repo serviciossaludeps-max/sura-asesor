@@ -82,6 +82,9 @@
     });
   }
 
+  // Expuesto para el simulador de la portada (misma fuente de precios que el resto del sitio).
+  window.TarifasSS = { valor: valor };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pintar);
   else pintar();
 })();
