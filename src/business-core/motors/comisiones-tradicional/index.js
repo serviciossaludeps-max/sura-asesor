@@ -172,11 +172,85 @@
     if (!p.mesLiquidacion || !/^\d{4}-\d{2}$/.test(p.mesLiquidacion)) {
       return { estado: 'BLOQUEADO', motivo: 'SIN_MES_LIQUIDACION', comision: null };
     }
-    if (p.mesLiquidacion < '2026-04' || p.mesLiquidacion > '2027-03') {
+    if (p.mesLiquidacion < VIGENCIA_TRADICIONAL.desde || (VIGENCIA_TRADICIONAL.hasta && p.mesLiquidacion > VIGENCIA_TRADICIONAL.hasta)) {
       return { estado: 'BLOQUEADO', motivo: 'TABLA_NO_VIGENTE', comision: null, tabla: p.mesLiquidacion };
     }
     if (p.tipo === 'BENEFICIARIO') return calcularBeneficiario(p);
     return calcularCotizante(p);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // OP Motor tradicional PBS · canal, ventana de compensación y configuración por canal
+  // Decisiones del PO (9-dic-2026): el canal lo define la ventana de compensación de la venta
+  // (ventanas hasta DICIEMBRE 2026 = ESPECIALIZADO; desde ENERO 2027 = TRADICIONAL) y el mes de
+  // liquidación es el de la ventana + 3 meses. La tabla la define el mes de liquidación.
+  // Funciones puras: reciben la etiqueta de ventana del CRM ('ENERO.2027') y no usan fechas del sistema.
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // Vigencia de la tabla tradicional por mes de liquidación ('AAAA-MM').
+  // hasta = null: SURA indicó (confirmación verbal, 9-dic-2026) que la tabla 2026 sigue vigente
+  // hasta nueva confirmación. Si SURA publica otra, se cierra aquí con la fecha y se carga la nueva.
+  const VIGENCIA_TRADICIONAL = { desde: '2026-04', hasta: null };
+  const PRIMERA_VENTANA_TRADICIONAL = '2027-01';
+  const CANALES_PBS = ['ESPECIALIZADO', 'TRADICIONAL'];
+  const MESES_VENTANA = { ENERO: 1, FEBRERO: 2, MARZO: 3, ABRIL: 4, MAYO: 5, JUNIO: 6, JULIO: 7, AGOSTO: 8, SEPTIEMBRE: 9, OCTUBRE: 10, NOVIEMBRE: 11, DICIEMBRE: 12 };
+
+  /** 'ENERO.2027' → '2027-01'. null si la etiqueta no es válida. */
+  function claveDeVentana(etiqueta) {
+    if (typeof etiqueta !== 'string') return null;
+    const partes = etiqueta.split('.');
+    if (partes.length !== 2) return null;
+    const mes = MESES_VENTANA[norm(partes[0])];
+    const anio = partes[1].trim();
+    if (!mes || !/^\d{4}$/.test(anio)) return null;
+    return anio + '-' + String(mes).padStart(2, '0');
+  }
+
+  /** Canal de una ventana: ESPECIALIZADO hasta 2026-12, TRADICIONAL desde 2027-01. null si no es válida. */
+  function canalDeVentana(etiqueta) {
+    const clave = claveDeVentana(etiqueta);
+    if (!clave) return null;
+    return clave >= PRIMERA_VENTANA_TRADICIONAL ? 'TRADICIONAL' : 'ESPECIALIZADO';
+  }
+
+  /** Mes de liquidación = ventana + 3 meses ('ENERO.2027' → '2027-04'). null si no es válida. */
+  function mesLiquidacionDeVentana(etiqueta) {
+    const clave = claveDeVentana(etiqueta);
+    if (!clave) return null;
+    const [a, m] = clave.split('-').map(Number);
+    const total = a * 12 + (m - 1) + 3;
+    return Math.floor(total / 12) + '-' + String((total % 12) + 1).padStart(2, '0');
+  }
+
+  /**
+   * Canal de una venta según su ventana y los canales a los que el asesor tiene acceso.
+   * Si el asesor tiene habilitado un solo canal, ese es el canal de todas sus ventas.
+   * Con ambos (o sin dato), decide la ventana.
+   */
+  function resolverCanalPBS(etiquetaVentana, canalesHabilitados) {
+    const hab = Array.isArray(canalesHabilitados) ? [...new Set(canalesHabilitados.filter(c => CANALES_PBS.includes(c)))] : [];
+    if (hab.length === 1) return hab[0];
+    return canalDeVentana(etiquetaVentana);
+  }
+
+  /** Configuración de PBS de un canal. El canal especializado se configura en el CRM (sin tabla aquí). */
+  function configCanalPBS(canal) {
+    if (canal === 'TRADICIONAL') {
+      return { id: 'TRADICIONAL', nombre: 'Canal Tradicional', tabla: TABLA_TRADICIONAL_2026, campana: CAMPANA, vigencia: { ...VIGENCIA_TRADICIONAL }, primeraVentana: PRIMERA_VENTANA_TRADICIONAL };
+    }
+    if (canal === 'ESPECIALIZADO') {
+      return { id: 'ESPECIALIZADO', nombre: 'Canal Especializado en Salud', tabla: null, campana: null, vigencia: null, primeraVentana: null };
+    }
+    return null;
+  }
+
+  /**
+   * Siniestralidad representativa de una banda del criterio ('<=75%' → 50, '76% - 90%' → 80, '>=91%' → 95).
+   * Permite calcular un beneficiario cuyo criterio es el de la empresa. null si el criterio no es una banda.
+   */
+  function siniestralidadRepresentativa(criterio) {
+    const banda = bandaDesdeCriterio(criterio);
+    return banda === 'SIN_75' ? 50 : banda === 'SIN_76_90' ? 80 : banda === 'SIN_91_MAS' ? 95 : null;
   }
 
   const API = {
@@ -184,8 +258,16 @@
     rangoPorCotizantes,
     bandaSiniestralidad,
     campanaBeneficiario,
+    claveDeVentana,
+    canalDeVentana,
+    mesLiquidacionDeVentana,
+    resolverCanalPBS,
+    configCanalPBS,
+    siniestralidadRepresentativa,
     TABLA_TRADICIONAL_2026,
-    CAMPANA
+    CAMPANA,
+    VIGENCIA_TRADICIONAL,
+    PRIMERA_VENTANA_TRADICIONAL
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
