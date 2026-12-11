@@ -762,6 +762,34 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 .comp-check svg,.comp-no svg{display:inline-block;vertical-align:-2px}
 .bnew-badge svg{vertical-align:-1px;margin-right:2px}
 </style>
+<style id="hero-encuadre">
+/* Encuadre del hero: que la primera vista muestre titular, datos y controles completos. */
+#inicio.hero-slider{height:calc(100vh - 105px);min-height:560px;max-height:860px}
+#inicio.hero-slider .hs-slide{height:100%;min-height:0;align-items:flex-start;padding:clamp(1.25rem,6vh,3.5rem) 2rem 4.25rem}
+#inicio.hero-slider .hs-slide > .hs-bar{top:0;bottom:0}
+#inicio .hero-h1{font-size:clamp(2.1rem,3.1vw,3rem);line-height:1.08;margin-bottom:1.1rem}
+#inicio .hero-kicker{margin-bottom:1.1rem}
+#inicio .hero-sub{font-size:.92rem;line-height:1.7;margin-bottom:1.25rem}
+#inicio .hero-trust{margin-top:.25rem}
+#inicio .hs-h2{font-size:clamp(1.9rem,2.6vw,2.5rem);line-height:1.08;margin-bottom:.9rem}
+#inicio .hs-sub{font-size:.9rem;line-height:1.7;margin-bottom:1.1rem}
+#inicio .hs-chips{margin-bottom:1.2rem}
+#inicio .hs-kicker{margin-bottom:1rem}
+#inicio .hs-card{padding:1.1rem}
+#inicio .hs-card-top{margin-bottom:.9rem}
+#inicio .hs-card-ico{width:50px;height:50px}
+#inicio .hs-tile{padding:.7rem .8rem}
+#inicio .hs-tiles{gap:.55rem}
+#inicio .hstat{padding:.8rem 1.1rem}
+#inicio .hero-stats{gap:.55rem}
+#inicio .hs-controls{bottom:1rem}
+@media (max-width:860px){
+  #inicio.hero-slider{height:auto;min-height:0;max-height:none}
+  #inicio.hero-slider .hs-slide{height:auto;align-items:flex-start;padding:2.25rem 1.25rem 5.5rem}
+  #inicio .hero-h1{font-size:clamp(2rem,7vw,2.6rem)}
+  #inicio .hs-h2{font-size:clamp(1.7rem,6vw,2.1rem)}
+}
+</style>
 </head>
 <body>
 
