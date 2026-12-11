@@ -91,7 +91,7 @@ nav{position:sticky;top:0;z-index:100;background:rgba(0,26,82,.97);backdrop-filt
 .art-ul{list-style:none;display:flex;flex-direction:column;gap:.55rem;margin:.75rem 0 1rem}
 .art-ul li{font-size:.9rem;color:var(--text);line-height:1.65;display:flex;gap:.7rem;align-items:flex-start}
 .art-ul li::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:.55rem}
-.art-ul.checks li::before{content:'✅';background:none;width:auto;height:auto;margin-top:0;font-size:.85rem}
+.art-ul.checks li::before{content:'';background:none;width:auto;height:auto;margin-top:0;font-size:.85rem}
 
 /* Callout box */
 .art-callout{background:var(--off);border:1px solid var(--border);border-left:4px solid var(--navy);border-radius:0 8px 8px 0;padding:1.25rem 1.5rem;margin:1.5rem 0}
@@ -109,7 +109,7 @@ nav{position:sticky;top:0;z-index:100;background:rgba(0,26,82,.97);backdrop-filt
 .signal-title{font-size:.9rem;font-weight:700;color:var(--navy);line-height:1.3}
 .signal-list{list-style:none;display:flex;flex-direction:column;gap:.4rem}
 .signal-list li{font-size:.8rem;color:var(--muted);line-height:1.55;display:flex;gap:.5rem;align-items:flex-start}
-.signal-list li::before{content:'→';color:var(--gold);font-weight:700;flex-shrink:0;font-size:.75rem;margin-top:.1rem}
+.signal-list li::before{content:'';color:var(--gold);font-weight:700;flex-shrink:0;font-size:.75rem;margin-top:.1rem}
 
 /* Stats / pills destacadas */
 .stat-row{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0}
@@ -141,7 +141,7 @@ nav{position:sticky;top:0;z-index:100;background:rgba(0,26,82,.97);backdrop-filt
 .pros-box.azul h4{color:var(--navy)}
 .pros-list{list-style:none;display:flex;flex-direction:column;gap:.45rem}
 .pros-list li{font-size:.84rem;line-height:1.6;display:flex;gap:.5rem;color:var(--text)}
-.pros-list li::before{content:'✅';flex-shrink:0;font-size:.8rem}
+.pros-list li::before{content:'';flex-shrink:0;font-size:.8rem}
 
 /* FAQ */
 .faq-list{display:flex;flex-direction:column;gap:.75rem;margin-top:1.25rem}
@@ -208,6 +208,13 @@ footer a{color:rgba(255,184,0,.7);text-decoration:none}
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/brand.css">
+<style id="blog-iconos-lucide">
+.benefit-ico{display:flex;align-items:center;justify-content:center;color:var(--navy);background:#E6EEFA!important;border:1px solid #D2E0F5;border-radius:12px;width:44px;height:44px;flex-shrink:0}
+.benefit-ico svg{width:22px;height:22px}
+.art-ul.checks li::before,.pros-list li::before{content:''!important;display:inline-block!important;width:.95em!important;height:.95em!important;flex-shrink:0;background:#1A7A3A!important;background-image:none!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22M20%206%209%2017l-5-5%22%20/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22M20%206%209%2017l-5-5%22%20/%3E%3C/svg%3E") center / contain no-repeat;margin-top:.15em}
+.signal-list li::before{content:''!important;display:inline-block!important;width:.9em!important;height:.9em!important;flex-shrink:0;background:var(--gold)!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22M5%2012h14%22%20/%3E%20%3Cpath%20d=%22m12%205%207%207-7%207%22%20/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22M5%2012h14%22%20/%3E%20%3Cpath%20d=%22m12%205%207%207-7%207%22%20/%3E%3C/svg%3E") center / contain no-repeat}
+.stat-pill-val svg{vertical-align:-2px;margin-right:2px}
+</style>
 </head>
 <body>
 
@@ -662,10 +669,10 @@ const ARTICULOS = {
         <h2 class="art-h2">¿Qué es el Plan Complementario?</h2>
         <p class="art-p">El Plan Complementario (también conocido como PAC) complementa la atención que recibes a través de tu EPS, brindando beneficios adicionales como acceso más ágil a ciertos servicios, especialistas y mejores condiciones de atención.</p>
         <div class="benefit-grid">
-          <div class="benefit-card"><div class="benefit-ico">👨‍⚕️</div><div><div class="benefit-name">Acceso directo a especialidades</div><div class="benefit-desc">Sin necesidad de remisión del médico general para acceder a los especialistas definidos en el plan.</div></div></div>
-          <div class="benefit-card"><div class="benefit-ico">🏠</div><div><div class="benefit-name">Atención médica domiciliaria</div><div class="benefit-desc">Médico a domicilio disponible según zonas de cobertura del prestador.</div></div></div>
-          <div class="benefit-card"><div class="benefit-ico">🏥</div><div><div class="benefit-name">Habitación individual</div><div class="benefit-desc">En caso de hospitalización, acceso a habitación privada en exceso del PBS.</div></div></div>
-          <div class="benefit-card"><div class="benefit-ico">💰</div><div><div class="benefit-name">Menores pagos en PBS</div><div class="benefit-desc">Reducción o exoneración de copagos y cuotas moderadoras según el plan.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg></div><div><div class="benefit-name">Acceso directo a especialidades</div><div class="benefit-desc">Sin necesidad de remisión del médico general para acceder a los especialistas definidos en el plan.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></div><div><div class="benefit-name">Atención médica domiciliaria</div><div class="benefit-desc">Médico a domicilio disponible según zonas de cobertura del prestador.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M2 4v16" /> <path d="M2 8h18a2 2 0 0 1 2 2v10" /> <path d="M2 17h20" /> <path d="M6 8v9" /></svg></div><div><div class="benefit-name">Habitación individual</div><div class="benefit-desc">En caso de hospitalización, acceso a habitación privada en exceso del PBS.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /> <path d="m15 9-6 6" /> <path d="M9 9h.01" /> <path d="M15 15h.01" /></svg></div><div><div class="benefit-name">Menores pagos en PBS</div><div class="benefit-desc">Reducción o exoneración de copagos y cuotas moderadoras según el plan.</div></div></div>
         </div>
         <div class="art-callout">
           <p>Su principal característica es que <strong>funciona como una extensión de la cobertura de la EPS</strong> y requiere estar afiliado al sistema de salud.</p>
@@ -676,10 +683,10 @@ const ARTICULOS = {
         <h2 class="art-h2">¿Qué es un Plan de Salud SURA?</h2>
         <p class="art-p">Los Planes de Salud SURA son seguros privados de salud que ofrecen una cobertura más amplia, mayor libertad de elección y acceso a servicios exclusivos.</p>
         <div class="benefit-grid">
-          <div class="benefit-card"><div class="benefit-ico">⚡</div><div><div class="benefit-name">Acceso directo a especialistas</div><div class="benefit-desc">Sin remisión y con mayor variedad de especialidades disponibles según el plan.</div></div></div>
-          <div class="benefit-card"><div class="benefit-ico">🔬</div><div><div class="benefit-name">Exámenes sin remisión</div><div class="benefit-desc">Diagnósticos sin necesidad de pasar por el médico general para autorizaciones.</div></div></div>
-          <div class="benefit-card"><div class="benefit-ico">🏨</div><div><div class="benefit-name">Cobertura hospitalaria amplia</div><div class="benefit-desc">Atención en instituciones de alta complejidad con cobertura más robusta.</div></div></div>
-          <div class="benefit-card"><div class="benefit-ico">🌍</div><div><div class="benefit-name">Cobertura nacional e internacional</div><div class="benefit-desc">Disponible en algunos planes, junto con asistencias en viajes.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></svg></div><div><div class="benefit-name">Acceso directo a especialistas</div><div class="benefit-desc">Sin remisión y con mayor variedad de especialidades disponibles según el plan.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" /></svg></div><div><div class="benefit-name">Exámenes sin remisión</div><div class="benefit-desc">Diagnósticos sin necesidad de pasar por el médico general para autorizaciones.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 7v4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M14 9h-4" /> <path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2" /> <path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16" /></svg></div><div><div class="benefit-name">Cobertura hospitalaria amplia</div><div class="benefit-desc">Atención en instituciones de alta complejidad con cobertura más robusta.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg></div><div><div class="benefit-name">Cobertura nacional e internacional</div><div class="benefit-desc">Disponible en algunos planes, junto con asistencias en viajes.</div></div></div>
         </div>
       </div>
 
@@ -774,10 +781,10 @@ const ARTICULOS = {
         <h2 class="art-h2">¿Qué se entiende por beneficio de salud?</h2>
         <p class="art-p">Son programas o soluciones que complementan la cobertura básica del sistema de salud y buscan facilitar el acceso de los colaboradores a servicios médicos, programas de prevención y atención especializada.</p>
         <div class="benefit-grid">
-          <div class="benefit-card"><div class="benefit-ico">🏥</div><div><div class="benefit-name">Planes complementarios</div><div class="benefit-desc">Acceso directo a especialistas, hospitalización individual y atención domiciliaria.</div></div></div>
-          <div class="benefit-card"><div class="benefit-ico">📱</div><div><div class="benefit-name">Telemedicina</div><div class="benefit-desc">Consultas médicas virtuales disponibles sin desplazamiento ni tiempos de espera.</div></div></div>
-          <div class="benefit-card"><div class="benefit-ico">🧠</div><div><div class="benefit-name">Salud mental</div><div class="benefit-desc">Acceso a psicología y gestión del estrés laboral para el bienestar integral.</div></div></div>
-          <div class="benefit-card"><div class="benefit-ico">👨‍👩‍👧</div><div><div class="benefit-name">Cobertura familiar</div><div class="benefit-desc">Extensión de beneficios al grupo familiar del colaborador.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M9 12h6" /> <path d="M12 9v6" /></svg></div><div><div class="benefit-name">Planes complementarios</div><div class="benefit-desc">Acceso directo a especialistas, hospitalización individual y atención domiciliaria.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></svg></div><div><div class="benefit-name">Telemedicina</div><div class="benefit-desc">Consultas médicas virtuales disponibles sin desplazamiento ni tiempos de espera.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /> <path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.465" /> <path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.465" /> <path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg></div><div><div class="benefit-name">Salud mental</div><div class="benefit-desc">Acceso a psicología y gestión del estrés laboral para el bienestar integral.</div></div></div>
+          <div class="benefit-card"><div class="benefit-ico"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></div><div><div class="benefit-name">Cobertura familiar</div><div class="benefit-desc">Extensión de beneficios al grupo familiar del colaborador.</div></div></div>
         </div>
       </div>
 
@@ -822,9 +829,9 @@ const ARTICULOS = {
           <p>Cada vez más empresas entienden que la salud de los colaboradores tiene un impacto directo en los resultados del negocio. Invertir en bienestar puede contribuir a <strong>reducir costos asociados al ausentismo, disminuir la rotación, mejorar el clima laboral e incrementar la productividad</strong>.</p>
         </div>
         <div class="stat-row">
-          <div class="stat-pill"><span class="stat-pill-val">↓ Ausentismo</span><span class="stat-pill-lbl">Detección temprana de enfermedades</span></div>
-          <div class="stat-pill"><span class="stat-pill-val">↑ Retención</span><span class="stat-pill-lbl">Talento que permanece más tiempo</span></div>
-          <div class="stat-pill"><span class="stat-pill-val">↑ Compromiso</span><span class="stat-pill-lbl">Equipos más motivados y productivos</span></div>
+          <div class="stat-pill"><span class="stat-pill-val"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M16 17h6v-6" /> <path d="m22 17-8.5-8.5-5 5L2 7" /></svg> Ausentismo</span><span class="stat-pill-lbl">Detección temprana de enfermedades</span></div>
+          <div class="stat-pill"><span class="stat-pill-val"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></svg> Retención</span><span class="stat-pill-lbl">Talento que permanece más tiempo</span></div>
+          <div class="stat-pill"><span class="stat-pill-val"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></svg> Compromiso</span><span class="stat-pill-lbl">Equipos más motivados y productivos</span></div>
         </div>
       </div>`;
     }
@@ -848,9 +855,9 @@ function renderArticulo(slug) {
   if (!art) {
     root.innerHTML = `
       <div class="art-loading">
-        <p style="font-size:2rem">🔍</p>
+        <p style="font-size:2rem;color:var(--navy)"><svg class="lucide" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg></p>
         <p>Artículo no encontrado.</p>
-        <a href="/" style="color:var(--navy);font-weight:600;font-size:.9rem">← Volver al inicio</a>
+        <a href="/" style="color:var(--navy);font-weight:600;font-size:.9rem"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg> Volver al inicio</a>
       </div>`;
     return;
   }
@@ -898,7 +905,7 @@ function renderArticulo(slug) {
         <div class="art-tag">${art.tag}</div>
         <h1 class="art-title">${art.titulo}</h1>
         <div class="art-meta">
-          <span class="art-date">📅 ${art.fecha}</span>
+          <span class="art-date"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></svg> ${art.fecha}</span>
           <span class="art-read">⏱ ${art.lectura} de lectura</span>
         </div>
       </div>
@@ -919,7 +926,7 @@ function renderArticulo(slug) {
             <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
             Consultar por WhatsApp
           </a>
-          <a href="/planes.html" class="btn-planes-art">Ver planes →</a>
+          <a href="/planes.html" class="btn-planes-art">Ver planes <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a>
         </div>
       </div>
     </div>
