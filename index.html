@@ -687,6 +687,51 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 .comp-table td.c1,.comp-table td.c2,.comp-table td.c3,.comp-table td.c4{color:#1B2A41}
 .comp-table tr:hover td:not(.feat){filter:none}
 </style>
+<style id="hero-carrusel">
+.hero.hero-slider{display:grid;padding:0;min-height:100vh}
+.hs-slide{grid-area:1/1;display:flex;align-items:center;min-height:100vh;padding:5rem 2rem 6rem;position:relative;overflow:hidden;background:var(--navy);opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s;}
+.hs-slide.is-active{opacity:1;visibility:visible;z-index:1}
+.hs-bar{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.hs-inner{max-width:1180px;margin:0 auto;width:100%;display:grid;grid-template-columns:56fr 44fr;gap:5rem;align-items:center;position:relative;z-index:1}
+.hs-kicker{display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem}
+.hs-badge{background:var(--gold);color:var(--navy);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .65rem;border-radius:999px}
+.hs-kicker-txt{font-size:.78rem;color:rgba(255,255,255,.6);letter-spacing:.06em;text-transform:uppercase}
+.hs-h2{font-family:var(--serif);font-size:clamp(2.2rem,3.8vw,3.2rem);line-height:1.1;color:#fff;margin-bottom:1.25rem}
+.hs-h2 em{font-style:italic;color:var(--gold)}
+.hs-sub{font-size:.97rem;color:rgba(255,255,255,.6);line-height:1.8;max-width:470px;margin-bottom:1.5rem}
+.hs-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.75rem}
+.hs-chip{font-size:.78rem;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:.35rem .75rem;border-radius:999px}
+.hs-cta{display:inline-flex;align-items:center;gap:.5rem;background:var(--gold);color:var(--navy);font-weight:700;font-size:.9rem;padding:.85rem 1.4rem;border-radius:999px;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+.hs-cta:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(255,184,0,.25)}
+.hs-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:1.6rem;backdrop-filter:blur(6px)}
+.hs-card-top{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+.hs-card-ico{width:58px;height:58px;border-radius:16px;background:rgba(255,184,0,.14);color:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hs-card-t{font-family:var(--serif);font-size:1.25rem;color:#fff}
+.hs-card-s{font-size:.8rem;color:rgba(255,255,255,.55);margin-top:.2rem}
+.hs-tiles{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.hs-tile{display:flex;flex-direction:column;gap:.35rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:.9rem;color:#fff;font-size:.82rem;line-height:1.3}
+.hs-tile svg{color:var(--gold)}
+.hs-tile small{font-size:.7rem;color:rgba(255,255,255,.5)}
+.hs-tile-base{border-color:rgba(255,184,0,.4)}
+.hs-controls{position:absolute;left:0;right:0;bottom:1.5rem;display:flex;align-items:center;justify-content:center;gap:1rem;z-index:3}
+.hs-arrow{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.hs-arrow:hover{background:rgba(255,255,255,.16);transform:scale(1.05)}
+.hs-dots{display:flex;gap:.5rem}
+.hs-dot{width:9px;height:9px;border-radius:999px;border:0;background:rgba(255,255,255,.35);cursor:pointer;padding:0;transition:width .3s ease,background .3s ease}
+.hs-dot.is-active{width:26px;background:var(--gold)}
+.hs-slide.is-active .hs-inner > *{animation:hsUp .7s var(--ease,ease) both}
+.hs-slide.is-active .hs-inner > *:nth-child(2){animation-delay:.12s}
+@keyframes hsUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+  .hs-inner{grid-template-columns:1fr;gap:2.5rem}
+  .hs-slide{padding:4.5rem 1.25rem 6rem}
+  .hs-card{padding:1.25rem}
+}
+@media (prefers-reduced-motion: reduce){
+  .hs-slide,.hs-dot,.hs-arrow,.hs-cta{transition:none!important}
+  .hs-slide.is-active .hs-inner > *{animation:none!important}
+}
+</style>
 </head>
 <body>
 
@@ -745,7 +790,8 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 </nav>
 
 <!-- HERO -->
-<section class="hero" id="inicio">
+<section class="hero hero-slider" id="inicio" aria-roledescription="carrusel" aria-label="Destacados">
+<div class="hs-slide is-active" data-slide="0" role="group" aria-roledescription="diapositiva" aria-label="1 de 2">
   <div class="hero-texture" aria-hidden="true"></div>
   <svg class="hero-rings" viewBox="0 0 620 620" aria-hidden="true">
     <circle cx="310" cy="310" r="200"/>
@@ -802,6 +848,46 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
       </div>
     </div>
   </div>
+</div>
+<div class="hs-slide" data-slide="1" role="group" aria-roledescription="diapositiva" aria-label="2 de 2" aria-hidden="true">
+  <div class="hs-bar" aria-hidden="true"></div>
+  <div class="hs-inner">
+    <div>
+      <div class="hs-kicker"><span class="hs-badge">Novedad</span><span class="hs-kicker-txt">Plan Modular</span></div>
+      <h2 class="hs-h2">Ahora con <em>35 especialidades</em> directas.</h2>
+      <p class="hs-sub">Incluye 12 especialidades pediátricas, atención sin remisión, urgencias ilimitadas y hospitalización. Arma tu plan por módulos y úsalo con cualquier EPS.</p>
+      <div class="hs-chips">
+        <span class="hs-chip">35 especialidades</span>
+        <span class="hs-chip">12 pediátricas</span>
+        <span class="hs-chip">Urgencias ilimitadas</span>
+      </div>
+      <a class="hs-cta" href="planes.html#plan-modular">Conoce el Plan Modular <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a>
+    </div>
+    <div class="hs-card" aria-hidden="true">
+      <div class="hs-card-top">
+        <div class="hs-card-ico"><svg class="lucide" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2" /> <rect x="14" y="2" width="8" height="8" rx="1" /></svg></div>
+        <div>
+          <div class="hs-card-t">Arma tu plan por módulos</div>
+          <div class="hs-card-s">Básico + módulos opcionales</div>
+        </div>
+      </div>
+      <div class="hs-tiles">
+        <div class="hs-tile hs-tile-base"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></svg><span>Básico</span><small>Incluido</small></div>
+        <div class="hs-tile"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span>Emergencia domiciliaria</span></div>
+        <div class="hs-tile"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg><span>Cirugía ambulatoria</span></div>
+        <div class="hs-tile"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M12 8v4" /> <path d="M12 16h.01" /></svg><span>Alto costo</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="hs-controls">
+  <button type="button" class="hs-arrow hs-prev" aria-label="Diapositiva anterior"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+  <div class="hs-dots" role="tablist" aria-label="Elegir diapositiva">
+    <button type="button" class="hs-dot is-active" role="tab" aria-selected="true" aria-label="Diapositiva 1"></button>
+    <button type="button" class="hs-dot" role="tab" aria-selected="false" aria-label="Diapositiva 2"></button>
+  </div>
+  <button type="button" class="hs-arrow hs-next" aria-label="Diapositiva siguiente"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+</div>
 </section>
 
 <!-- TRUST BAR -->
@@ -979,7 +1065,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <td class="c1">6 especialidades · ilimitado</td>
           <td class="c2">11 especialidades · ilimitado</td>
           <td class="c3">9 especialidades · ilimitado</td>
-          <td class="c4">15 especialidades · ilimitado</td>
+          <td class="c4">35 especialidades · ilimitado</td>
         </tr>
         <tr>
           <td class="feat">Exoneración copagos PBS</td>
@@ -1028,7 +1114,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <td class="c1"><span class="comp-no">✗</span></td>
           <td class="c2"><span class="comp-check">✓</span> Hasta 12 citas/año</td>
           <td class="c3"><span class="comp-no">✗</span></td>
-          <td class="c4"><span class="comp-no">✗</span></td>
+          <td class="c4"><span class="comp-check">✓</span> Hasta 12 citas/año</td>
         </tr>
         <tr>
           <td class="feat">Urgencias odontológicas domicilio</td>
@@ -1661,5 +1747,50 @@ aplicarAsesor();
 <script src="business-config/constants.js"></script>
 <script src="business-config/pricing.js"></script>
 <script src="assets/js/tarifas.js"></script>
+<script>
+/* Carrusel del hero: 2 diapositivas. */
+(function () {
+  const hero = document.getElementById('inicio');
+  if (!hero || !hero.classList.contains('hero-slider')) return;
+  const slides = Array.from(hero.querySelectorAll('.hs-slide'));
+  const dots = Array.from(hero.querySelectorAll('.hs-dot'));
+  const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let actual = 0, timer = null, pausado = false, x0 = null;
+  function ir(i) {
+    actual = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => {
+      const on = k === actual;
+      s.classList.toggle('is-active', on);
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+    dots.forEach((d, k) => { d.classList.toggle('is-active', k === actual); d.setAttribute('aria-selected', k === actual ? 'true' : 'false'); });
+  }
+  function arrancar() {
+    if (reducir || pausado) return;
+    clearInterval(timer);
+    timer = setInterval(() => ir(actual + 1), 7000);
+  }
+  function reiniciar() { arrancar(); }
+  hero.querySelector('.hs-prev').addEventListener('click', () => { ir(actual - 1); reiniciar(); });
+  hero.querySelector('.hs-next').addEventListener('click', () => { ir(actual + 1); reiniciar(); });
+  dots.forEach((d, k) => d.addEventListener('click', () => { ir(k); reiniciar(); }));
+  hero.addEventListener('mouseenter', () => { pausado = true; clearInterval(timer); });
+  hero.addEventListener('mouseleave', () => { pausado = false; arrancar(); });
+  hero.addEventListener('focusin', () => { pausado = true; clearInterval(timer); });
+  hero.addEventListener('focusout', () => { pausado = false; arrancar(); });
+  hero.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 45) { ir(actual + (dx < 0 ? 1 : -1)); reiniciar(); }
+    x0 = null;
+  }, { passive: true });
+  hero.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { ir(actual + 1); reiniciar(); }
+    if (e.key === 'ArrowLeft') { ir(actual - 1); reiniciar(); }
+  });
+  ir(0); arrancar();
+})();
+</script>
 </body>
 </html>
