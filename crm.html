@@ -11514,34 +11514,116 @@ function getPbsCotizantes(month) {
 
 // ── Helper: calcula la comisión real de un conjunto de ventas PBS
 //    usando el rango final acumulado del período (no el valor guardado).
-// ── Canal tradicional (SURA) · motor MotorComisionesTradicional (v21) ──
-// Solo se usa para ventas con canal === 'TRADICIONAL'. Las ventas sin canal (especializado) no cambian.
-// mesLiquidacion = 'YYYY-MM' del mes en que SURA liquida. Sin ese dato la comisión queda en 0 y se marca bloqueada.
+// ── Canal tradicional (SURA) · motor MotorComisionesTradicional ──
+// OP Motor tradicional PBS (v38). El canal de una venta lo define su ventana de compensación:
+// hasta DICIEMBRE.2026 = ESPECIALIZADO; desde ENERO.2027 = TRADICIONAL. El mes de liquidación es la
+// ventana + 3 meses y define la tabla. Las ventas sin campo `canal` (históricas) se derivan por su fecha.
+// Si el perfil del asesor (canalesPBS) habilita un solo canal, ese es el canal de todas sus ventas.
+const _canalCachePBS = new Map();
+function _canalesPBSHabilitados() {
+  const p = (typeof window !== 'undefined') ? window._perfilAsesor : null;
+  const c = p && Array.isArray(p.canalesPBS) ? p.canalesPBS.filter(x => x === 'ESPECIALIZADO' || x === 'TRADICIONAL') : [];
+  return c.length ? c : ['ESPECIALIZADO', 'TRADICIONAL'];
+}
+function _ventanaPBS(fecha) {
+  try { return fecha ? (calcMesCompensado(fecha).mesComp || null) : null; } catch (e) { return null; }
+}
+function _canalPorFechaPBS(fecha) {
+  const M = (typeof window !== 'undefined') ? window.MotorComisionesTradicional : null;
+  if (!M || !fecha) return 'ESPECIALIZADO';
+  const hab = _canalesPBSHabilitados();
+  const k = fecha + '|' + hab.join(',');
+  if (_canalCachePBS.has(k)) return _canalCachePBS.get(k);
+  const c = M.resolverCanalPBS(_ventanaPBS(fecha), hab) || 'ESPECIALIZADO';
+  _canalCachePBS.set(k, c);
+  return c;
+}
+function _canalVentaPBS(v) {
+  if (!v) return 'ESPECIALIZADO';
+  if (v.canal === 'TRADICIONAL' || v.canal === 'ESPECIALIZADO') return v.canal;
+  return _canalPorFechaPBS(v.fecha);
+}
+function _mesLiquidacionVentaPBS(v) {
+  const M = (typeof window !== 'undefined') ? window.MotorComisionesTradicional : null;
+  return M ? M.mesLiquidacionDeVentana(_ventanaPBS(v && v.fecha)) : null;
+}
+// Edad a la radicación. undefined si no se conoce: con null el motor la contaría como 0 años.
+function _edadRadPBS(v) {
+  const e = (v.fechaNac && v.fecha) ? edadEnFecha(v.fechaNac, v.fecha) : parseInt(v.edad, 10);
+  return Number.isFinite(e) ? e : undefined;
+}
+// Nombres del formulario del CRM → nombres que reconoce el motor.
+const _TRAMITE_MOTOR_PBS = { 'SAT': 'SAT', 'FORM.DIGITAL': 'FORMULARIO DIGITAL', 'FORM.FIRMA.VIRTUAL': 'FIRMA VIRTUAL', 'AFIL.TRAMITES.ADM': 'TRAMITE ADMINISTRATIVO' };
+const _CRITERIO_MOTOR_PBS = { 'POLIZA': 'POLIZA SURA', 'INDEPENDIENTE.PS': 'INDEPENDIENTE PS' };
+// mesLiquidacion = 'YYYY-MM'. Si no se indica, se deriva de la ventana de la venta (ventana + 3 meses).
 function _comTradicionalVenta(v, mcTrad, mesLiquidacion) {
   const M = (typeof window !== 'undefined') ? window.MotorComisionesTradicional : null;
   if (!M) return { estado: 'BLOQUEADO', motivo: 'MOTOR_TRADICIONAL_NO_CARGADO', comision: null };
-  const edad = (v.fechaNac && v.fecha) ? edadEnFecha(v.fechaNac, v.fecha) : (v.edad ?? null);
+  const esBenef = v.tipo === 'BENEFICIARIO';
+  const criterioMotor = _CRITERIO_MOTOR_PBS[v.criterio] || v.criterio;
+  // Póliza SURA e Independiente PS: el formulario no guarda la siniestralidad numérica; ya separa el caso >=91%
+  // en sus propias opciones, así que estos criterios se calculan como "no >=91%".
+  const sinNumerica = v.siniestralidad ?? (_CRITERIO_MOTOR_PBS[v.criterio] ? 50 : undefined);
   return M.calcularComisionTradicional({
     tipo: v.tipo,
-    criterio: v.criterio,
+    // El beneficiario hereda el criterio de la empresa: el motor lo calcula con su siniestralidad representativa
+    criterio: esBenef ? undefined : criterioMotor,
     polizaSura: v.polizaSura === true,
     categoria: v.categoria,
-    siniestralidad: v.siniestralidad,
+    siniestralidad: esBenef ? (M.siniestralidadRepresentativa(v.criterio) ?? 50) : sinNumerica,
     cotizantesCompensados: mcTrad,
-    edadRadicacion: edad,
+    edadRadicacion: _edadRadPBS(v),
     fechaRadicacion: v.fecha,
-    tramite: v.tramite,
-    mesLiquidacion: mesLiquidacion
+    tramite: _TRAMITE_MOTOR_PBS[v.tramite] || v.tramite,
+    mesLiquidacion: mesLiquidacion || _mesLiquidacionVentaPBS(v)
   });
+}
+// Beneficiario tradicional con la misma forma que calcBeneficiarioPBS ({ total, base, campana }).
+function _cbTradicional(v) {
+  const r = _comTradicionalVenta(v, 0);
+  return { total: r.comision, base: r.desglose ? r.desglose.base : null, campana: r.desglose ? r.desglose.campana : null };
+}
+// Recalcula todos los cotizantes TRADICIONAL de una ventana con el rango final (R1: 1-26, R2: 27 o más).
+// Las ventas importadas de SURA conservan la comisión del archivo, pero cuentan para el rango.
+function _recalcVentanaTradicional(ventas, ventana) {
+  const filas = (ventas || []).filter(v => v && v.producto === 'PBS' && v.tipo === 'COTIZANTE' && v.fecha
+    && _canalVentaPBS(v) === 'TRADICIONAL' && _ventanaPBS(v.fecha) === ventana);
+  const n = filas.length;
+  let bloqueadas = 0, motivo = null;
+  filas.forEach(v => {
+    if (v.comisionFuente === 'SURA') return;
+    const r = _comTradicionalVenta(v, n);
+    v.comision = r.comision ?? 0;
+    v.rango = (r.desglose && r.desglose.rango) ? r.desglose.rango : '';
+    if (r.estado === 'OK') { delete v.comisionEstado; delete v.comisionMotivo; }
+    else { v.comisionEstado = 'BLOQUEADA'; v.comisionMotivo = r.motivo; bloqueadas++; motivo = motivo || r.motivo; }
+  });
+  return { n, bloqueadas, motivo };
+}
+// Vista previa del formulario para una venta tradicional.
+function _previewTradicionalPBS(el, criterio, fechaStr) {
+  const ventana = _ventanaPBS(fechaStr);
+  const s = getState();
+  const acum = (s.ventas || []).filter(v => v.producto === 'PBS' && v.tipo === 'COTIZANTE' && v.fecha
+    && _canalVentaPBS(v) === 'TRADICIONAL' && _ventanaPBS(v.fecha) === ventana).length;
+  const r = _comTradicionalVenta({
+    tipo: 'COTIZANTE', criterio, fecha: fechaStr,
+    fechaNac: document.getElementById('vFechaNac')?.value || '', edad: document.getElementById('vEdad')?.value || '',
+    tramite: document.getElementById('vTramite')?.value || ''
+  }, acum + 1);
+  el.innerHTML = r.estado === 'OK'
+    ? '· Canal tradicional · Rango: <strong>' + ((r.desglose && r.desglose.rango) || '—') + '</strong> · Comisión estimada <strong>$' + Number(r.comision).toLocaleString('es-CO') + '</strong>'
+      + '<br><span style="font-size:11px;color:var(--text-muted);">Acumulado en la ventana ' + (ventana || '') + ': <strong>' + acum + '</strong> cot. registrados + esta = <strong>' + (acum + 1) + '</strong></span>'
+    : '· Canal tradicional: comisión pendiente de datos (<em>' + (r.motivo || '') + '</em>)';
 }
 
 function calcComisionPeriodoPBS(ventas, opts) {
-  const mc = ventas.filter(v => v.tipo === 'COTIZANTE' && v.canal !== 'TRADICIONAL').length;
-  const mcTrad = ventas.filter(v => v.tipo === 'COTIZANTE' && v.canal === 'TRADICIONAL').length;
+  const mc = ventas.filter(v => v.tipo === 'COTIZANTE' && _canalVentaPBS(v) !== 'TRADICIONAL').length;
+  const mcTrad = ventas.filter(v => v.tipo === 'COTIZANTE' && _canalVentaPBS(v) === 'TRADICIONAL').length;
   const mesLiq = opts && opts.mesLiquidacion;
   const rangoFinal = getRango(mc);
   return ventas.reduce((s, v) => {
-    if (v.canal === 'TRADICIONAL') {
+    if (_canalVentaPBS(v) === 'TRADICIONAL') {
       const r = _comTradicionalVenta(v, mcTrad, mesLiq);
       return s + (r.comision || 0);
     }
@@ -14374,9 +14456,20 @@ function guardarEdicion() {
 
   // Recalc comision if PBS
   if (v.producto === 'PBS') {
-    // v.edad viene del formulario como texto («14 años»): se usa el número
-    v.comision = calcComision(v.tipo, v.criterio, v.cotizantes, parseInt(v.edad, 10), v.fecha, v.tramite);
-    v.rango = getRango(v.cotizantes).label;
+    // OP tradicional PBS (v38): si cambió la fecha, el canal se deriva de nuevo por la ventana
+    if (v.fecha !== _fechaAnterior) v.canal = _canalPorFechaPBS(v.fecha);
+    const _esTrad = _canalVentaPBS(v) === 'TRADICIONAL';
+    if (_esTrad) {
+      // Tradicional: los cotizantes se recalculan por ventana al final; un beneficiario individual se calcula aquí
+      if (v.tipo === 'BENEFICIARIO') {
+        const _cbE = _cbTradicional(v);
+        v.comision = _cbE.total ?? 0; v.comisionBase = _cbE.base; v.campana = _cbE.campana; v.rango = 'N/A';
+      }
+    } else {
+      // v.edad viene del formulario como texto («14 años»): se usa el número
+      v.comision = calcComision(v.tipo, v.criterio, v.cotizantes, parseInt(v.edad, 10), v.fecha, v.tramite);
+      v.rango = getRango(v.cotizantes).label;
+    }
 
     // Actualizar beneficiarios vinculados (heredan datos del cotizante)
     state.ventas.forEach(ben => {
@@ -14385,7 +14478,9 @@ function guardarEdicion() {
         // D4: si cambió la fecha de radicación, el beneficiario recalcula edad, estado y comisión
         if (v.fecha !== _fechaAnterior) {
           const _e = edadEnFecha(ben.fechaNac, v.fecha);
-          const _cb = calcBeneficiarioPBS({ edad: _e, criterio: v.criterio, tramite: v.tramite, fechaRad: v.fecha });
+          const _cb = _esTrad
+            ? _cbTradicional({ tipo: 'BENEFICIARIO', criterio: v.criterio, tramite: v.tramite, fecha: v.fecha, fechaNac: ben.fechaNac, edad: _e })
+            : calcBeneficiarioPBS({ edad: _e, criterio: v.criterio, tramite: v.tramite, fechaRad: v.fecha });
           ben.edad = _e === null ? '' : _e;
           ben.estado = _e === null ? '' : (_e <= 40 ? 'AGIL' : 'NO AGIL');
           ben.comision = _cb.total ?? 0;
@@ -14393,6 +14488,7 @@ function guardarEdicion() {
           ben.campana = _cb.campana;
         }
         ben.mesComp     = v.mesComp;
+        ben.canal       = _canalVentaPBS(v);
         ben.empresa     = v.empresa;
         ben.nit         = v.nit;
         ben.criterio    = v.criterio;
@@ -14408,6 +14504,9 @@ function guardarEdicion() {
         ben.rango       = v.rango;
       }
     });
+    // OP tradicional PBS (v38): recalcular por ventana la nueva y la anterior (si cambió de ventana)
+    _recalcVentanaTradicional(state.ventas, v.mesComp);
+    if (v.fecha !== _fechaAnterior) _recalcVentanaTradicional(state.ventas, _ventanaPBS(_fechaAnterior));
   } else {
     v.prima = parseFloat(document.getElementById('ePrima').value) || 0;
   }
@@ -16691,14 +16790,19 @@ function calcPreviewCom() {
   if (!el) return;
   if (_cambioAgil) el.insertAdjacentHTML('afterend', '<div id="avisoAgilPBS" class="alert alert-info" style="display:block;margin-top:6px;margin-bottom:0;font-size:12px;">Cotizante No Ágil: la fila «≥91 % excepcionadas» solo aplica a cotizantes Ágiles. Se registra como «≥91 % No Ágil», sin comisión.</div>');
 
+  const _canalPrev = _canalPorFechaPBS(fechaStr);
   if (tipo === 'BENEFICIARIO') {
     const _edad = edadEnFecha(document.getElementById('vFechaNac')?.value || '', fechaStr);
-    const _b = calcBeneficiarioPBS({ edad: _edad, criterio, tramite: document.getElementById('vTramite')?.value || '', fechaRad: fechaStr });
+    const _b = (_canalPrev === 'TRADICIONAL')
+      ? _cbTradicional({ tipo: 'BENEFICIARIO', criterio, tramite: document.getElementById('vTramite')?.value || '', fecha: fechaStr, fechaNac: document.getElementById('vFechaNac')?.value || '', edad: _edad })
+      : calcBeneficiarioPBS({ edad: _edad, criterio, tramite: document.getElementById('vTramite')?.value || '', fechaRad: fechaStr });
     el.innerHTML = _b.total === null
       ? '· Beneficiario individual: <em>ingresa fecha de nacimiento y fecha de radicación</em>'
       : `· Beneficiario individual (${_edad} años a la radicación): base <strong>$${Number(_b.base).toLocaleString('es-CO')}</strong>${_b.campana ? ' + campaña <strong>$' + Number(_b.campana).toLocaleString('es-CO') + '</strong>' : ''} = <strong>$${Number(_b.total).toLocaleString('es-CO')}</strong>${(_b.estadoCampana !== 'no aplica' && !_b.campana) ? ' · campaña ' + _b.estadoCampana : ''}`;
     return;
   }
+
+  if (_canalPrev === 'TRADICIONAL') { _previewTradicionalPBS(el, criterio, fechaStr); return; }
 
   // ── Mes de conteo — usar mes COMPENSADO (ventana hábil 6→5) ──
   let mesConteo  = new Date().getMonth();
@@ -17260,10 +17364,16 @@ const _f2bCtx = (!_editId && _F2B_FORM[modalTab]) ? _f2bPrecheck(modalTab) : nul
 
     // ── Comisión real según acumulado del mes COMPENSADO ────────────────
     let com, rango;
+    const _canalNuevo = _canalPorFechaPBS(fecha); // OP tradicional PBS (v38): canal por ventana de compensación
     if (tipo === 'BENEFICIARIO') {
       const _edadInd = edadEnFecha(document.getElementById('vFechaNac').value, fecha);
-      com   = calcBeneficiarioPBS({ edad: _edadInd, criterio, tramite: document.getElementById('vTramite').value, fechaRad: fecha }).total ?? 0;
+      com   = (_canalNuevo === 'TRADICIONAL')
+        ? (_cbTradicional({ tipo: 'BENEFICIARIO', criterio, tramite: document.getElementById('vTramite').value, fecha, fechaNac: document.getElementById('vFechaNac').value, edad: _edadInd }).total ?? 0)
+        : (calcBeneficiarioPBS({ edad: _edadInd, criterio, tramite: document.getElementById('vTramite').value, fechaRad: fecha }).total ?? 0);
       rango = 'N/A';
+    } else if (_canalNuevo === 'TRADICIONAL') {
+      // Tradicional: comisión y rango se calculan por ventana después de guardar (_recalcVentanaTradicional)
+      com = 0; rango = '';
     } else {
       // Usar mes compensado para el conteo (ventas primeros días = mes anterior)
       const { mesComp: mcEsta } = calcMesCompensado(fecha);
@@ -17326,7 +17436,7 @@ const _f2bCtx = (!_editId && _F2B_FORM[modalTab]) ? _f2bPrecheck(modalTab) : nul
       telefono: document.getElementById('vTelefono').value,
       correo: document.getElementById('vCorreo').value,
       inicioCobertura: document.getElementById('vInicioCobertura').value,
-      ciudad, comision: com, rango,
+      ciudad, comision: com, rango, canal: _canalNuevo,
       notas: document.getElementById('vNotasPBS').value,
       beneficiarios: beneficiariosData.filter(b => b.nombre || b.doc).map(b => ({...b})),
     });
@@ -17335,7 +17445,9 @@ const _f2bCtx = (!_editId && _F2B_FORM[modalTab]) ? _f2bPrecheck(modalTab) : nul
     const benValidos = beneficiariosData.filter(b => b.nombre || b.doc);
     benValidos.forEach(b => {
       const benId = Date.now().toString(36) + Math.random().toString(36).substr(2) + '_ben';
-      const _cb = calcBeneficiarioPBS({ edad: edadEnFecha(b.fechaNac, fecha), criterio, tramite, fechaRad: fecha });
+      const _cb = (_canalNuevo === 'TRADICIONAL')
+        ? _cbTradicional({ tipo: 'BENEFICIARIO', criterio, tramite, fecha, fechaNac: b.fechaNac, edad: edadEnFecha(b.fechaNac, fecha) })
+        : calcBeneficiarioPBS({ edad: edadEnFecha(b.fechaNac, fecha), criterio, tramite, fechaRad: fecha });
       state.ventas.push({
         id: benId,
         producto: 'PBS',
@@ -17358,6 +17470,8 @@ const _f2bCtx = (!_editId && _F2B_FORM[modalTab]) ? _f2bPrecheck(modalTab) : nul
         inicioCobertura: document.getElementById('vInicioCobertura').value,
         ciudad,
         comision: _cb.total ?? 0,
+        canal: _canalNuevo,
+        ...((_canalNuevo === 'TRADICIONAL' && _cb.total == null) ? { comisionEstado: 'BLOQUEADA' } : {}),
         comisionBase: _cb.base,
         campana: _cb.campana,
         rango,
@@ -17365,6 +17479,12 @@ const _f2bCtx = (!_editId && _F2B_FORM[modalTab]) ? _f2bPrecheck(modalTab) : nul
         cotizanteId: id, // referencia al cotizante padre
       });
     });
+
+    // OP tradicional PBS (v38): comisión y rango de la ventana con el rango final
+    if (_canalNuevo === 'TRADICIONAL' && tipo !== 'BENEFICIARIO') {
+      const _rt = _recalcVentanaTradicional(state.ventas, mesComp);
+      if (_rt.bloqueadas) setTimeout(() => showToast('Comisión tradicional pendiente de datos: ' + _rt.motivo), 1800);
+    }
 
     // Auto-registrar empresa en BD
     if (empNombre) autoRegistrarEmpresaDesdeVenta(empNombre, empNIT, ciudad);
@@ -24745,7 +24865,7 @@ async function previewImport(event) {
 
         _importData.push({
           id: Date.now().toString(36) + Math.random().toString(36).substr(2) + i,
-          producto: 'PBS', fecha: fechaStr, mesComp,
+          producto: 'PBS', fecha: fechaStr, mesComp, canal: _canalPorFechaPBS(fechaStr), comisionFuente: 'SURA',
           tipo, tramite, tramiteGrupo: getTramiteGrupo(tramite),
           nombre: get(colIdx.nombre), doc: get(colIdx.doc),
           fechaNac: fechaNacStr, edad, estado: estadoAgil,
@@ -37332,11 +37452,12 @@ function guardarRegistroRapido() {
   const s = getState();
   const id = Date.now().toString(36) + Math.random().toString(36).substr(2) + '_rq';
   const { mesComp } = calcMesCompensado(fecha);
-  const com   = calcComision('COTIZANTE', criterio, 1);
-  const rango = getRango(1).label;
+  const _canalRq = _canalPorFechaPBS(fecha); // OP tradicional PBS (v38)
+  const com   = (_canalRq === 'TRADICIONAL') ? 0 : calcComision('COTIZANTE', criterio, 1);
+  const rango = (_canalRq === 'TRADICIONAL') ? '' : getRango(1).label;
 
   s.ventas.push({
-    id, producto: 'PBS', fecha, mesComp,
+    id, producto: 'PBS', fecha, mesComp, canal: _canalRq,
     tipo: 'COTIZANTE',
     nombre, doc, tipoDoc: 'CC',
     empresa, telefono,
@@ -37349,6 +37470,7 @@ function guardarRegistroRapido() {
     notas: 'Registro rápido — completar datos pendientes',
     _registroRapido: true,
   });
+  if (_canalRq === 'TRADICIONAL') _recalcVentanaTradicional(s.ventas, mesComp);
 
   setState(s);
   if (empresa) autoRegistrarEmpresaDesdeVenta(empresa, '', '');
