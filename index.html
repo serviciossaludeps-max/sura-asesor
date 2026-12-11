@@ -805,6 +805,35 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 @media (min-width:900px){#blog .blog-grid > .bcard{flex-basis:calc((100% - 2.2rem) / 3)}}
 @media (prefers-reduced-motion: reduce){#blog .blog-grid{scroll-behavior:auto}.bc-arrow,.bc-dot{transition:none}}
 </style>
+<style id="simulador-y-contadores">
+.sim-sec{background:linear-gradient(180deg,#F5F8FF 0%,#FFFFFF 100%)}
+.sim-card{margin-top:2.25rem;display:grid;grid-template-columns:1.1fr .9fr;gap:0;background:#fff;border:1px solid #DCE5F3;border-radius:18px;box-shadow:0 14px 40px rgba(0,26,82,.08);overflow:hidden}
+.sim-form{padding:2rem;display:flex;flex-direction:column;gap:1.1rem;justify-content:center}
+.sim-field{display:flex;flex-direction:column;gap:.4rem}
+.sim-field span{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5b6a80)}
+.sim-field select,.sim-field input{font:inherit;font-size:1rem;padding:.8rem .95rem;border:1px solid #CFD9EA;border-radius:12px;background:#fff;color:var(--navy,#003087);transition:border-color .2s ease,box-shadow .2s ease}
+.sim-field select:focus,.sim-field input:focus{outline:none;border-color:#1A4CE8;box-shadow:0 0 0 4px rgba(26,76,232,.12)}
+.sim-check{display:flex;align-items:center;gap:.5rem;font-size:.9rem;color:var(--navy,#003087)}
+.sim-check[hidden]{display:none}
+.sim-out{background:linear-gradient(135deg,#0D1B38 0%,#1A4CE8 100%);color:#fff;padding:2rem;display:flex;flex-direction:column;justify-content:center;gap:.6rem}
+.sim-lbl{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.sim-val{font-size:clamp(2rem,3.6vw,2.6rem);font-weight:800;letter-spacing:-.01em;min-height:1.2em;transition:opacity .25s ease}
+.sim-val.is-changing{opacity:.25}
+.sim-note{font-size:.84rem;opacity:.85;min-height:2.6em;line-height:1.5}
+.sim-cta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.6rem}
+.sim-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.7rem 1.1rem;border-radius:999px;font-weight:700;font-size:.86rem;text-decoration:none;transition:transform .2s ease,background .2s ease}
+.sim-btn:hover{transform:translateY(-2px)}
+.sim-btn-main{background:#FFB800;color:#0D1B38}
+.sim-btn-wa{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.sim-legal{font-size:.78rem;color:var(--muted,#5b6a80);margin-top:1.1rem;max-width:760px}
+.cmp-wa{margin-top:1.5rem;display:flex;flex-direction:column;align-items:center;gap:.8rem}
+.cmp-wa-tit{font-size:.86rem;color:var(--muted,#5b6a80);font-weight:600}
+.cmp-wa-row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.cmp-wa-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1rem;border-radius:999px;background:#25D366;color:#fff;font-weight:600;font-size:.82rem;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+.cmp-wa-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(37,211,102,.28)}
+@media (max-width:860px){.sim-card{grid-template-columns:1fr}.sim-form{padding:1.5rem}.sim-out{padding:1.5rem}}
+@media (prefers-reduced-motion: reduce){.sim-val{transition:none}}
+</style>
 </head>
 <body>
 
@@ -1089,6 +1118,46 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
   </div>
 </section>
 
+<!-- SIMULADOR DE TARIFA -->
+<section class="sec sim-sec rv" id="simulador">
+  <div class="wrap">
+    <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Simulador</span></div>
+    <h2 class="h2 rv">Calcula tu tarifa de referencia</h2>
+    <p class="lead">Elige tu plan y tu edad, y ve el valor mensual de referencia en segundos.</p>
+    <div class="sim-card rv">
+      <div class="sim-form">
+        <label class="sim-field">
+          <span>Plan</span>
+          <select id="simPlan">
+            <option value="SPTI_C">SPTI Clásico</option>
+            <option value="SPTI_P">SPTI Preferencial</option>
+            <option value="SPD">SPD Plus · 2 personas</option>
+            <option value="PSM">Plan Modular</option>
+            <option value="PAC60">Plan Complementario 60+</option>
+          </select>
+        </label>
+        <label class="sim-field" id="simEdadWrap">
+          <span>Edad</span>
+          <input id="simEdad" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 35" maxlength="3">
+        </label>
+        <label class="sim-check" id="simExtraWrap" hidden>
+          <input type="checkbox" id="simExtra"> <span id="simExtraTxt">Incluir</span>
+        </label>
+      </div>
+      <div class="sim-out">
+        <div class="sim-lbl">Valor mensual de referencia</div>
+        <div class="sim-val" id="simVal" aria-live="polite">—</div>
+        <div class="sim-note" id="simNota">Escribe tu edad para ver el valor.</div>
+        <div class="sim-cta">
+          <a class="sim-btn sim-btn-main" id="simCotizar" href="cotizar.html">Cotización formal <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a>
+          <a class="sim-btn sim-btn-wa" id="simWa" href="https://wa.me/573008514699?text=Hola%20Fran%2C%20quiero%20una%20cotizaci%C3%B3n%20de%20salud." target="_blank" rel="noopener noreferrer"><svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg> Escribir por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <p class="sim-legal">Valor de referencia según tarifas vigentes, antes de descuentos por pago trimestral, semestral o anual. La cotización formal la confirma tu asesor.</p>
+  </div>
+</section>
+
 <!-- COMPARADOR DE PLANES -->
 <section class="sec comp-sec rv" id="comparador">
   <div class="wrap">
@@ -1243,6 +1312,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
       </tbody>
     </table>
     </div>
+<div class="cmp-wa"><span class="cmp-wa-tit">¿Te interesa alguno? Hablemos por WhatsApp</span><div class="cmp-wa-row"><a class="cmp-wa-btn" href="https://wa.me/573008514699?text=Hola%20Fran%2C%20vi%20el%20comparador%20en%20la%20web%20y%20me%20interesa%20el%20SPTI%20Cl%C3%A1sico.%20%C2%BFMe%20orientas%3F" target="_blank" rel="noopener noreferrer"><svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg> Consultar SPTI Clásico</a><a class="cmp-wa-btn" href="https://wa.me/573008514699?text=Hola%20Fran%2C%20vi%20el%20comparador%20en%20la%20web%20y%20me%20interesa%20el%20SPTI%20Preferencial.%20%C2%BFMe%20orientas%3F" target="_blank" rel="noopener noreferrer"><svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg> Consultar SPTI Preferencial</a><a class="cmp-wa-btn" href="https://wa.me/573008514699?text=Hola%20Fran%2C%20vi%20el%20comparador%20en%20la%20web%20y%20me%20interesa%20el%20SPD%20Plus.%20%C2%BFMe%20orientas%3F" target="_blank" rel="noopener noreferrer"><svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg> Consultar SPD Plus</a><a class="cmp-wa-btn" href="https://wa.me/573008514699?text=Hola%20Fran%2C%20vi%20el%20comparador%20en%20la%20web%20y%20me%20interesa%20el%20Plan%20Modular.%20%C2%BFMe%20orientas%3F" target="_blank" rel="noopener noreferrer"><svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg> Consultar Plan Modular</a></div></div>
   </div>
 </section>
 
@@ -1931,6 +2001,94 @@ aplicarAsesor();
     if (e.key === 'ArrowLeft') { ir(indiceActual() - 1); e.preventDefault(); }
   });
   marcar(); arrancar();
+})();
+</script>
+<script>
+/* Simulador de tarifa de referencia: usa la misma fuente de precios (window.TarifasSS / pricing.js). */
+(function () {
+  const TS = window.TarifasSS, BC = window.BusinessConfig;
+  const sel = document.getElementById('simPlan'), edadIn = document.getElementById('simEdad');
+  if (!TS || !BC || !sel) return;
+  const extraWrap = document.getElementById('simExtraWrap'), extra = document.getElementById('simExtra'), extraTxt = document.getElementById('simExtraTxt');
+  const edadWrap = document.getElementById('simEdadWrap'), out = document.getElementById('simVal'), nota = document.getElementById('simNota');
+  const waBtn = document.getElementById('simWa'), cotBtn = document.getElementById('simCotizar');
+  const fmt = new Intl.NumberFormat('es-CO');
+  const ETIQ = { SPTI_C: 'SPTI Clásico', SPTI_P: 'SPTI Preferencial', SPD: 'SPD Plus', PSM: 'Plan Modular', PAC60: 'Plan Complementario 60+' };
+  function rango(k) { if (k.slice(-1) === '+') return [parseInt(k, 10), 999]; const p = k.split('-').map(Number); return [p[0], p[1]]; }
+  function bandaDe(keys, edad) { return keys.find(k => { const r = rango(k); return edad >= r[0] && edad <= r[1]; }) || null; }
+  function bandas(prod) {
+    if (prod === 'SPTI') return Object.keys(BC.pricing.SPTI_SIN_IVA.CLASICO);
+    if (prod === 'PSM') return Object.keys(BC.pricing.PSM_TARIFAS.basico);
+    return Object.keys(BC.pricing.PAC60_TARIFAS);
+  }
+  function ajustarCampos() {
+    const p = sel.value;
+    edadWrap.hidden = p === 'SPD';
+    extraWrap.hidden = !(p === 'PSM' || p === 'PAC60');
+    extraTxt.textContent = p === 'PSM' ? 'Incluir maternidad' : 'Con anexo';
+  }
+  function calcular() {
+    const p = sel.value, edad = parseInt(edadIn.value, 10), ok = !isNaN(edad) && edad >= 0 && edad <= 100;
+    let clave = null, aviso = '';
+    if (p === 'SPD') { clave = 'SPD|UNICA'; }
+    else if (!ok) { nota.textContent = 'Escribe tu edad para ver el valor.'; return showVal(null, null); }
+    else if (p === 'SPTI_C' || p === 'SPTI_P') {
+      const b = bandaDe(bandas('SPTI'), edad);
+      clave = b ? 'SPTI|' + (p === 'SPTI_P' ? 'PREFERENCIAL' : 'CLASICO') + '|' + b : null;
+      if (edad > 59) aviso = 'SPTI es para venta nueva hasta los 59 años. Cifra de referencia.';
+    } else if (p === 'PSM') {
+      const b = bandaDe(bandas('PSM'), edad);
+      clave = b ? 'PSM|' + b + '|' + (extra.checked ? 'CON' : 'SIN') : null;
+      if (edad > 64) aviso = 'Venta nueva del Plan Modular hasta los 64 años. Cifra de referencia.';
+    } else if (p === 'PAC60') {
+      const b = bandaDe(bandas('PAC60'), edad);
+      clave = b ? 'PAC60|' + b + '|' + (extra.checked ? 'CON' : 'SIN') : null;
+      if (edad < 60 || edad > 79) aviso = 'El Plan 60+ es para venta nueva de 60 a 79 años.';
+    }
+    const v = clave ? TS.valor(clave) : null;
+    showVal(v, aviso);
+  }
+  function showVal(v, aviso) {
+    out.classList.add('is-changing');
+    setTimeout(() => {
+      out.classList.remove('is-changing');
+      out.textContent = (v === null || v === undefined || isNaN(v)) ? 'Consultar' : '$' + fmt.format(v) + ' /mes';
+      nota.textContent = aviso || (v === null ? 'Consultaremos la tarifa exacta para tu edad.' : 'Valor mensual de referencia para ' + ETIQ[sel.value] + '.');
+      const edad = parseInt(edadIn.value, 10);
+      const txt = 'Hola Fran, simulé en la web: ' + ETIQ[sel.value] + (sel.value === 'SPD' ? '' : (isNaN(edad) ? '' : ', ' + edad + ' años')) +
+        (v ? ', valor de referencia $' + fmt.format(v) + ' al mes' : '') + '. Quiero una cotización formal.';
+      waBtn.href = 'https://wa.me/573008514699?text=' + encodeURIComponent(txt);
+    }, 140);
+  }
+  sel.addEventListener('change', () => { ajustarCampos(); calcular(); });
+  edadIn.addEventListener('input', () => { edadIn.value = edadIn.value.replace(/[^0-9]/g, ''); calcular(); });
+  extra.addEventListener('change', calcular);
+  ajustarCampos(); calcular();
+})();
+</script>
+<script>
+/* Contadores de las cifras de confianza del hero: suben al entrar en pantalla. */
+(function () {
+  const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cifras = Array.from(document.querySelectorAll('#inicio .hstat-val'));
+  if (!cifras.length || reducir || !('IntersectionObserver' in window)) return;
+  const info = cifras.map(el => {
+    const txt = el.textContent.trim(), m = txt.match(/^(\+?)(\d+)(\+?)$/);
+    return m ? { el, pre: m[1], n: parseInt(m[2], 10), suf: m[3] } : null;
+  }).filter(Boolean);
+  info.forEach(c => { c.el.textContent = c.pre + '0' + c.suf; });
+  function contar(c) {
+    const t0 = performance.now(), dur = 1400;
+    (function paso(now) {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      c.el.textContent = c.pre + Math.round(c.n * e) + c.suf;
+      if (k < 1) requestAnimationFrame(paso);
+    })(t0);
+  }
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { const c = info.find(x => x.el === en.target); if (c) { contar(c); } obs.unobserve(en.target); } });
+  }, { threshold: 0.4 });
+  info.forEach(c => obs.observe(c.el));
 })();
 </script>
 </body>
