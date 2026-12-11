@@ -236,11 +236,11 @@ input.err,select.err{border-color:var(--red);}
 .lv-val{font-size:15px;font-weight:700;color:var(--blue);text-align:right;white-space:nowrap}
 .lv-sub{font-size:11px;color:var(--muted);text-align:right;margin-top:2px}
 .lv-msg{font-size:12.5px;color:var(--muted);padding:8px 0 2px;line-height:1.45}
-.lv-total{margin-top:12px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#0D1B38 0%,#1A4CE8 100%);color:#fff}
+.lv-total{margin-top:12px;padding:16px;border-radius:14px;text-align:center;background:linear-gradient(135deg,#0D1B38 0%,#1A4CE8 100%);color:#fff}
 .lv-tl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;opacity:.8}
 .lv-big{font-size:28px;font-weight:800;margin:2px 0 2px;letter-spacing:-.01em}
 .lv-eq{font-size:12px;opacity:.85}
-.lv-dcto{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#C8E52B;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
+.lv-dcto{display:flex;justify-content:center;gap:10px;font-size:12.5px;color:#C8E52B;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
 .lv-in{animation:lvIn .28s ease both}
 @keyframes lvIn{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style>
@@ -588,7 +588,7 @@ input.err,select.err{border-color:var(--red);}
 </main>
 
 <footer class="footer">
-  <p>© 2026 SURA · Todos los derechos reservados</p>
+  <p>© 2026 Servicios Seguros. Todos los derechos reservados.</p>
   <p style="margin-top:4px;">Esta cotización es informativa. Los valores pueden variar según condiciones de aseguramiento.</p>
 </footer>
 
@@ -1274,18 +1274,23 @@ async function irPaso3() {
   polBox.classList.remove('err-check');
   polErr.style.display = 'none';
 
-  if (!(await SSConsent.registrar('chkPolitica', 'dNombre', 'cotizador'))) return;
+  // Se reserva la ventana de WhatsApp dentro del clic (evita el bloqueo de ventanas emergentes)
+  const _win = window.open('', '_blank');
+  if (!(await SSConsent.registrar('chkPolitica', 'dNombre', 'cotizador'))) { if (_win) _win.close(); return; }
 
   const resumenAntes = (document.getElementById('lvBody') || {}).innerHTML || '';
+  const mensajeWA = construirMensajeWA();
   const exito = document.getElementById('successSection');
   if (exito) exito.style.display = 'none';
   await solicitarContacto();
   if (exito && exito.style.display !== 'none') {
+    const urlWA = 'https://wa.me/573008514699?text=' + encodeURIComponent(mensajeWA);
+    if (_win && !_win.closed) { _win.location.href = urlWA; } else { window.open(urlWA, '_blank'); }
     const r = document.getElementById('successResumen');
     if (r) r.innerHTML = '<div class="lv-card lv-in" style="margin-top:14px;"><div class="lv-head">Datos de tu cotización · por confirmar</div>' + resumenAntes + '</div>';
     document.getElementById('step2Section').style.display = 'none';
     window.scrollTo({top:0,behavior:'smooth'});
-  }
+  } else if (_win) { _win.close(); }
 }
 
 function setStep(n) {
@@ -1960,6 +1965,45 @@ function actualizarTarifaVivo() {
   body.innerHTML = cuerpo;
   body.classList.remove('lv-in'); void body.offsetWidth; body.classList.add('lv-in');
   if (p2) p2.innerHTML = cuerpo ? '<div class="lv-card" style="margin-bottom:14px;"><div class="lv-head">Resumen de tu cotización</div>' + cuerpo + '</div>' : '';
+}
+function construirMensajeWA() {
+  const peri = state.peri || 'MENSUAL';
+  const adj = { MENSUAL:'mensual', TRIMESTRAL:'trimestral', SEMESTRAL:'semestral', ANUAL:'anual' }[peri] || 'mensual';
+  const val = id => ((document.getElementById(id) || {}).value || '').trim();
+  const L = [];
+  L.push('Hola Fran, hice una cotización web y me interesa esta solución voluntaria.', '');
+  L.push('📋 *DETALLE DE MI COTIZACIÓN*', '');
+  L.push('👤 *Nombre:* ' + val('dNombre'));
+  L.push('🪪 *Documento:* ' + val('dDoc'));
+  L.push('📱 *Teléfono:* ' + val('dTel'));
+  if (val('dEmail')) L.push('✉️ *Correo:* ' + val('dEmail'));
+  if (val('dCiudad')) L.push('📍 *Ciudad:* ' + val('dCiudad'));
+  L.push('📅 *Forma de pago:* ' + adj.charAt(0).toUpperCase() + adj.slice(1));
+  L.push('👥 *Personas cotizadas:* ' + (1 + personasExtra.length));
+  const add = (titulo, edad, rp) => {
+    L.push('');
+    L.push('🛡️ *' + titulo + '*' + (edad != null ? ' · ' + edad + ' años' : ''));
+    L.push('   Plan: ' + rp.plan + (rp.rango ? ' (' + rp.rango + ' años)' : ''));
+    L.push('   💵 ' + fmt(rp.valor) + ' (pago ' + adj + ') · ' + fmt(rp.mensual) + ' al mes');
+  };
+  let t = null;
+  try { t = calcularPersona({ plan: state.plan, sub: state.sub, edad: state.edad, peri, modulos: state.modulos }); } catch (e) { t = null; }
+  if (t) add('Titular', state.plan === 'SPD' ? null : state.edad, t);
+  personasExtra.forEach((p, i) => {
+    let rp = null;
+    try { rp = calcularPersona({ ...p, peri }); } catch (e) { rp = null; }
+    if (rp) add('Persona ' + (i + 2), p.plan === 'SPD' ? null : p.edad, rp);
+  });
+  const res = calcular();
+  if (res) {
+    L.push('');
+    L.push('💰 *Total ' + adj + ':* ' + fmt(res.valor));
+    if (res.dcto > 0) L.push('🏷️ *Descuento por pago ' + adj + ':* −' + fmt(res.dcto));
+    L.push('📊 *Equivalente mensual:* ' + fmt(res.mensual));
+  }
+  L.push('');
+  L.push('⚠️ Cotización referencial, sujeta a confirmación con mi asesor.');
+  return L.join('\n');
 }
 document.addEventListener('click', () => setTimeout(actualizarTarifaVivo, 0));
 document.addEventListener('input', () => setTimeout(actualizarTarifaVivo, 0));
