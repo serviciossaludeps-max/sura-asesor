@@ -23431,6 +23431,10 @@ function cotizarDesdeProspecto(id) {
   showToast('Abre el cotizador para ' + (p.nombre || 'el prospecto') + ' — producto sugerido: ' + (p.producto || 'SPTI'));
 }
 
+// OP 2a · XSS: escapa texto libre antes de insertarlo en HTML (leads de landing, pipeline, cotizaciones, WhatsApp).
+function escapeHtml(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 function renderPipeline() {
   const todos   = getPipeline();
   const filtroE = document.getElementById('pipFiltroEtapa')?.value || '';
@@ -23478,7 +23482,7 @@ function renderPipeline() {
       alertHtml += `<div style="background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.25);border-radius:10px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:10px;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.14 13.5 19.79 19.79 0 0 1 1.08 4.84 2 2 0 0 1 3.05 2.67h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         <span style="font-size:13px;font-weight:600;color:var(--red);">Hoy toca llamar a ${hoyLlamar.length} prospecto${hoyLlamar.length>1?'s':''}:</span>
-        <span style="font-size:12px;color:var(--text-muted);">${hoyLlamar.map(p=>p.nombre?.split(' ')[0]||'—').join(', ')}</span>
+        <span style="font-size:12px;color:var(--text-muted);">${hoyLlamar.map(p=>escapeHtml(p.nombre?.split(' ')[0]||'—')).join(', ')}</span>
       </div>`;
     }
     if (venc.length > 0) {
@@ -23541,12 +23545,12 @@ function renderPipeline() {
           <!-- Fila 1: nombre + acciones -->
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
             <div style="flex:1;min-width:0;">
-              <div style="font-size:14px;font-weight:700;color:var(--text);">${p.nombre||'Sin nombre'}</div>
+              <div style="font-size:14px;font-weight:700;color:var(--text);">${escapeHtml(p.nombre||'Sin nombre')}</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center;">
-                <span style="font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:10px;background:${prodColor}18;color:${prodColor};">${p.producto||'—'}</span>
+                <span style="font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:10px;background:${prodColor}18;color:${prodColor};">${escapeHtml(p.producto||'—')}</span>
                 <span style="font-size:10.5px;padding:1px 8px;border-radius:10px;background:var(--surface3);color:var(--text-muted);">${ORIGEN_LABEL[p.origen]||p.origen||''}</span>
                 ${p.referidoPor?`<span style="font-size:10.5px;color:var(--text-dim);">ref: ${p.referidoPor}</span>`:''}
-                ${p.empresa?`<span style="font-size:10.5px;color:var(--text-dim);">${p.empresa}</span>`:''}
+                ${p.empresa?`<span style="font-size:10.5px;color:var(--text-dim);">${escapeHtml(p.empresa)}</span>`:''}
               </div>
             </div>
             <div style="display:flex;gap:5px;flex-shrink:0;">
@@ -23576,8 +23580,8 @@ function renderPipeline() {
 
           <!-- Fila 2: datos de contacto + para quién -->
           <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
-            ${p.telefono?`<span>${p.telefono}</span>`:''}
-            ${p.correo?`<span>${p.correo}</span>`:''}
+            ${p.telefono?`<span>${escapeHtml(p.telefono)}</span>`:''}
+            ${p.correo?`<span>${escapeHtml(p.correo)}</span>`:''}
             ${p.paraQuien?`<span>${PARA_LABEL[p.paraQuien]||p.paraQuien}</span>`:''}
             ${p.beneficiarios>1?`<span>${p.beneficiarios} beneficiarios</span>`:''}
           </div>
@@ -23590,11 +23594,11 @@ function renderPipeline() {
 
           <!-- Última actividad -->
           ${ultimaAct?`<div style="font-size:11px;color:var(--text-dim);padding:6px 10px;background:var(--surface3);border-radius:6px;margin-bottom:8px;">
-            <span style="color:var(--text-muted);font-weight:600;">${ultimaAct.fecha}</span> — ${ultimaAct.texto}
+            <span style="color:var(--text-muted);font-weight:600;">${escapeHtml(ultimaAct.fecha)}</span> — ${escapeHtml(ultimaAct.texto)}
           </div>`:''}
 
           <!-- Notas -->
-          ${p.notas?`<div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">${p.notas}</div>`:''}
+          ${p.notas?`<div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">${escapeHtml(p.notas)}</div>`:''}
 
           <!-- Ref cotización -->
           ${p.refCotizacion?`<div style="font-size:11px;color:var(--teal);margin-bottom:8px;">Cot. SURA: ${p.refCotizacion}</div>`:''}
@@ -23664,10 +23668,10 @@ function renderActividad() {
   tbody.innerHTML = acts.map(a => `<tr>
     <td style="font-family:var(--mono);font-size:12px;white-space:nowrap;">${new Date(a.fecha+'T12:00:00').toLocaleDateString('es-CO')}</td>
     <td><span class="chip chip-blue" style="font-size:11px;">${iconTipo[a.tipo]||''} ${a.tipo}</span></td>
-    <td style="font-weight:500;">${a.cliente||'—'}</td>
+    <td style="font-weight:500;">${escapeHtml(a.cliente||'—')}</td>
     <td style="font-size:12.5px;max-width:200px;">${a.descripcion||'—'}</td>
     <td><span class="chip ${chipRes[a.resultado]||'chip-blue'}" style="font-size:10px;">${labelRes[a.resultado]||a.resultado||'—'}</span></td>
-    <td style="font-size:11.5px;color:var(--text-muted);">${a.seguimiento?new Date(a.seguimiento+'T12:00:00').toLocaleDateString('es-CO'):''} ${a.notas||''}</td>
+    <td style="font-size:11.5px;color:var(--text-muted);">${a.seguimiento?new Date(a.seguimiento+'T12:00:00').toLocaleDateString('es-CO'):''} ${escapeHtml(a.notas||'')}</td>
     <td><button class="btn btn-danger btn-sm" onclick="eliminarActividad('${a.id}')"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></svg></button></td>
   </tr>`).join('');
 }
@@ -30956,12 +30960,12 @@ function renderCotizaciones() {
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
         <div>
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
-            ${c.numero ? `<div style="font-size:10px;font-family:var(--mono);color:var(--sura-blue);font-weight:700;">${c.numero}</div>` : ''}
+            ${c.numero ? `<div style="font-size:10px;font-family:var(--mono);color:var(--sura-blue);font-weight:700;">${escapeHtml(c.numero)}</div>` : ''}
             ${badgeWeb}
           </div>
-          <div style="font-size:15px;font-weight:700;">${c.cliente?.nombre||'Sin nombre'}</div>
-          <div style="font-size:12px;color:var(--text-muted);">${fecha} · ${personas.length} persona(s)${c.cliente?.tel?' · <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></svg> '+c.cliente.tel:''}${c.cliente?.correo?' · <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg> '+c.cliente.correo:''}</div>
-          ${esWeb && c.planLabel ? `<div style="font-size:11.5px;color:var(--purple);margin-top:3px;"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg> ${c.planLabel}${c.periodicidad?' · '+c.periodicidad:''}</div>` : ''}
+          <div style="font-size:15px;font-weight:700;">${escapeHtml(c.cliente?.nombre||'Sin nombre')}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(fecha)} · ${personas.length} persona(s)${c.cliente?.tel?' · <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></svg> '+escapeHtml(c.cliente.tel):''}${c.cliente?.correo?' · <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg> '+escapeHtml(c.cliente.correo):''}</div>
+          ${esWeb && c.planLabel ? `<div style="font-size:11.5px;color:var(--purple);margin-top:3px;"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg> ${escapeHtml(c.planLabel)}${c.periodicidad?' · '+c.periodicidad:''}</div>` : ''}
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <div style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--sura-lime);">${fmt(c.total||0)}<span style="font-size:11px;color:var(--text-muted);font-weight:400;">/mes</span></div>
@@ -30971,7 +30975,7 @@ function renderCotizaciones() {
           <button class="btn btn-danger btn-sm" onclick="cotizacionEliminar('${c.id}')"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></svg></button>
         </div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">${personas.map(p=>{const color=COT_COLORS[p.producto]||'var(--sura-blue)';return `<span class="chip" style="background:${color}20;color:${color};font-size:10.5px;">${p.nombre||p.producto}${p.edad!=null?' · '+p.edad+'a':''} · ${fmt(p.primaCalc||cotizadorCalcPrima(p))}</span>`;}).join('')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${personas.map(p=>{const color=COT_COLORS[p.producto]||'var(--sura-blue)';return `<span class="chip" style="background:${color}20;color:${color};font-size:10.5px;">${escapeHtml(p.nombre||p.producto)}${p.edad!=null?' · '+p.edad+'a':''} · ${fmt(p.primaCalc||cotizadorCalcPrima(p))}</span>`;}).join('')}</div>
     </div>`;
   }).join('');
 }
@@ -41402,9 +41406,9 @@ function wmRenderizarLista() {
   const MAX_VISIBLE = 60;
   lista.innerHTML = wmClientesSegmento.slice(0, MAX_VISIBLE).map((c, i) => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px 5px 10px;background:var(--surface2);border-radius:6px;font-size:12px;gap:6px;">
-      <span style="font-weight:600;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.nombre}</span>
+      <span style="font-weight:600;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.nombre)}</span>
       <span style="color:var(--text-muted);font-family:var(--mono);font-size:11px;flex:1;">
-        ${c.telefono}${c.producto !== '—' ? ` · <span style="color:var(--sura-blue);">${c.producto}</span>` : ''}
+        ${escapeHtml(c.telefono)}${c.producto !== '—' ? ` · <span style="color:var(--sura-blue);">${escapeHtml(c.producto)}</span>` : ''}
       </span>
       <button onclick="wmEliminarContacto(${i})" title="Eliminar contacto"
         style="background:rgba(240,82,82,0.12);border:none;color:var(--red);border-radius:4px;width:22px;height:22px;cursor:pointer;font-size:14px;line-height:1;flex-shrink:0;display:flex;align-items:center;justify-content:center;">×</button>
