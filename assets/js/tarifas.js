@@ -47,27 +47,50 @@
     return min === null ? null : Math.round(min);
   }
 
-  function valor(clave) {
+  // Módulos del Plan Modular: B = básico (siempre), E = emergencia domiciliaria,
+  // C = cirugía ambulatoria, A = alto costo, M = maternidad.
+  // Claves antiguas: 'SIN' = B,E,C,A · 'CON' = B,E,C,A,M.
+  function crudoPSM(t, b, mods) {
+    var mapa = { B: 'basico', E: 'emd', C: 'cirugia', A: 'altoCosto', M: 'maternidad' };
+    var codigos;
+    if (mods === 'SIN') codigos = ['B', 'E', 'C', 'A'];
+    else if (mods === 'CON') codigos = ['B', 'E', 'C', 'A', 'M'];
+    else codigos = (mods || 'B,E,C,A').split(',');
+    var sin = 0;
+    codigos.forEach(function (c) {
+      var campo = mapa[c];
+      if (campo && t.T[campo] && t.T[campo][b] !== undefined) sin += t.T[campo][b];
+    });
+    return { sin: Math.round(sin), con: Math.round(sin * t.I), iva: true };
+  }
+
+  // Valor sin IVA y con IVA de una clave. PAC60 se publica tal cual (sin IVA aplicado).
+  function crudo(clave) {
     var k = clave.split('|'), t, b;
     switch (k[0]) {
       case 'SPTI':
-        t = tSPTI();
-        return (t && t[k[1]] && t[k[1]][k[2]]) ? Math.round(t[k[1]][k[2]].mensual * IVA()) : null;
+        t = tSPTI(); if (!t || !t[k[1]] || !t[k[1]][k[2]]) return null;
+        var s = t[k[1]][k[2]].mensual;
+        return { sin: s, con: Math.round(s * IVA()), iva: true };
       case 'SPD':
-        t = tSPD(); return t ? Math.round(t.MENSUAL * IVA()) : null;
+        t = tSPD(); if (!t) return null;
+        return { sin: t.MENSUAL, con: Math.round(t.MENSUAL * IVA()), iva: true };
       case 'PSM':
         t = tPSM(); b = k[1];
         if (!t || t.T.basico[b] === undefined) return null;
-        var tot = t.T.basico[b] * t.I + t.T.emd[b] * t.I + t.T.cirugia[b] * t.I + t.T.altoCosto[b] * t.I;
-        if (k[2] === 'CON') tot += t.T.maternidad[b] * t.I;
-        return Math.round(tot);
+        return crudoPSM(t, b, k[2]);
       case 'PAC60':
         t = tPAC(); if (!t || !t[k[1]]) return null;
-        return t[k[1]][k[2] === 'CON' ? 'conAnexo' : 'sinAnexo'];
-      case 'DESDE':
-        return desde(k[1]);
+        var v = t[k[1]][k[2] === 'CON' ? 'conAnexo' : 'sinAnexo'];
+        return { sin: v, con: v, iva: false };
     }
     return null;
+  }
+
+  function valor(clave) {
+    if (clave.indexOf('DESDE|') === 0) return desde(clave.split('|')[1]);
+    var c = crudo(clave);
+    return c ? c.con : null;
   }
 
   function pintar() {
@@ -83,7 +106,7 @@
   }
 
   // Expuesto para el simulador de la portada (misma fuente de precios que el resto del sitio).
-  window.TarifasSS = { valor: valor };
+  window.TarifasSS = { valor: valor, crudo: crudo, IVA: IVA };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pintar);
   else pintar();
