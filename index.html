@@ -834,6 +834,18 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 @media (max-width:860px){.sim-card{grid-template-columns:1fr}.sim-form{padding:1.5rem}.sim-out{padding:1.5rem}}
 @media (prefers-reduced-motion: reduce){.sim-val{transition:none}}
 </style>
+<style id="simulador-modulos-iva">
+.sim-mods{border:1px solid #CFD9EA;border-radius:12px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.55rem;margin:0}
+.sim-mods legend{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5b6a80);padding:0 .35rem}
+.sim-mods .sim-check{font-size:.92rem}
+.sim-mods .sim-check em{font-style:normal;opacity:.6;font-size:.82rem}
+.sim-check-base input{accent-color:#1A4CE8}
+.sim-mods[hidden]{display:none}
+.sim-iva{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.84rem;opacity:.92}
+.sim-iva-btn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:.3rem .8rem;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;transition:background .2s ease}
+.sim-iva-btn:hover{background:rgba(255,255,255,.12)}
+.sim-iva[hidden]{display:none}
+</style>
 </head>
 <body>
 
@@ -1140,13 +1152,25 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <span>Edad</span>
           <input id="simEdad" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 35" maxlength="3">
         </label>
+        <fieldset class="sim-mods" id="simModsWrap" hidden>
+          <legend>Módulos del plan</legend>
+          <label class="sim-check sim-check-base"><input type="checkbox" checked disabled> <span>Básico <em>(incluido)</em></span></label>
+          <label class="sim-check"><input type="checkbox" class="simMod" value="E"> <span>Emergencia domiciliaria</span></label>
+          <label class="sim-check"><input type="checkbox" class="simMod" value="C"> <span>Cirugía ambulatoria</span></label>
+          <label class="sim-check"><input type="checkbox" class="simMod" value="A"> <span>Alto costo</span></label>
+          <label class="sim-check"><input type="checkbox" class="simMod" value="M"> <span>Maternidad</span></label>
+        </fieldset>
         <label class="sim-check" id="simExtraWrap" hidden>
-          <input type="checkbox" id="simExtra"> <span id="simExtraTxt">Incluir</span>
+          <input type="checkbox" id="simExtra"> <span>Con anexo</span>
         </label>
       </div>
       <div class="sim-out">
         <div class="sim-lbl">Valor mensual de referencia</div>
         <div class="sim-val" id="simVal" aria-live="polite">—</div>
+        <div class="sim-iva" id="simIvaRow">
+          <span id="simIvaTxt">Incluye IVA 5%</span>
+          <button type="button" class="sim-iva-btn" id="simIvaBtn" aria-pressed="false">Ver sin IVA</button>
+        </div>
         <div class="sim-note" id="simNota">Escribe tu edad para ver el valor.</div>
         <div class="sim-cta">
           <a class="sim-btn sim-btn-main" id="simCotizar" href="cotizar.html">Cotización formal <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a>
@@ -1154,7 +1178,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         </div>
       </div>
     </div>
-    <p class="sim-legal">Valor de referencia según tarifas vigentes, antes de descuentos por pago trimestral, semestral o anual. La cotización formal la confirma tu asesor.</p>
+    <p class="sim-legal">Valor de referencia según tarifas vigentes. Antes de descuentos por pago trimestral, semestral o anual. La cotización formal la confirma tu asesor.</p>
   </div>
 </section>
 
@@ -2004,16 +2028,20 @@ aplicarAsesor();
 })();
 </script>
 <script>
-/* Simulador de tarifa de referencia: usa la misma fuente de precios (window.TarifasSS / pricing.js). */
+/* Simulador de tarifa de referencia: usa window.TarifasSS (misma fuente de precios que el sitio). */
 (function () {
   const TS = window.TarifasSS, BC = window.BusinessConfig;
   const sel = document.getElementById('simPlan'), edadIn = document.getElementById('simEdad');
   if (!TS || !BC || !sel) return;
-  const extraWrap = document.getElementById('simExtraWrap'), extra = document.getElementById('simExtra'), extraTxt = document.getElementById('simExtraTxt');
+  const modsWrap = document.getElementById('simModsWrap'), mods = Array.from(document.querySelectorAll('.simMod'));
+  const extraWrap = document.getElementById('simExtraWrap'), extra = document.getElementById('simExtra');
   const edadWrap = document.getElementById('simEdadWrap'), out = document.getElementById('simVal'), nota = document.getElementById('simNota');
-  const waBtn = document.getElementById('simWa'), cotBtn = document.getElementById('simCotizar');
+  const ivaRow = document.getElementById('simIvaRow'), ivaTxt = document.getElementById('simIvaTxt'), ivaBtn = document.getElementById('simIvaBtn');
+  const waBtn = document.getElementById('simWa');
   const fmt = new Intl.NumberFormat('es-CO');
   const ETIQ = { SPTI_C: 'SPTI Clásico', SPTI_P: 'SPTI Preferencial', SPD: 'SPD Plus', PSM: 'Plan Modular', PAC60: 'Plan Complementario 60+' };
+  const NOMBRE_MOD = { E: 'Emergencia domiciliaria', C: 'Cirugía ambulatoria', A: 'Alto costo', M: 'Maternidad' };
+  let conIva = true;
   function rango(k) { if (k.slice(-1) === '+') return [parseInt(k, 10), 999]; const p = k.split('-').map(Number); return [p[0], p[1]]; }
   function bandaDe(keys, edad) { return keys.find(k => { const r = rango(k); return edad >= r[0] && edad <= r[1]; }) || null; }
   function bandas(prod) {
@@ -2021,48 +2049,66 @@ aplicarAsesor();
     if (prod === 'PSM') return Object.keys(BC.pricing.PSM_TARIFAS.basico);
     return Object.keys(BC.pricing.PAC60_TARIFAS);
   }
+  function modulosElegidos() { return ['B'].concat(mods.filter(m => m.checked).map(m => m.value)); }
   function ajustarCampos() {
     const p = sel.value;
     edadWrap.hidden = p === 'SPD';
-    extraWrap.hidden = !(p === 'PSM' || p === 'PAC60');
-    extraTxt.textContent = p === 'PSM' ? 'Incluir maternidad' : 'Con anexo';
+    modsWrap.hidden = p !== 'PSM';
+    extraWrap.hidden = p !== 'PAC60';
   }
   function calcular() {
     const p = sel.value, edad = parseInt(edadIn.value, 10), ok = !isNaN(edad) && edad >= 0 && edad <= 100;
-    let clave = null, aviso = '';
-    if (p === 'SPD') { clave = 'SPD|UNICA'; }
-    else if (!ok) { nota.textContent = 'Escribe tu edad para ver el valor.'; return showVal(null, null); }
+    let clave = null, aviso = '', detalle = '';
+    if (p === 'SPD') clave = 'SPD|UNICA';
+    else if (!ok) return mostrar(null, 'Escribe tu edad para ver el valor.', '', '');
     else if (p === 'SPTI_C' || p === 'SPTI_P') {
       const b = bandaDe(bandas('SPTI'), edad);
       clave = b ? 'SPTI|' + (p === 'SPTI_P' ? 'PREFERENCIAL' : 'CLASICO') + '|' + b : null;
       if (edad > 59) aviso = 'SPTI es para venta nueva hasta los 59 años. Cifra de referencia.';
     } else if (p === 'PSM') {
-      const b = bandaDe(bandas('PSM'), edad);
-      clave = b ? 'PSM|' + b + '|' + (extra.checked ? 'CON' : 'SIN') : null;
+      const b = bandaDe(bandas('PSM'), edad), cods = modulosElegidos();
+      clave = b ? 'PSM|' + b + '|' + cods.join(',') : null;
+      detalle = 'Incluye: Básico' + cods.slice(1).map(c => ', ' + NOMBRE_MOD[c]).join('') + '.';
       if (edad > 64) aviso = 'Venta nueva del Plan Modular hasta los 64 años. Cifra de referencia.';
     } else if (p === 'PAC60') {
       const b = bandaDe(bandas('PAC60'), edad);
       clave = b ? 'PAC60|' + b + '|' + (extra.checked ? 'CON' : 'SIN') : null;
       if (edad < 60 || edad > 79) aviso = 'El Plan 60+ es para venta nueva de 60 a 79 años.';
     }
-    const v = clave ? TS.valor(clave) : null;
-    showVal(v, aviso);
+    const c = clave ? TS.crudo(clave) : null;
+    mostrar(c, aviso, detalle, clave);
   }
-  function showVal(v, aviso) {
+  function mostrar(c, aviso, detalle, clave) {
     out.classList.add('is-changing');
     setTimeout(() => {
       out.classList.remove('is-changing');
-      out.textContent = (v === null || v === undefined || isNaN(v)) ? 'Consultar' : '$' + fmt.format(v) + ' /mes';
-      nota.textContent = aviso || (v === null ? 'Consultaremos la tarifa exacta para tu edad.' : 'Valor mensual de referencia para ' + ETIQ[sel.value] + '.');
+      const p = sel.value;
+      const valor = c ? (c.iva && !conIva ? c.sin : c.con) : null;
+      out.textContent = valor === null || valor === undefined ? 'Consultar' : '$' + fmt.format(valor) + ' /mes';
+      // Referencia de IVA: solo donde la tarifa lleva IVA del 5%
+      if (c && c.iva) {
+        ivaRow.hidden = false;
+        ivaTxt.textContent = conIva ? 'Incluye IVA 5%' : 'Sin IVA';
+        ivaBtn.textContent = conIva ? 'Ver sin IVA' : 'Ver con IVA';
+        ivaBtn.setAttribute('aria-pressed', conIva ? 'false' : 'true');
+      } else {
+        ivaRow.hidden = true;
+      }
+      const base = aviso || (c ? (detalle || 'Valor mensual de referencia para ' + ETIQ[p] + '.') : 'Consultaremos la tarifa exacta para tu edad.');
+      nota.textContent = base;
       const edad = parseInt(edadIn.value, 10);
-      const txt = 'Hola Fran, simulé en la web: ' + ETIQ[sel.value] + (sel.value === 'SPD' ? '' : (isNaN(edad) ? '' : ', ' + edad + ' años')) +
-        (v ? ', valor de referencia $' + fmt.format(v) + ' al mes' : '') + '. Quiero una cotización formal.';
-      waBtn.href = 'https://wa.me/573008514699?text=' + encodeURIComponent(txt);
+      const partes = ['Hola Fran, simulé en la web: ' + ETIQ[p]];
+      if (p === 'PSM') partes.push('módulos: ' + modulosElegidos().map(m => m === 'B' ? 'Básico' : NOMBRE_MOD[m]).join(', '));
+      if (p !== 'SPD' && !isNaN(edad)) partes.push(edad + ' años');
+      if (valor) partes.push('valor de referencia $' + fmt.format(valor) + ' al mes' + (c && c.iva ? (conIva ? ' con IVA 5%' : ' sin IVA') : ''));
+      waBtn.href = 'https://wa.me/573008514699?text=' + encodeURIComponent(partes.join(', ') + '. Quiero una cotización formal.');
     }, 140);
   }
   sel.addEventListener('change', () => { ajustarCampos(); calcular(); });
   edadIn.addEventListener('input', () => { edadIn.value = edadIn.value.replace(/[^0-9]/g, ''); calcular(); });
+  mods.forEach(m => m.addEventListener('change', calcular));
   extra.addEventListener('change', calcular);
+  ivaBtn.addEventListener('click', () => { conIva = !conIva; calcular(); });
   ajustarCampos(); calcular();
 })();
 </script>
