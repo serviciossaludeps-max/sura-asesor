@@ -108,7 +108,7 @@ nav{position:sticky;top:0;z-index:100;background:rgba(0,26,82,.97);backdrop-filt
 /* ─ EXCLUSIONES ─ */
 .excl-list{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
 .excl-item{display:flex;align-items:center;gap:.35rem;background:#FFF2F2;border:1px solid #FFD6D6;border-radius:5px;padding:.3rem .7rem;font-size:.74rem;color:#C0392B}
-.excl-item::before{content:'✗';font-weight:700}
+.excl-item::before{content:'';display:inline-block;width:.85em;height:.85em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22M18%206%206%2018%22%20/%3E%20%3Cpath%20d=%22m6%206%2012%2012%22%20/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22M18%206%206%2018%22%20/%3E%20%3Cpath%20d=%22m6%206%2012%2012%22%20/%3E%3C/svg%3E") center / contain no-repeat;font-weight:700}
 
 /* ─ VENTAJAS / CONSIDERACIONES ─ */
 .vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2.5rem}
@@ -122,8 +122,8 @@ nav{position:sticky;top:0;z-index:100;background:rgba(0,26,82,.97);backdrop-filt
 .vc-list{list-style:none;display:flex;flex-direction:column;gap:.45rem}
 .vc-list li{font-size:.82rem;line-height:1.55;display:flex;gap:.5rem}
 .vc-list li::before{flex-shrink:0;font-size:.8rem;margin-top:.05rem}
-.vc-box.verde .vc-list li::before{content:'✓';color:#1A7A3A;font-weight:700}
-.vc-box.ambar .vc-list li::before{content:'⚠';color:#8A6000}
+.vc-box.verde .vc-list li::before{content:'';display:inline-block;width:.85em;height:.85em;background:#1A7A3A;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22M20%206%209%2017l-5-5%22%20/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22M20%206%209%2017l-5-5%22%20/%3E%3C/svg%3E") center / contain no-repeat;font-weight:700}
+.vc-box.ambar .vc-list li::before{content:'';display:inline-block;width:.85em;height:.85em;background:#8A6000;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22m21.73%2018-8-14a2%202%200%200%200-3.48%200l-8%2014A2%202%200%200%200%204%2021h16a2%202%200%200%200%201.73-3%22%20/%3E%20%3Cpath%20d=%22M12%209v4%22%20/%3E%20%3Cpath%20d=%22M12%2017h.01%22%20/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d=%22m21.73%2018-8-14a2%202%200%200%200-3.48%200l-8%2014A2%202%200%200%200%204%2021h16a2%202%200%200%200%201.73-3%22%20/%3E%20%3Cpath%20d=%22M12%209v4%22%20/%3E%20%3Cpath%20d=%22M12%2017h.01%22%20/%3E%3C/svg%3E") center / contain no-repeat}
 
 /* ─ CARENCIAS ─ */
 .carencias{background:var(--navy);border-radius:10px;padding:1.5rem 2rem;margin-bottom:2.5rem}
@@ -397,7 +397,7 @@ footer a:hover{color:#fff}
       <img class="nb-sura" src="assets/sura/Seguros_SURA_Logo.svg" alt="SURA" width="67" height="26">
     </a>
     <a href="index.html" class="nav-back">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>
       Inicio
     </a>
     <a href="#formulario" class="nav-btn">Cotizar gratis</a>
@@ -445,7 +445,7 @@ footer a:hover{color:#fff}
       <div class="ph-price-val" id="px-spti-clasico-hero"><span class="tar" data-tar="SPTI|CLASICO|0-40">Consultar</span></div>
       <div class="ph-price-period">/mes · vigencia anual</div>
       <div class="ph-price-req">Requiere PBS SURA</div>
-      <div class="ph-price-hint"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>Ver tarifas por edad</div>
+      <div class="ph-price-hint"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Ver tarifas por edad</div>
       <div class="ph-price-tt">
         <div class="tt-arrow"></div>
         <div class="tt-inner">
@@ -454,7 +454,7 @@ footer a:hover{color:#fff}
             <span class="tt-head-note">IVA 5% incluido</span>
           </div>
           <table class="tt-tbl"><tr><th>Rango de edad</th><th>Valor/mes</th></tr><tr><td>0 – 40 años</td><td class="tt-val-gold" id="px-spti-clasico-040"><span class="tar" data-tar="SPTI|CLASICO|0-40">Consultar</span></td></tr><tr><td>41 – 50 años</td><td class="tt-val-gold" id="px-spti-clasico-4150"><span class="tar" data-tar="SPTI|CLASICO|41-50">Consultar</span></td></tr><tr><td>51 – 59 años</td><td class="tt-val" id="px-spti-clasico-5159"><span class="tar" data-tar="SPTI|CLASICO|51-59">Consultar</span></td></tr></table>
-          <div class="tt-foot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Requiere PBS SURA · Vigencia anual</div>
+          <div class="tt-foot"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Requiere PBS SURA · Vigencia anual</div>
         </div>
       </div>
     </div>
@@ -465,39 +465,39 @@ footer a:hover{color:#fff}
     <div class="cob-title">Coberturas incluidas</div>
     <div class="cob-grid">
       <div class="cob-item gold" style="--i:0">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="1"/><path d="M16 22V12H8v10"/><path d="M12 7V3"/><path d="M9 10h6"/><path d="M12 7h.01"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16" /> <path d="M2 8h18a2 2 0 0 1 2 2v10" /> <path d="M2 17h20" /> <path d="M6 8v9" /></svg></div>
         <div><div class="cob-name">Habitación individual</div><div class="cob-desc">Hospitalización médica o quirúrgica en habitación privada. Carencia 150 días para programada; urgencias sin carencia desde el día 1.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M12 11v4m-2-2h4"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg></div>
         <div><div class="cob-name">Especialistas directos · 6 especialidades</div><div class="cob-desc">Internista, Pediatra, Ginecólogo/Ginecobstetra, Oftalmólogo y Urólogo. Consultas ilimitadas con copago, sin remisión del médico general.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /> <path d="m15 9-6 6" /> <path d="M9 9h.01" /> <path d="M15 15h.01" /></svg></div>
         <div><div class="cob-name">Exoneración copagos PBS</div><div class="cob-desc">Sin cobro en todos los copagos del PBS SURA: consultas, ayudas diagnósticas y laboratorio clínico.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></div>
         <div><div class="cob-name">Atención médica domiciliaria 24 h</div><div class="cob-desc">Médico a domicilio las 24 horas del día, con copago. Sujeto a zonas de cobertura del prestador.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L4 6l5 2 3-5 3 5 5-2-2 12"/><path d="M4 18h16"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 12h10" /></svg></div>
         <div><div class="cob-name">Imagenología no PBS</div><div class="cob-desc">Ayudas diagnósticas de imagenología ambulatorias y hospitalarias no cubiertas por el PBS. Carencia de 60 días.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M5 22v-2a7 7 0 0 1 14 0v2"/><path d="M9 13h6l1 4H8l1-4z"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /> <path d="M15 12h.01" /> <path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /> <path d="M9 12h.01" /></svg></div>
         <div><div class="cob-name">Continuidad del parto</div><div class="cob-desc">Si la madre tiene 300 días de afiliación, el ginecobstetra que hizo los controles realiza el parto. Honorarios quirúrgicos incluidos.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-1.5-2-4-2.5-5.5-1S5 8 6 10c.7 1.5 1 3 1 4.5 0 1.4.6 2.5 1.5 2.5s1.5-1 2.5-3.5c1 2.5 1.6 3.5 2.5 3.5s1.5-1.1 1.5-2.5c0-1.5.3-3 1-4.5 1-2 .5-4-1-5.5S13.5 3 12 5z"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10V9" /> <path d="M16.472 15a6 6 0 0 1-8.943 0" /> <path d="M9 10V9" /> <circle cx="12" cy="12" r="10" /></svg></div>
         <div><div class="cob-name">Urgencias odontológicas domicilio</div><div class="cob-desc">Atención de urgencias dentales a domicilio y en clínica, con copago. Disponible 24 horas. Incluye 1 limpieza dental/vigencia + 25% dto. en tratamientos.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/><path d="M9 12.5c0 1 1.3 2 3 2s3-1 3-2"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M9 12h6" /> <path d="M12 9v6" /></svg></div>
         <div><div class="cob-name">Coberturas congénitas del recién nacido</div><div class="cob-desc">Si la madre lleva 300 días afiliada, las condiciones congénitas del recién nacido quedan cubiertas desde el nacimiento.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l2 4H8l2-4z"/><rect x="2" y="6" width="20" height="12" rx="1"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M10 10h4m-2-2v4"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10H6" /> <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14" /> <path d="M8 8v4" /> <path d="M9 18h6" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></svg></div>
         <div><div class="cob-name">Traslado en ambulancia</div><div class="cob-desc">Según criterio del profesional de atención médica a domicilio.</div></div>
       </div>
     </div>
@@ -517,7 +517,7 @@ footer a:hover{color:#fff}
   <!-- VENTAJAS / CONSIDERACIONES -->
   <div class="vc-grid">
     <div class="vc-box verde">
-      <h4>✓ Ventajas reales</h4>
+      <h4><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Ventajas reales</h4>
       <ul class="vc-list">
         <li>Hospitalización individual sin copago en IPS SURA</li>
         <li>Exonera copagos y cuotas moderadoras PBS</li>
@@ -528,7 +528,7 @@ footer a:hover{color:#fff}
       </ul>
     </div>
     <div class="vc-box ambar">
-      <h4>⚠ Consideraciones</h4>
+      <h4><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> Consideraciones</h4>
       <ul class="vc-list">
         <li>Requiere afiliación obligatoria a PBS EPS SURA</li>
         <li>150 días de carencia para hospitalización programada</li>
@@ -541,7 +541,7 @@ footer a:hover{color:#fff}
 
   <!-- PERFIL IDEAL -->
   <div style="background:var(--off);border:1px solid var(--border);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2rem;display:flex;gap:.75rem;align-items:flex-start">
-    <div style="flex-shrink:0;width:36px;height:36px;background:rgba(0,48,135,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+    <div style="flex-shrink:0;width:36px;height:36px;background:rgba(0,48,135,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></svg></div>
     <div>
       <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--mid);margin-bottom:.3rem">¿Para quién es?</div>
       <div style="font-size:.88rem;color:var(--text);line-height:1.7">Afiliado a EPS SURA que quiere mejorar su experiencia hospitalaria con habitación privada, evitar las filas para especialistas y eliminar los copagos del PBS, con la tarifa más accesible del portafolio SPTI.</div>
@@ -555,7 +555,7 @@ footer a:hover{color:#fff}
       <p>Descarga el documento oficial con todos los términos, condiciones, coberturas detalladas y exclusiones del plan SPTI Clásico de Seguros SURA.</p>
     </div>
     <button type="button" class="cond-btn" onclick="verCondicionado('spti-clasico','SPTI Clásico','https://www.segurossura.com.co/documentos/condicionados/personas/salud/clausulado-salud-para-todos-plan-clasico.pdf')" style="border:none;cursor:pointer;font-family:inherit;">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg>
       Ver condicionado oficial ↗
     </button>
   </div>
@@ -590,7 +590,7 @@ footer a:hover{color:#fff}
         Enviar por WhatsApp
       </button>
       <button class="btn-crm" onclick="enviarCRM('SPTI Clásico')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Registrar en pipeline
+        <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg> Registrar en pipeline
       </button>
     </div>
     <div class="lf-msg" id="lf-msg"></div>
@@ -615,7 +615,7 @@ footer a:hover{color:#fff}
       <div class="ph-price-val" id="px-spti-pref-hero"><span class="tar" data-tar="SPTI|PREFERENCIAL|0-40">Consultar</span></div>
       <div class="ph-price-period">/mes · vigencia anual</div>
       <div class="ph-price-req">Requiere PBS SURA</div>
-      <div class="ph-price-hint"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>Ver tarifas por edad</div>
+      <div class="ph-price-hint"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Ver tarifas por edad</div>
       <div class="ph-price-tt">
         <div class="tt-arrow"></div>
         <div class="tt-inner">
@@ -624,7 +624,7 @@ footer a:hover{color:#fff}
             <span class="tt-head-note">IVA 5% incluido</span>
           </div>
           <table class="tt-tbl"><tr><th>Rango de edad</th><th>Valor/mes</th></tr><tr><td>0 – 40 años</td><td class="tt-val-gold" id="px-spti-pref-040"><span class="tar" data-tar="SPTI|PREFERENCIAL|0-40">Consultar</span></td></tr><tr><td>41 – 50 años</td><td class="tt-val-gold" id="px-spti-pref-4150"><span class="tar" data-tar="SPTI|PREFERENCIAL|41-50">Consultar</span></td></tr><tr><td>51 – 59 años</td><td class="tt-val" id="px-spti-pref-5159"><span class="tar" data-tar="SPTI|PREFERENCIAL|51-59">Consultar</span></td></tr></table>
-          <div class="tt-foot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Requiere PBS SURA · Vigencia anual</div>
+          <div class="tt-foot"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Requiere PBS SURA · Vigencia anual</div>
         </div>
       </div>
     </div>
@@ -634,35 +634,35 @@ footer a:hover{color:#fff}
     <div class="cob-title">Coberturas incluidas</div>
     <div class="cob-grid">
       <div class="cob-item gold" style="--i:0">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="1"/><path d="M16 22V12H8v10"/><path d="M12 7V3"/><path d="M9 10h6"/><path d="M12 7h.01"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16" /> <path d="M2 8h18a2 2 0 0 1 2 2v10" /> <path d="M2 17h20" /> <path d="M6 8v9" /></svg></div>
         <div><div class="cob-name">Habitación individual</div><div class="cob-desc">Hospitalización médica o quirúrgica en habitación privada. Carencia 150 días para programada; urgencias sin carencia desde el día 1.</div></div>
       </div>
       <div class="cob-item gold">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M12 11v4m-2-2h4"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg></div>
         <div><div class="cob-name">Especialistas directos · 11 especialidades</div><div class="cob-desc">Internista, Pediatra, Ginecólogo, Oftalmólogo, Urólogo, Dermatólogo, ORL, Ortopedista y Nutricionista. Consultas ilimitadas, sin remisión.</div></div>
       </div>
       <div class="cob-item gold">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22c1.25-1.25 2.5-2.5 3.5-4 .8-1.2 1.5-2.5 1.5-4 0-3.31 2.69-6 6-6s6 2.69 6 6c0 1.5.7 2.8 1.5 4 1 1.5 2.25 2.75 3.5 4"/><line x1="12" y1="8" x2="12" y2="22"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></svg></div>
         <div><div class="cob-name">Bioenergético</div><div class="cob-desc">Hasta 12 consultas de bioenergético por vigencia anual con copago. Exclusivo del plan Preferencial.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /> <path d="m15 9-6 6" /> <path d="M9 9h.01" /> <path d="M15 15h.01" /></svg></div>
         <div><div class="cob-name">Exoneración copagos PBS</div><div class="cob-desc">Sin cobro en todos los copagos del PBS SURA: consultas, ayudas diagnósticas y laboratorio clínico.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></div>
         <div><div class="cob-name">Atención médica domiciliaria 24 h</div><div class="cob-desc">Médico a domicilio las 24 horas, con copago. Sujeto a zonas de cobertura.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L4 6l5 2 3-5 3 5 5-2-2 12"/><path d="M4 18h16"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 12h10" /></svg></div>
         <div><div class="cob-name">Imagenología no PBS</div><div class="cob-desc">Ayudas diagnósticas de imagenología ambulatorias y hospitalarias no PBS. Carencia 60 días.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M5 22v-2a7 7 0 0 1 14 0v2"/><path d="M9 13h6l1 4H8l1-4z"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /> <path d="M15 12h.01" /> <path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /> <path d="M9 12h.01" /></svg></div>
         <div><div class="cob-name">Continuidad del parto</div><div class="cob-desc">Con 300 días de afiliación, el ginecobstetra que hizo los controles realiza el parto. Honorarios incluidos.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-1.5-2-4-2.5-5.5-1S5 8 6 10c.7 1.5 1 3 1 4.5 0 1.4.6 2.5 1.5 2.5s1.5-1 2.5-3.5c1 2.5 1.6 3.5 2.5 3.5s1.5-1.1 1.5-2.5c0-1.5.3-3 1-4.5 1-2 .5-4-1-5.5S13.5 3 12 5z"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10V9" /> <path d="M16.472 15a6 6 0 0 1-8.943 0" /> <path d="M9 10V9" /> <circle cx="12" cy="12" r="10" /></svg></div>
         <div><div class="cob-name">Urgencias odontológicas domicilio</div><div class="cob-desc">Atención dental de urgencias 24 h a domicilio y en clínica con copago. Incluye 1 limpieza/vigencia + 25% dto. en tratamientos.</div></div>
       </div>
     </div>
@@ -680,7 +680,7 @@ footer a:hover{color:#fff}
 
   <div class="vc-grid">
     <div class="vc-box verde">
-      <h4>✓ Ventajas reales</h4>
+      <h4><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Ventajas reales</h4>
       <ul class="vc-list">
         <li>Todo lo del Clásico más 5 especialidades adicionales directas</li>
         <li>Bioenergético incluido (12 citas/año) — único en el portafolio SPTI</li>
@@ -690,7 +690,7 @@ footer a:hover{color:#fff}
       </ul>
     </div>
     <div class="vc-box ambar">
-      <h4>⚠ Consideraciones</h4>
+      <h4><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> Consideraciones</h4>
       <ul class="vc-list">
         <li>Requiere afiliación obligatoria a PBS EPS SURA</li>
         <li>150 días de carencia para hospitalización programada</li>
@@ -702,7 +702,7 @@ footer a:hover{color:#fff}
   </div>
 
   <div style="background:var(--off);border:1px solid var(--border);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2rem;display:flex;gap:.75rem;align-items:flex-start">
-    <div style="flex-shrink:0;width:36px;height:36px;background:rgba(0,48,135,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+    <div style="flex-shrink:0;width:36px;height:36px;background:rgba(0,48,135,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></svg></div>
     <div>
       <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--mid);margin-bottom:.3rem">¿Para quién es?</div>
       <div style="font-size:.88rem;color:var(--text);line-height:1.7">Afiliado a EPS SURA que consulta múltiples especialistas con frecuencia, valora la medicina alternativa (bioenergético) y quiere el mayor acceso directo posible sin procesos de autorización ni copagos del PBS.</div>
@@ -715,7 +715,7 @@ footer a:hover{color:#fff}
       <p>Descarga el documento oficial con todos los términos, condiciones, coberturas detalladas y exclusiones del plan SPTI Preferencial de Seguros SURA.</p>
     </div>
     <button type="button" class="cond-btn" onclick="verCondicionado('spti-preferencial','SPTI Preferencial','https://www.segurossura.com.co/documentos/condicionados/personas/salud/clausulado-salud-para-todos-plan-preferencial.pdf')" style="border:none;cursor:pointer;font-family:inherit;">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg>
       Ver condicionado oficial ↗
     </button>
   </div>
@@ -743,7 +743,7 @@ footer a:hover{color:#fff}
         Enviar por WhatsApp
       </button>
       <button class="btn-crm" onclick="enviarCRM2('SPTI Preferencial','lf-n2','lf-t2','lf-c2','lf-p2','lf-m2','lf-pol2','lf-msg2')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Registrar en pipeline
+        <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg> Registrar en pipeline
       </button>
     </div>
     <div class="lf-msg" id="lf-msg2"></div>
@@ -768,7 +768,7 @@ footer a:hover{color:#fff}
       <div class="ph-price-val"><span class="tar" data-tar="SPD|UNICA">Consultar</span></div>
       <div class="ph-price-period">/mes · tarifa única por edad</div>
       <div class="ph-price-req">Funciona con cualquier EPS</div>
-      <div class="ph-price-hint"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>Ver tarifas por edad</div>
+      <div class="ph-price-hint"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Ver tarifas por edad</div>
       <div class="ph-price-tt">
         <div class="tt-arrow"></div>
         <div class="tt-inner">
@@ -777,7 +777,7 @@ footer a:hover{color:#fff}
             <span class="tt-head-note">IVA 5% incluido</span>
           </div>
           <table class="tt-tbl"><tr><th>Modalidad</th><th>Valor/mes</th></tr><tr><td>Tarifa única · todas las edades</td><td class="tt-val"><span class="tar" data-tar="SPD|UNICA">Consultar</span></td></tr></table>
-          <div class="tt-foot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Compatible con cualquier EPS · Sin carencia</div>
+          <div class="tt-foot"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Compatible con cualquier EPS · Sin carencia</div>
         </div>
       </div>
     </div>
@@ -787,39 +787,39 @@ footer a:hover{color:#fff}
     <div class="cob-title">Coberturas incluidas</div>
     <div class="cob-grid">
       <div class="cob-item gold" style="--i:0">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></svg></div>
         <div><div class="cob-name">Atención virtual ilimitada</div><div class="cob-desc">Médico general y pediatra virtuales, todos los días de 7 a. m. a 7 p. m. Ilimitada. Se puede compartir con el asegurado registrado.</div></div>
       </div>
       <div class="cob-item gold">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M12 11v4m-2-2h4"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg></div>
         <div><div class="cob-name">Especialistas directos · 9 especialidades</div><div class="cob-desc">Internista, Urólogo, Ginecólogo, Nutricionista, Oftalmólogo, Dermatólogo, ORL, Ortopedista y Médico General. Ilimitadas por vigencia.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-1.5-2-4-2.5-5.5-1S5 8 6 10c.7 1.5 1 3 1 4.5 0 1.4.6 2.5 1.5 2.5s1.5-1 2.5-3.5c1 2.5 1.6 3.5 2.5 3.5s1.5-1.1 1.5-2.5c0-1.5.3-3 1-4.5 1-2 .5-4-1-5.5S13.5 3 12 5z"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10V9" /> <path d="M16.472 15a6 6 0 0 1-8.943 0" /> <path d="M9 10V9" /> <circle cx="12" cy="12" r="10" /></svg></div>
         <div><div class="cob-name">Urgencias odontológicas domicilio</div><div class="cob-desc">Atención odontológica de urgencias a domicilio, ilimitada. Se puede compartir con el asegurado.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg></div>
         <div><div class="cob-name">Limpieza dental anual</div><div class="cob-desc">1 limpieza oral en clínica por vigencia por persona (hasta 2 en total: tomador y beneficiario).</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5V22"/><path d="M12 4.5A2.5 2.5 0 0 1 14.5 2H17a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3h-1"/><path d="M12 10a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3"/><path d="M9.5 22H7a3 3 0 0 1-3-3v-1a3 3 0 0 1 3-3h1"/><path d="M7 9a3 3 0 0 1 3-3"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /> <path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.465" /> <path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.465" /> <path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg></div>
         <div><div class="cob-name">Psicología · 4 consultas/año</div><div class="cob-desc">4 consultas de psicología por vigencia anual.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M16 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="M2 9c6.667-6 13.333 0 20-6"/><line x1="5" y1="15" x2="5" y2="19"/><line x1="19" y1="5" x2="19" y2="9"/><line x1="3" y1="11" x2="7" y2="11"/><line x1="17" y1="13" x2="21" y2="13"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.852 14.772-.383.923" /> <path d="m10.852 9.228-.383-.923" /> <path d="m13.148 14.772.382.924" /> <path d="m13.53 8.305-.382.923" /> <path d="m14.772 10.852.923-.383" /> <path d="m14.772 13.148.923.383" /> <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.464" /> <path d="M4.033 17.483A4 4 0 0 0 11.46 20c.184-.31.896-.31 1.076 0a4 4 0 0 0 7.43-2.517" /> <path d="M6 18a4 4 0 0 1-2-7.464" /> <path d="M6.002 5.125a4 4 0 0 0-2.525 5.77" /> <path d="M6.293 6.294a3 3 0 0 1-.287-1.098l-.004-.07a3 3 0 0 1 5.968-.543c.05.02.057.01.059 0a3 3 0 0 1 5.968.542l-.004.071a3 3 0 0 1-.287 1.098" /> <path d="m9.228 10.852-.923-.383" /> <path d="m9.228 13.148-.923.383" /> <circle cx="12" cy="12" r="3" /></svg></div>
         <div><div class="cob-name">Psiquiatría · 2 consultas/año</div><div class="cob-desc">2 consultas de psiquiatría por vigencia anual.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7" /> <path d="m8.5 8.5 7 7" /></svg></div>
         <div><div class="cob-name">Medicamentos post-atención virtual</div><div class="cob-desc">Solo los derivados de la atención prioritaria con médico general y pediatra. Máximo 14 días de formulación. Vademécum definido por la compañía.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L4 6l5 2 3-5 3 5 5-2-2 12"/><path d="M4 18h16"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 12h10" /></svg></div>
         <div><div class="cob-name">Ayudas diagnósticas</div><div class="cob-desc">Laboratorio clínico e imagenología con bolsa definida en la carátula de la póliza. Compartible con el asegurado.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></div>
         <div><div class="cob-name">Atención médica domiciliaria</div><div class="cob-desc">Con pertinencia médica. El tomador tiene cobertura exclusiva; el plan Plus permite compartirla con el asegurado registrado.</div></div>
       </div>
     </div>
@@ -847,7 +847,7 @@ footer a:hover{color:#fff}
 
   <div class="vc-grid" style="margin-top:1.5rem">
     <div class="vc-box verde">
-      <h4>✓ Ventajas reales</h4>
+      <h4><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Ventajas reales</h4>
       <ul class="vc-list">
         <li>No requiere PBS SURA — cualquier EPS es válida</li>
         <li>Cubre al tomador y su asegurado en una sola póliza</li>
@@ -858,7 +858,7 @@ footer a:hover{color:#fff}
       </ul>
     </div>
     <div class="vc-box ambar">
-      <h4>⚠ Consideraciones</h4>
+      <h4><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> Consideraciones</h4>
       <ul class="vc-list">
         <li>No incluye hospitalización ni cirugías</li>
         <li>No incluye terapias físicas ni rehabilitación</li>
@@ -870,7 +870,7 @@ footer a:hover{color:#fff}
   </div>
 
   <div style="background:var(--off);border:1px solid var(--border);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2rem;display:flex;gap:.75rem;align-items:flex-start">
-    <div style="flex-shrink:0;width:36px;height:36px;background:rgba(0,48,135,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+    <div style="flex-shrink:0;width:36px;height:36px;background:rgba(0,48,135,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></svg></div>
     <div>
       <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--mid);margin-bottom:.3rem">¿Para quién es?</div>
       <div style="font-size:.88rem;color:var(--text);line-height:1.7">Persona que no tiene PBS SURA, tiene preexistencias que le complican el acceso a otros planes, o busca una opción de presupuesto ajustado con atención ambulatoria de calidad. También ideal para quienes quieren cubrir a dos personas con una sola póliza a tarifa única.</div>
@@ -883,7 +883,7 @@ footer a:hover{color:#fff}
       <p>Descarga el documento oficial con todos los términos, condiciones, coberturas detalladas y exclusiones del plan Salud para Dos Plus de Seguros SURA.</p>
     </div>
     <button type="button" class="cond-btn" onclick="verCondicionado('spd-plus','SPD Plus','https://www.sura.co/documents/d/seguros/clausulado-salud-para-todos-plan-plus')" style="border:none;cursor:pointer;font-family:inherit;">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <svg class="lucide" width="2" height="2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg>
       Ver condicionado oficial ↗
     </button>
   </div>
@@ -907,7 +907,7 @@ footer a:hover{color:#fff}
         Enviar por WhatsApp
       </button>
       <button class="btn-crm" onclick="enviarCRM2('SPD Plus','lf-n3','lf-t3','lf-c3','lf-p3','lf-m3','lf-pol3','lf-msg3')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Registrar en pipeline
+        <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg> Registrar en pipeline
       </button>
     </div>
     <div class="lf-msg" id="lf-msg3"></div>
@@ -932,7 +932,7 @@ footer a:hover{color:#fff}
       <div class="ph-price-val"><span class="tar" data-tar="DESDE|PSM">Consultar</span></div>
       <div class="ph-price-period">/mes · módulo básico</div>
       <div class="ph-price-req">Funciona con cualquier EPS</div>
-      <div class="ph-price-hint"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>Ver tarifas por edad</div>
+      <div class="ph-price-hint"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>Ver tarifas por edad</div>
       <div class="ph-price-tt">
         <div class="tt-arrow"></div>
         <div class="tt-inner">
@@ -941,7 +941,7 @@ footer a:hover{color:#fff}
             <span class="tt-head-note">IVA 5% incluido</span>
           </div>
           <div style="max-height:260px;overflow-y:auto;"><table class="tt-tbl"><tr><th>Rango de edad</th><th>Sin maternidad</th><th>Con maternidad</th></tr><tr><td>0 – 14 años</td><td class="tt-val"><span class="tar" data-tar="PSM|0-14|SIN">Consultar</span></td><td class="tt-val"><span class="tar" data-tar="PSM|0-14|CON">Consultar</span></td></tr><tr><td>15 – 25 años</td><td class="tt-val"><span class="tar" data-tar="PSM|15-20|SIN">Consultar</span></td><td class="tt-val"><span class="tar" data-tar="PSM|15-20|CON">Consultar</span></td></tr><tr><td>26 – 30 años</td><td class="tt-val"><span class="tar" data-tar="PSM|26-30|SIN">Consultar</span></td><td class="tt-val"><span class="tar" data-tar="PSM|26-30|CON">Consultar</span></td></tr><tr><td>31 – 40 años</td><td class="tt-val"><span class="tar" data-tar="PSM|31-40|SIN">Consultar</span></td><td class="tt-val"><span class="tar" data-tar="PSM|31-40|CON">Consultar</span></td></tr><tr><td>41 – 45 años</td><td class="tt-val"><span class="tar" data-tar="PSM|41-45|SIN">Consultar</span></td><td class="tt-val"><span class="tar" data-tar="PSM|41-45|CON">Consultar</span></td></tr><tr><td>46 – 50 años</td><td class="tt-val"><span class="tar" data-tar="PSM|46-50|SIN">Consultar</span></td><td class="tt-val"><span class="tar" data-tar="PSM|46-50|CON">Consultar</span></td></tr><tr><td>51 – 59 años</td><td class="tt-val"><span class="tar" data-tar="PSM|51-55|SIN">Consultar</span></td><td class="tt-val"><span class="tar" data-tar="PSM|51-55|CON">Consultar</span></td></tr><tr><td>60 – 65 años</td><td class="tt-val-gold"><span class="tar" data-tar="PSM|60-65|SIN">Consultar</span></td><td class="tt-val-gold"><span class="tar" data-tar="PSM|60-65|CON">Consultar</span></td></tr><tr><td>66 – 70 años</td><td class="tt-val-gold"><span class="tar" data-tar="PSM|66-70|SIN">Consultar</span></td><td class="tt-val-gold"><span class="tar" data-tar="PSM|66-70|CON">Consultar</span></td></tr><tr><td>71+ años</td><td class="tt-val-gold"><span class="tar" data-tar="PSM|71+|SIN">Consultar</span></td><td class="tt-val-gold"><span class="tar" data-tar="PSM|71+|CON">Consultar</span></td></tr></table></div>
-          <div class="tt-foot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Compatible con cualquier EPS · Módulos: Básico + EMD + Cirugía + Alto Costo</div>
+          <div class="tt-foot"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Compatible con cualquier EPS · Módulos: Básico + EMD + Cirugía + Alto Costo</div>
         </div>
       </div>
     </div>
@@ -951,43 +951,43 @@ footer a:hover{color:#fff}
     <div class="cob-title">Coberturas módulo básico</div>
     <div class="cob-grid">
       <div class="cob-item gold" style="--i:0">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" /></svg></div>
         <div><div class="cob-name">Urgencias ILIMITADAS</div><div class="cob-desc">Atención médica de urgencias en la red hospitalaria SURA, sin límite de eventos por vigencia.</div></div>
       </div>
       <div class="cob-item gold">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M12 11v4m-2-2h4"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2" /> <path d="M5 2v2" /> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /> <path d="M8 15a6 6 0 0 0 12 0v-3" /> <circle cx="20" cy="10" r="2" /></svg></div>
         <div><div class="cob-name">15 especialidades directas</div><div class="cob-desc">Internista, Pediatría, Ginecología, Nutrición, Dermatología, Oftalmología, Urología, Ortopedia, ORL, Cirugía, Psiquiatría, Gastro, Endocrino, Cardiología, Neurología y Psicología (máx. 20/año). Sin remisión, copago fijo de $30.000.</div></div>
       </div>
       <div class="cob-item gold">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="1"/><path d="M16 22V12H8v10"/><path d="M12 7V3"/><path d="M9 10h6"/><path d="M12 7h.01"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M14 9h-4" /> <path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2" /> <path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16" /></svg></div>
         <div><div class="cob-name">Hospitalización médica y quirúrgica</div><div class="cob-desc">Incluye UCI, gastos intrahospitalarios y prótesis. Carencia 4 meses para cirugía programada. Urgencias sin carencia.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></svg></div>
         <div><div class="cob-name">Atención virtual prioritaria ilimitada</div><div class="cob-desc">Médico general y pediatra virtuales, ilimitados. Medicamentos post-atención incluidos (listado definido, máx. 14 días).</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L4 6l5 2 3-5 3 5 5-2-2 12"/><path d="M4 18h16"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" /></svg></div>
         <div><div class="cob-name">Laboratorio clínico ilimitado</div><div class="cob-desc">Laboratorios y ayudas diagnósticas ilimitadas. TAC, resonancias y endoscopias con carencia de 4 meses.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><path d="M15.89 8.11L13 12l-3-1.89L7 14"/><path d="m9 18 1.5-4.5"/><path d="m15 18-1.5-4.5"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /> <path d="m2.5 21.5 1.4-1.4" /> <path d="m20.1 3.9 1.4-1.4" /> <path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /> <path d="m9.6 14.4 4.8-4.8" /></svg></div>
         <div><div class="cob-name">Terapias · 70 sesiones/año</div><div class="cob-desc">Terapias físicas, ocupacionales, respiratorias y de lenguaje. 70 sesiones totales por vigencia anual.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M14 9h-4" /> <path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2" /> <path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16" /></svg></div>
         <div><div class="cob-name">Hospitalización domiciliaria ilimitada</div><div class="cob-desc">Hospitalización en casa sin límite de eventos por vigencia.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l2 4H8l2-4z"/><rect x="2" y="6" width="20" height="12" rx="1"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M10 10h4m-2-2v4"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10H6" /> <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /> <path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14" /> <path d="M8 8v4" /> <path d="M9 18h6" /> <circle cx="17" cy="18" r="2" /> <circle cx="7" cy="18" r="2" /></svg></div>
         <div><div class="cob-name">Traslado en ambulancia terrestre</div><div class="cob-desc">Traslado en ambulancia ilimitado por necesidad médica.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12"/><path d="M5 12C5 7.58 8.58 4 13 4c0 4.42-3.58 8-8 8z"/><path d="M19 12c0-4.42-3.58-8-8-8 0 4.42 3.58 8 8 8z"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /> <path d="M5 21h14" /></svg></div>
         <div><div class="cob-name">Plataforma Longevo</div><div class="cob-desc">Plataforma digital de bienestar y prevención incluida sin costo adicional.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5V22"/><path d="M12 4.5A2.5 2.5 0 0 1 14.5 2H17a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3h-1"/><path d="M12 10a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3"/><path d="M9.5 22H7a3 3 0 0 1-3-3v-1a3 3 0 0 1 3-3h1"/><path d="M7 9a3 3 0 0 1 3-3"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /> <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /> <path d="M12 4v6" /> <path d="M2 18h20" /></svg></div>
         <div><div class="cob-name">Hospitalización psiquiátrica</div><div class="cob-desc">45 días por vigencia anual. Carencia de 12 meses.</div></div>
       </div>
     </div>
@@ -998,19 +998,19 @@ footer a:hover{color:#fff}
     <div class="cob-title">Módulos opcionales (prima adicional)</div>
     <div class="cob-grid">
       <div class="cob-item" style="--i:0">
-        <div class="cob-ico">⭐</div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="M12 8v4" /> <path d="M12 16h.01" /></svg></div>
         <div><div class="cob-name">Alto costo</div><div class="cob-desc">Cáncer, VIH/SIDA, diálisis renal y trasplantes de órganos.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M5 22v-2a7 7 0 0 1 14 0v2"/><path d="M9 13h6l1 4H8l1-4z"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" /> <path d="M15 12h.01" /> <path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" /> <path d="M9 12h.01" /></svg></div>
         <div><div class="cob-name">Maternidad</div><div class="cob-desc">Cobertura ampliada de control prenatal, parto y postparto.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg></div>
         <div><div class="cob-name">Cirugía ambulatoria</div><div class="cob-desc">Procedimientos quirúrgicos ambulatorios adicionales.</div></div>
       </div>
       <div class="cob-item">
-        <div class="cob-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <div class="cob-ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" /></svg></div>
         <div><div class="cob-name">Emergencia domiciliaria</div><div class="cob-desc">Módulo adicional de atención de emergencias en el domicilio.</div></div>
       </div>
     </div>
@@ -1028,7 +1028,7 @@ footer a:hover{color:#fff}
 
   <div class="vc-grid">
     <div class="vc-box verde">
-      <h4>✓ Ventajas reales</h4>
+      <h4><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Ventajas reales</h4>
       <ul class="vc-list">
         <li>Acceso DIRECTO a 15 especialidades sin remisión ni autorización</li>
         <li>Urgencias ilimitadas en red hospitalaria SURA</li>
@@ -1040,7 +1040,7 @@ footer a:hover{color:#fff}
       </ul>
     </div>
     <div class="vc-box ambar">
-      <h4>⚠ Consideraciones</h4>
+      <h4><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> Consideraciones</h4>
       <ul class="vc-list">
         <li>Copago fijo de $30.000 por consulta de especialista</li>
         <li>Cirugía programada con carencia de 4 meses</li>
@@ -1052,7 +1052,7 @@ footer a:hover{color:#fff}
   </div>
 
   <div style="background:var(--off);border:1px solid var(--border);border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:2rem;display:flex;gap:.75rem;align-items:flex-start">
-    <div style="flex-shrink:0;width:36px;height:36px;background:rgba(0,48,135,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+    <div style="flex-shrink:0;width:36px;height:36px;background:rgba(0,48,135,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></svg></div>
     <div>
       <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--mid);margin-bottom:.3rem">¿Para quién es?</div>
       <div style="font-size:.88rem;color:var(--text);line-height:1.7">Quien consulta especialistas con mucha frecuencia, valora el acceso directo sin trámites de remisión, y busca un plan robusto que incluya hospitalización, cirugías y rehabilitación física. También indicado para quienes no tienen o no quieren PBS SURA y requieren la cobertura más amplia disponible.</div>
@@ -1065,7 +1065,7 @@ footer a:hover{color:#fff}
       <p>Descarga el documento oficial con todos los términos, condiciones, coberturas detalladas y exclusiones del Plan Modular de Seguros SURA.</p>
     </div>
     <button type="button" class="cond-btn" onclick="verCondicionado('plan-modular','Plan Modular','https://www.segurossura.com.co/documentos/condicionados/personas/salud/condicionado-plan-salud-modular.pdf')" style="border:none;cursor:pointer;font-family:inherit;">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg>
       Ver condicionado oficial ↗
     </button>
   </div>
@@ -1089,7 +1089,7 @@ footer a:hover{color:#fff}
         Enviar por WhatsApp
       </button>
       <button class="btn-crm" onclick="enviarCRM2('Plan Modular','lf-n4','lf-t4','lf-c4','lf-p4','lf-m4','lf-pol4','lf-msg4')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Registrar en pipeline
+        <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg> Registrar en pipeline
       </button>
     </div>
     <div class="lf-msg" id="lf-msg4"></div>
@@ -1104,7 +1104,7 @@ footer a:hover{color:#fff}
     <div class="plan-hero-left">
       <div class="plan-badge-wrap">
         <span class="plan-tipo">Plan Complementario 60 más · EPS SURA</span>
-        <span class="plan-req" style="color:var(--mid);background:rgba(0,71,187,.06);">✓ Edad entre 60 y 79 años</span>
+        <span class="plan-req" style="color:var(--mid);background:rgba(0,71,187,.06);"><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Edad entre 60 y 79 años</span>
       </div>
       <h2 class="plan-titulo" style="font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.4rem);color:var(--navy);line-height:1.1;margin-bottom:.6rem;">Plan 60+</h2>
       <p class="plan-subtitulo" style="font-size:.92rem;color:var(--muted);line-height:1.75;max-width:560px;">Solución diseñada para personas afiliadas al PBS por el Régimen Contributivo, a partir de los 60 años. Brinda bienestar a través de prevención y métodos no tradicionales, en tres dimensiones: física, prevención y bienestar, y social.</p>
@@ -1127,25 +1127,25 @@ footer a:hover{color:#fff}
           <tr><td>80 – 89 años</td><td class="tt-val-gold" id="px-pac60-8089-sin"><span class="tar" data-tar="PAC60|80-89|SIN">Consultar</span></td><td class="tt-val-gold" id="px-pac60-8089-con"><span class="tar" data-tar="PAC60|80-89|CON">Consultar</span></td></tr>
           <tr><td>90+ años</td><td class="tt-val-gold" id="px-pac60-90-sin"><span class="tar" data-tar="PAC60|90+|SIN">Consultar</span></td><td class="tt-val-gold" id="px-pac60-90-con"><span class="tar" data-tar="PAC60|90+|CON">Consultar</span></td></tr>
         </table>
-        <div class="tt-foot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Requiere PBS SURA · Edad 60–79 años para ingreso · Anexo: Cardio + Dermatología</div>
+        <div class="tt-foot"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Requiere PBS SURA · Edad 60–79 años para ingreso · Anexo: Cardio + Dermatología</div>
         </div>
       </div>
     </div>
 
   <div style="font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mid);margin:2rem 0 1rem;">Requisitos para afiliarse</div>
   <div class="cob-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:2rem;">
-    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Afiliación PBS vigente</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Estar afiliado al Plan de Beneficios en Salud por el Régimen Contributivo, y mantenerlo durante toda la vigencia del contrato.</p></div></div>
-    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Edad entre 60 y 79 años</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Requisito de edad para el ingreso al plan según condiciones generales vigentes.</p></div></div>
+    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Afiliación PBS vigente</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Estar afiliado al Plan de Beneficios en Salud por el Régimen Contributivo, y mantenerlo durante toda la vigencia del contrato.</p></div></div>
+    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Edad entre 60 y 79 años</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Requisito de edad para el ingreso al plan según condiciones generales vigentes.</p></div></div>
   </div>
 
   <div style="font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mid);margin-bottom:1rem;">Coberturas incluidas</div>
   <div class="cob-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:2rem;">
-    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="1"/><path d="M16 22V12H8v10"/><path d="M12 7V3"/><path d="M9 10h6"/></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Habitación individual</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Reconocimiento del costo de habitación individual en hospitalización, en exceso de la cobertura del PBS. Carencia de 150 días.</p></div></div>
-    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M12 11v4m-2-2h4"/></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Acceso directo a especialistas</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Consulta directa a las especialidades contratadas, sujeta a Bono PAC. Anexo opcional para Cardiología y Dermatología.</p></div></div>
-    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Atención médica a domicilio</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Médico a domicilio sujeto a Bono PAC y a la zona de cobertura definida por el prestador.</p></div></div>
-    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-1.5-2-4-2.5-5.5-1S5 8 6 10c.7 1.5 1 3 1 4.5 0 1.4.6 2.5 1.5 2.5s1.5-1 2.5-3.5c1 2.5 1.6 3.5 2.5 3.5s1.5-1.1 1.5-2.5c0-1.5.3-3 1-4.5 1-2 .5-4-1-5.5S13.5 3 12 5z"/></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Urgencias odontológicas a domicilio</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Atención de urgencias dentales a domicilio, sujeta a Bono PAC.</p></div></div>
-    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12"/><path d="M5 12C5 7.58 8.58 4 13 4c0 4.42-3.58 8-8 8z"/><path d="M19 12c0-4.42-3.58-8-8-8 0 4.42 3.58 8 8 8z"/></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Dimensión prevención y bienestar</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Ciclo de valoración anual con 5 asesorías: nutrición, actividad física, uso de medicamentos y acompañamiento psicosocial. Sin Bono PAC.</p></div></div>
-    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Dimensión social</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Acceso a actividades y charlas programadas, según disponibilidad. Sin Bono PAC; algunos eventos pueden tener costo adicional informado previamente.</p></div></div>
+    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16" /> <path d="M2 8h18a2 2 0 0 1 2 2v10" /> <path d="M2 17h20" /> <path d="M6 8v9" /></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Habitación individual</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Reconocimiento del costo de habitación individual en hospitalización, en exceso de la cobertura del PBS. Carencia de 150 días.</p></div></div>
+    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6" /> <circle cx="10" cy="8" r="5" /> <path d="M19 16v6" /> <path d="M22 19h-6" /></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Acceso directo a especialistas</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Consulta directa a las especialidades contratadas, sujeta a Bono PAC. Anexo opcional para Cardiología y Dermatología.</p></div></div>
+    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Atención médica a domicilio</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Médico a domicilio sujeto a Bono PAC y a la zona de cobertura definida por el prestador.</p></div></div>
+    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10V9" /> <path d="M16.472 15a6 6 0 0 1-8.943 0" /> <path d="M9 10V9" /> <circle cx="12" cy="12" r="10" /></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Urgencias odontológicas a domicilio</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Atención de urgencias dentales a domicilio, sujeta a Bono PAC.</p></div></div>
+    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20" /> <path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13" /></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Dimensión prevención y bienestar</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Ciclo de valoración anual con 5 asesorías: nutrición, actividad física, uso de medicamentos y acompañamiento psicosocial. Sin Bono PAC.</p></div></div>
+    <div class="cob-item" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem;display:flex;gap:.875rem;align-items:flex-start;"><span style="width:32px;height:32px;background:rgba(0,48,135,.08);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="lucide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span><div><h4 style="font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.2rem;">Dimensión social</h4><p style="font-size:.78rem;color:var(--muted);line-height:1.6;">Acceso a actividades y charlas programadas, según disponibilidad. Sin Bono PAC; algunos eventos pueden tener costo adicional informado previamente.</p></div></div>
   </div>
 
   <div style="font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mid);margin-bottom:1rem;">Tarifas vigentes por rango de edad</div>
@@ -1187,23 +1187,23 @@ footer a:hover{color:#fff}
 
   <div class="vc-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2rem;">
     <div class="vc-box vent" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.25rem 1.5rem;">
-      <h4 style="font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.875rem;color:var(--mid);">✓ Ventajas reales</h4>
+      <h4 style="font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.875rem;color:var(--mid);"><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Ventajas reales</h4>
       <ul style="list-style:none;display:flex;flex-direction:column;gap:.45rem;">
-        <li style="font-size:.82rem;line-height:1.55;">✓ Diseñado específicamente para el adulto mayor (60-79 años)</li>
-        <li style="font-size:.82rem;line-height:1.55;">✓ Acompañamiento preventivo con 5 asesorías anuales incluidas</li>
-        <li style="font-size:.82rem;line-height:1.55;">✓ Acceso directo a especialistas sin trámites de remisión</li>
-        <li style="font-size:.82rem;line-height:1.55;">✓ Solo 150 días de carencia, y únicamente para habitación individual</li>
-        <li style="font-size:.82rem;line-height:1.55;">✓ Sin liquidación de intereses por mora en el pago</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Diseñado específicamente para el adulto mayor (60-79 años)</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Acompañamiento preventivo con 5 asesorías anuales incluidas</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Acceso directo a especialistas sin trámites de remisión</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Solo 150 días de carencia, y únicamente para habitación individual</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Sin liquidación de intereses por mora en el pago</li>
       </ul>
     </div>
     <div class="vc-box cons" style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.25rem 1.5rem;">
-      <h4 style="font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.875rem;color:#856400;">⚠ Consideraciones y exclusiones</h4>
+      <h4 style="font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.875rem;color:#856400;"><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> Consideraciones y exclusiones</h4>
       <ul style="list-style:none;display:flex;flex-direction:column;gap:.45rem;">
-        <li style="font-size:.82rem;line-height:1.55;">⚠ No cubre enfermedades preexistentes ni congénitas</li>
-        <li style="font-size:.82rem;line-height:1.55;">⚠ No cubre cirugía estética ni tratamientos de obesidad</li>
-        <li style="font-size:.82rem;line-height:1.55;">⚠ No cubre tratamientos fuera de Colombia</li>
-        <li style="font-size:.82rem;line-height:1.55;">⚠ Requiere mantener el PBS activo durante toda la vigencia</li>
-        <li style="font-size:.82rem;line-height:1.55;">⚠ Tarifa se reajusta al cambiar de rango de edad (60-69, 70-79, 80-89, 90+)</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> No cubre enfermedades preexistentes ni congénitas</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> No cubre cirugía estética ni tratamientos de obesidad</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> No cubre tratamientos fuera de Colombia</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> Requiere mantener el PBS activo durante toda la vigencia</li>
+        <li style="font-size:.82rem;line-height:1.55;"><svg class="lucide mk mk-warn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg> Tarifa se reajusta al cambiar de rango de edad (60-69, 70-79, 80-89, 90+)</li>
       </ul>
     </div>
   </div>
@@ -1219,7 +1219,7 @@ footer a:hover{color:#fff}
       <p>Descarga el documento oficial con todos los términos, condiciones, coberturas detalladas y exclusiones del Plan Complementario 60 más de EPS SURA (Resolución 1545 de 2020).</p>
     </div>
     <button type="button" class="cond-btn" onclick="verCondicionado('plan-60-mas','Plan 60+','clausulado-plan-60-mas.pdf')" style="border:none;cursor:pointer;font-family:inherit;">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg>
       Ver condicionado oficial ↗
     </button>
   </div>
@@ -1243,7 +1243,7 @@ footer a:hover{color:#fff}
         Enviar por WhatsApp
       </button>
       <button class="btn-crm" onclick="enviarCRM2('Plan 60+','lf-n5','lf-t5','lf-c5','lf-p5','lf-m5','lf-pol5','lf-msg5')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Registrar en pipeline
+        <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg> Registrar en pipeline
       </button>
     </div>
     <div class="lf-msg" id="lf-msg5"></div>
@@ -1290,7 +1290,7 @@ footer a:hover{color:#fff}
     <div class="pdf-modal-head">
       <span class="pdf-modal-title" id="pdf-modal-title">Condicionado oficial</span>
       <div class="pdf-modal-actions">
-        <a class="pdf-modal-dl" id="pdf-modal-dl" href="#" target="_blank" rel="noopener noreferrer" download>⬇ Descargar PDF</a>
+        <a class="pdf-modal-dl" id="pdf-modal-dl" href="#" target="_blank" rel="noopener noreferrer" download><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg> Descargar PDF</a>
         <button class="pdf-modal-close" onclick="cerrarCondicionado()">×</button>
       </div>
     </div>
@@ -1530,7 +1530,7 @@ function buscarCiudad() {
   });
 
   if (encontrados.length > 0) {
-    result.innerHTML = '<span class="cov-result-yes">✓ Cobertura encontrada en:</span> ' + encontrados.join(', ');
+    result.innerHTML = '<span class="cov-result-yes"><svg class="lucide mk mk-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg> Cobertura encontrada en:</span> ' + encontrados.join(', ');
   } else {
     result.innerHTML = '<span class="cov-result-no">No encontramos esa ciudad en nuestras listas. Escríbeme por WhatsApp y lo confirmamos juntos.</span>';
   }
@@ -1719,7 +1719,7 @@ async function _enviarFirestore(payload, msgId){
   };
   try{
     await window._fbSetDoc(window._fbDoc(window._fbDb, 'pipeline_web', docId), data);
-    _showMsg(msgId,true,'✓ Lead registrado en el pipeline. Te contacto pronto.');
+    _showMsg(msgId,true,'Lead registrado en el pipeline. Te contacto pronto.');
   }catch(e){
     console.error('Error guardando en pipeline_web:', e);
     _showMsg(msgId,false,'Error al guardar. Intenta por WhatsApp.');
