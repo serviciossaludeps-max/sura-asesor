@@ -244,6 +244,26 @@ input.err,select.err{border-color:var(--red);}
 .lv-in{animation:lvIn .28s ease both}
 @keyframes lvIn{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style>
+<style id="cotizar-animaciones">
+/* Animaciones sutiles de la cotización. Solo transform y opacity. */
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.entra{animation:entra .42s cubic-bezier(.2,.7,.2,1) both}
+.step-num{transition:background .3s ease,border-color .3s ease,box-shadow .3s ease,transform .3s ease}
+.step.active .step-num{transform:scale(1.08);box-shadow:0 0 0 4px rgba(26,76,232,.14)}
+.step-line{transition:background .5s ease}
+.plan-card,.peri-btn{transition:transform .18s ease,border-color .2s ease,background .2s ease,box-shadow .25s ease}
+.plan-card:active,.peri-btn:active{transform:scale(.97)}
+.plan-card.selected{box-shadow:0 6px 18px rgba(26,76,232,.12)}
+.peri-btn.selected{box-shadow:0 4px 12px rgba(26,76,232,.10)}
+@keyframes dibujar{to{stroke-dashoffset:0}}
+@keyframes aparece{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.success-icon svg circle{transform-origin:50% 50%;animation:aparece .45s cubic-bezier(.2,.9,.3,1.2) both}
+.success-icon svg polyline{stroke-dasharray:28;stroke-dashoffset:28;animation:dibujar .55s .25s cubic-bezier(.6,0,.4,1) forwards}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .success-icon svg polyline{stroke-dashoffset:0}
+}
+</style>
 </head>
 <body>
 
@@ -1856,7 +1876,7 @@ async function solicitarContacto() {
 
       document.getElementById('resultSection').style.display = 'none';
       document.getElementById('resultSection').classList.remove('visible');
-      document.getElementById('successSection').style.display = '';
+      document.getElementById('successSection').style.display = 'block';
       document.getElementById('stepIndicator').style.display = 'none';
       window.scrollTo({top:0,behavior:'smooth'});
     } else {
@@ -1930,7 +1950,7 @@ function lvTotal(res) {
   const adj = { MENSUAL:'mensual', TRIMESTRAL:'trimestral', SEMESTRAL:'semestral', ANUAL:'anual' }[state.peri || 'MENSUAL'] || 'mensual';
   const dcto = res.dcto > 0 ? '<div class="lv-dcto"><span>Descuento por pago ' + adj + '</span><span>− ' + fmt(res.dcto) + '</span></div>' : '';
   return '<div class="lv-total"><div class="lv-tl">Total ' + adj + '</div>' +
-    '<div class="lv-big">' + fmt(res.valor) + '</div><div class="lv-eq">Equivale a ' + fmt(res.mensual) + ' al mes</div>' + dcto + '</div>';
+    '<div class="lv-big" data-num="' + res.valor + '">' + fmt(res.valor) + '</div><div class="lv-eq">Equivale a ' + fmt(res.mensual) + ' al mes</div>' + dcto + '</div>';
 }
 function actualizarTarifaVivo() {
   const box = document.getElementById('tarifaVivo');
@@ -2012,6 +2032,43 @@ document.addEventListener('input', () => setTimeout(actualizarTarifaVivo, 0));
   if (typeof f !== 'function') return;
   window[n] = function () { const r = f.apply(this, arguments); setTimeout(actualizarTarifaVivo, 0); return r; };
 });
+</script>
+<script>
+/* Animaciones de la cotización: entrada de cada paso y conteo suave del total. */
+(function () {
+  const reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 1) Cada sección entra cuando se muestra
+  ['step1Section', 'step2Section', 'resultSection', 'successSection'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el || reducir) return;
+    new MutationObserver(function () {
+      if (el.style.display !== 'none') {
+        el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra');
+      }
+    }).observe(el, { attributes: true, attributeFilter: ['style'] });
+  });
+  // 2) Total: cuenta suavemente hasta el nuevo valor
+  let previo = null;
+  function contar(el, hasta) {
+    const desde = previo === null ? hasta : previo;
+    previo = hasta;
+    if (reducir || desde === hasta) { el.textContent = fmt(hasta); return; }
+    const t0 = performance.now(), dur = 380;
+    (function paso(now) {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(Math.round(desde + (hasta - desde) * e));
+      if (k < 1) requestAnimationFrame(paso);
+    })(t0);
+  }
+  const cuerpo = document.getElementById('lvBody');
+  if (cuerpo) {
+    new MutationObserver(function () {
+      cuerpo.querySelectorAll('.lv-big[data-num]').forEach(function (el) {
+        contar(el, Number(el.getAttribute('data-num')));
+      });
+    }).observe(cuerpo, { childList: true });
+  }
+})();
 </script>
 </body>
 </html>
