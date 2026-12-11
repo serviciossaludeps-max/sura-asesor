@@ -749,6 +749,19 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 .soc-oscuro .soc-tit{color:rgba(255,255,255,.6)}
 .soc-oscuro .soc:hover{background:rgba(255,255,255,.1);color:#fff}
 </style>
+<style id="humano-v1">
+#planes.planes-sec{background:radial-gradient(circle at 12% 18%,rgba(0,71,187,.16),transparent 46%),radial-gradient(circle at 88% 82%,rgba(255,184,0,.14),transparent 44%),linear-gradient(180deg,#EEF4FF 0%,#F7FAFF 100%)}
+.pcard.pcard-glass{background:rgba(255,255,255,.55);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 30px rgba(0,26,82,.08),inset 0 1px 0 rgba(255,255,255,.85);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,border-color .35s ease}
+.pcard.pcard-glass:hover{transform:translateY(-7px);border-color:rgba(255,255,255,.95);box-shadow:0 24px 50px rgba(0,26,82,.16),inset 0 1px 0 rgba(255,255,255,.95)}
+.pcard-link{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.pcard-link:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.pcard-btn{position:relative;z-index:2;display:inline-flex;align-items:center;gap:.45rem;margin-top:1.1rem;background:var(--navy);color:#fff;font-weight:600;font-size:.82rem;padding:.6rem 1.1rem;border-radius:999px;text-decoration:none;transition:transform .2s ease,background .2s ease}
+.pcard-btn:hover{background:#0047BB;transform:translateY(-1px)}
+.pcard-arr svg{vertical-align:middle}
+.bcard:hover{transform:translateY(-7px)}
+.comp-check svg,.comp-no svg{display:inline-block;vertical-align:-2px}
+.bnew-badge svg{vertical-align:-1px;margin-right:2px}
+</style>
 </head>
 <body>
 
@@ -823,7 +836,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         <div class="hk-bar"></div>
         <span class="hk-txt">Oficina virtual · Asesor autorizado SURA</span>
       </div>
-      <h1 class="hero-h1 ha">Protegemos lo que<br>más <em>valoras.</em></h1>
+      <h1 class="hero-h1 ha">Tu salud no puede <em>esperar.</em> Descubre el plan SURA que se adapta a tu vida.</h1>
       <p class="hero-sub ha">Encuentra soluciones de protección para ti, tu familia y tu empresa. Te acompaño a identificar alternativas de seguros SURA que respondan a tus necesidades.</p>
 
       <div class="decision ha">
@@ -925,8 +938,8 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
       <img src="assets/img/fran-viloria.jpg" alt="Fran Viloria, asesor autorizado SURA" width="800" height="800" loading="lazy">
     </div>
     <div class="sobre-texto">
-      <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Sobre mí</span></div>
-      <h2 class="h2">Fran Viloria</h2>
+      <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Sobre mí</span></div>
+      <h2 class="h2 rv">Fran Viloria</h2>
       <p class="sobre-rol">Asesor autorizado SURA</p>
       <p class="sobre-p">Soy asesor SURA y estoy aquí para acompañarte a encontrar las soluciones de protección que mejor se adapten a tus necesidades, las de tu familia o tu empresa.</p>
       <p class="sobre-p">Te brindo asesoría personalizada en el portafolio integral de SURA, para ayudarte a proteger lo que más valoras y vivir con mayor tranquilidad y seguridad.</p>
@@ -938,11 +951,12 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 <!-- PLANES -->
 <section class="sec planes-sec rv" id="planes">
   <div class="wrap">
-    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Portafolio SURA</span></div>
-    <h2 class="h2">Planes pensados<br>para cada momento</h2>
+    <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Portafolio SURA</span></div>
+    <h2 class="h2 rv">Planes pensados<br>para cada momento</h2>
     <p class="lead">Planes voluntarios de salud del Canal Especializado en Salud SURA, pólizas empresariales y traslados de EPS. Te asesoro para encontrar la cobertura exacta que necesitas en toda Colombia.</p>
     <div class="planes-grid">
-      <a href="planes.html" class="pcard feat rv">
+      <div class="pcard feat rv pcard-glass">
+  <a class="pcard-link" href="planes.html" aria-label="Ver Planes de Salud SURA"></a>
         <div class="pcard-top">
           <div class="pcard-ico g"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
           <span class="pcard-tag">Popular</span>
@@ -962,9 +976,11 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <div class="tt-divider"></div>
           <div class="tt-note"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>IVA 5% incluido · vigencia anual</div>
         </div>
-        <span class="pcard-arr">→</span>
-      </a>
-      <a href="planes.html#plan-plan-60-mas" class="pcard rv">
+        <span class="pcard-arr"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></span>
+        <a class="pcard-btn" href="cotizar.html">Cotizar <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a>
+</div>
+      <div class="pcard rv pcard-glass">
+  <a class="pcard-link" href="planes.html#plan-60-mas" aria-label="Ver Plan Complementario 60+"></a>
         <div class="pcard-top"><div class="pcard-ico"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg></div></div>
         <div class="pcard-name">Plan Complementario 60+</div>
         <div class="pcard-desc">Exclusivo para afiliados PBS SURA mayores de 60 años. Bienestar en tres dimensiones: física, prevención y social.</div>
@@ -981,9 +997,11 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <div class="tt-divider"></div>
           <div class="tt-note"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>IVA 5% incluido · según edad</div>
         </div>
-        <span class="pcard-arr">→</span>
-      </a>
-      <a href="empresa.html" class="pcard rv">
+        <span class="pcard-arr"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></span>
+        <a class="pcard-btn" href="cotizar.html">Cotizar <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a>
+</div>
+      <div class="pcard rv pcard-glass">
+  <a class="pcard-link" href="empresa.html" aria-label="Ver Pólizas Empresariales"></a>
         <div class="pcard-top"><div class="pcard-ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/></svg></div></div>
         <div class="pcard-name">Pólizas Empresariales</div>
         <div class="pcard-desc">Beneficios de salud colectivos para tu equipo desde 10 empleados con respaldo SURA.</div>
@@ -1000,9 +1018,11 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <div class="tt-divider"></div>
           <div class="tt-note"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>IVA 5% incluido en prima final</div>
         </div>
-        <span class="pcard-arr">→</span>
-      </a>
-      <a href="traslado.html" class="pcard rv">
+        <span class="pcard-arr"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></span>
+        <a class="pcard-btn" href="empresa.html">Cotizar <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a>
+</div>
+      <div class="pcard rv pcard-glass">
+  <a class="pcard-link" href="traslado.html" aria-label="Ver Traslado de EPS"></a>
         <div class="pcard-top"><div class="pcard-ico"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div></div>
         <div class="pcard-name">Traslado de EPS</div>
         <div class="pcard-desc">Asesoría profesional para que tu traslado a EPS SURA sea correcto: te explico requisitos, periodos y pasos del proceso. Servicio transversal, disponible para todos los canales.</div>
@@ -1019,8 +1039,9 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <div class="tt-divider"></div>
           <div class="tt-note"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Proceso digital · sin carencia</div>
         </div>
-        <span class="pcard-arr">→</span>
-      </a>
+        <span class="pcard-arr"><svg class="lucide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></span>
+        <a class="pcard-btn" href="traslado.html">Cotizar <svg class="lucide" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a>
+</div>
     </div>
   </div>
 </section>
@@ -1028,8 +1049,8 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 <!-- COMPARADOR DE PLANES -->
 <section class="sec comp-sec rv" id="comparador">
   <div class="wrap">
-    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Comparador de planes</span></div>
-    <h2 class="h2">¿Cuál plan es para ti?</h2>
+    <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Comparador de planes</span></div>
+    <h2 class="h2 rv">¿Cuál plan es para ti?</h2>
     <p class="lead">Compara los cuatro planes voluntarios con los que trabajo en SURA y elige el que mejor se adapta a tu situación y presupuesto.</p>
     <div class="comp-scroll-wrap">
     <table class="comp-table">
@@ -1061,22 +1082,22 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <td class="feat">EPS requerida</td>
           <td class="c1">PBS SURA obligatorio</td>
           <td class="c2">PBS SURA obligatorio</td>
-          <td class="c3"><span class="comp-check">✓</span> Cualquier EPS</td>
-          <td class="c4"><span class="comp-check">✓</span> Cualquier EPS</td>
+          <td class="c3"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Cualquier EPS</td>
+          <td class="c4"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Cualquier EPS</td>
         </tr>
         <tr>
           <td class="feat">Hospitalización individual</td>
-          <td class="c1"><span class="comp-check">✓</span> Carencia 150 días</td>
-          <td class="c2"><span class="comp-check">✓</span> Carencia 150 días</td>
-          <td class="c3"><span class="comp-no">✗</span> No incluye</td>
-          <td class="c4"><span class="comp-check">✓</span> Carencia 4 meses</td>
+          <td class="c1"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Carencia 150 días</td>
+          <td class="c2"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Carencia 150 días</td>
+          <td class="c3"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span> No incluye</td>
+          <td class="c4"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Carencia 4 meses</td>
         </tr>
         <tr>
           <td class="feat">Urgencias ilimitadas</td>
-          <td class="c1"><span class="comp-check">✓</span> Sin carencia</td>
-          <td class="c2"><span class="comp-check">✓</span> Sin carencia</td>
-          <td class="c3"><span class="comp-no">✗</span></td>
-          <td class="c4"><span class="comp-check">✓</span> Ilimitadas en red SURA</td>
+          <td class="c1"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Sin carencia</td>
+          <td class="c2"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Sin carencia</td>
+          <td class="c3"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c4"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Ilimitadas en red SURA</td>
         </tr>
         <tr>
           <td class="feat">Especialistas directos sin remisión</td>
@@ -1087,38 +1108,38 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         </tr>
         <tr>
           <td class="feat">Exoneración copagos PBS</td>
-          <td class="c1"><span class="comp-check">✓</span></td>
-          <td class="c2"><span class="comp-check">✓</span></td>
-          <td class="c3"><span class="comp-no">✗</span></td>
-          <td class="c4"><span class="comp-no">✗</span></td>
+          <td class="c1"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></td>
+          <td class="c2"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></td>
+          <td class="c3"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c4"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
         </tr>
         <tr>
           <td class="feat">Atención médica domiciliaria 24 h</td>
-          <td class="c1"><span class="comp-check">✓</span> Con copago</td>
-          <td class="c2"><span class="comp-check">✓</span> Con copago</td>
-          <td class="c3"><span class="comp-check">✓</span> Con pertinencia médica</td>
-          <td class="c4"><span class="comp-check">✓</span> Hospitalización domiciliaria ilimitada</td>
+          <td class="c1"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Con copago</td>
+          <td class="c2"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Con copago</td>
+          <td class="c3"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Con pertinencia médica</td>
+          <td class="c4"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Hospitalización domiciliaria ilimitada</td>
         </tr>
         <tr>
           <td class="feat">Atención virtual prioritaria</td>
           <td class="c1">Afiliados PBS SURA</td>
           <td class="c2">Afiliados PBS SURA</td>
-          <td class="c3"><span class="comp-check">✓</span> Ilimitada (dom. a dom.)</td>
-          <td class="c4"><span class="comp-check">✓</span> Ilimitada</td>
+          <td class="c3"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Ilimitada (dom. a dom.)</td>
+          <td class="c4"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Ilimitada</td>
         </tr>
         <tr>
           <td class="feat">Laboratorio clínico</td>
           <td class="c1">Vía PBS SURA</td>
           <td class="c2">Vía PBS SURA</td>
           <td class="c3">Bolsa limitada en carátula</td>
-          <td class="c4"><span class="comp-check">✓</span> Ilimitado (TAC/RM carencia 4 m.)</td>
+          <td class="c4"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Ilimitado (TAC/RM carencia 4 m.)</td>
         </tr>
         <tr>
           <td class="feat">Terapias físicas / rehabilitación</td>
-          <td class="c1"><span class="comp-no">✗</span></td>
-          <td class="c2"><span class="comp-no">✗</span></td>
-          <td class="c3"><span class="comp-no">✗</span></td>
-          <td class="c4"><span class="comp-check">✓</span> 70 sesiones/año</td>
+          <td class="c1"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c2"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c3"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c4"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> 70 sesiones/año</td>
         </tr>
         <tr>
           <td class="feat">Psicología</td>
@@ -1129,30 +1150,30 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         </tr>
         <tr>
           <td class="feat">Bioenergético</td>
-          <td class="c1"><span class="comp-no">✗</span></td>
-          <td class="c2"><span class="comp-check">✓</span> Hasta 12 citas/año</td>
-          <td class="c3"><span class="comp-no">✗</span></td>
-          <td class="c4"><span class="comp-check">✓</span> Hasta 12 citas/año</td>
+          <td class="c1"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c2"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Hasta 12 citas/año</td>
+          <td class="c3"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c4"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Hasta 12 citas/año</td>
         </tr>
         <tr>
           <td class="feat">Urgencias odontológicas domicilio</td>
-          <td class="c1"><span class="comp-check">✓</span> Con copago</td>
-          <td class="c2"><span class="comp-check">✓</span> Con copago</td>
-          <td class="c3"><span class="comp-check">✓</span> Ilimitadas</td>
-          <td class="c4"><span class="comp-no">✗</span></td>
+          <td class="c1"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Con copago</td>
+          <td class="c2"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Con copago</td>
+          <td class="c3"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Ilimitadas</td>
+          <td class="c4"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
         </tr>
         <tr>
           <td class="feat">Plataforma Longevo (bienestar)</td>
-          <td class="c1"><span class="comp-no">✗</span></td>
-          <td class="c2"><span class="comp-no">✗</span></td>
-          <td class="c3"><span class="comp-no">✗</span></td>
-          <td class="c4"><span class="comp-check">✓</span> Ilimitada</td>
+          <td class="c1"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c2"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c3"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
+          <td class="c4"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span> Ilimitada</td>
         </tr>
         <tr>
           <td class="feat">Módulos opcionales</td>
           <td class="c1">Bono especialistas / domiciliaria</td>
           <td class="c2">Bono especialistas / domiciliaria</td>
-          <td class="c3"><span class="comp-no">✗</span></td>
+          <td class="c3"><span class="comp-no"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></span></td>
           <td class="c4">Alto costo, maternidad, cirugía amb., emergencia dom.</td>
         </tr>
         <tr>
@@ -1164,8 +1185,8 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         </tr>
         <tr>
           <td class="feat">Tarifa congelada al afiliarse</td>
-          <td class="c1"><span class="comp-check">✓</span></td>
-          <td class="c2"><span class="comp-check">✓</span></td>
+          <td class="c1"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></td>
+          <td class="c2"><span class="comp-check"><svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></td>
           <td class="c3">Tarifa única sin importar la edad</td>
           <td class="c4">Variable según módulos</td>
         </tr>
@@ -1186,8 +1207,8 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 <!-- CANAL TRADICIONAL SURA — PRÓXIMAMENTE (informativo; sin productos, precios ni condiciones) -->
 <section class="sec ct-sec rv" id="canal-tradicional">
   <div class="wrap">
-    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Próximas incorporaciones</span></div>
-    <h2 class="h2">Canal Tradicional SURA</h2>
+    <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Próximas incorporaciones</span></div>
+    <h2 class="h2 rv">Canal Tradicional SURA</h2>
     <span class="ct-badge">Próximamente</span>
     <p class="lead">Estamos preparando la ampliación de nuestro portafolio de asesoría en seguros para personas, familias y empresas. Próximamente encontrarás aquí más información sobre este canal de atención.</p>
   </div>
@@ -1197,12 +1218,12 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 <!-- BLOG -->
 <section class="sec blog-sec rv" id="blog">
   <div class="wrap">
-    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Blog de salud</span></div>
-    <h2 class="h2">Lo que deberías saber<br>sobre tu salud.</h2>
+    <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Blog de salud</span></div>
+    <h2 class="h2 rv">Lo que deberías saber<br>sobre tu salud.</h2>
     <div class="blog-grid">
       <article class="bcard rv">
         <div class="bthumb bth4">
-          <span class="bnew-badge">✨ Nuevo</span>
+          <span class="bnew-badge"><svg class="lucide" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg> Nuevo</span>
           <img src="blog-como-elegir-plan-salud-sura.png" alt="Familia colombiana conversando con un asesor de Servicios Seguros sobre opciones de planes de salud SURA.">
         </div>
         <div class="bbody">
@@ -1210,7 +1231,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <h3 class="btitle">¿Cómo elegir la solución de salud SURA ideal para ti?</h3>
           <p class="bexc">Conoce las soluciones de salud comercializadas por SURA y descubre cuál se adapta mejor a tus necesidades con la asesoría de Servicios Seguros.</p>
         </div>
-        <div class="bfoot"><span class="bdate">20 jul 2026 · 6 min</span><a href="blog.html?a=como-elegir-plan-salud-sura" class="bread">Leer más →</a></div>
+        <div class="bfoot"><span class="bdate">20 jul 2026 · 6 min</span><a href="blog.html?a=como-elegir-plan-salud-sura" class="bread">Leer más <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
       </article>
       <article class="bcard rv">
         <div class="bthumb bth4"><img src="blog-eps-cobertura-limites.png" alt="Familia recibiendo asesoría sobre cobertura en salud y EPS."></div>
@@ -1219,7 +1240,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <h3 class="btitle">¿Qué cubre realmente una EPS en Colombia y cuáles son sus límites?</h3>
           <p class="bexc">La EPS no siempre cubre todo lo que necesitas. Conoce el alcance real del PBS y cuándo conviene complementarlo.</p>
         </div>
-        <div class="bfoot"><span class="bdate">Julio 2026</span><a href="blog.html?a=eps-cobertura-limites" class="bread">Leer más →</a></div>
+        <div class="bfoot"><span class="bdate">Julio 2026</span><a href="blog.html?a=eps-cobertura-limites" class="bread">Leer más <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
       </article>
       <article class="bcard rv">
         <div class="bthumb bth1"><img src="blog-traslado-eps.png" alt="¿Cuándo conviene trasladar tu EPS?"></div>
@@ -1228,7 +1249,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <h3 class="btitle">¿Cuándo conviene trasladar tu EPS? Señales que no debes ignorar</h3>
           <p class="bexc">Si llevas meses con barreras de acceso o negaciones de servicios, puede ser momento de evaluar un cambio.</p>
         </div>
-        <div class="bfoot"><span class="bdate">Junio 2026</span><a href="blog.html?a=traslado-eps" class="bread">Leer más →</a></div>
+        <div class="bfoot"><span class="bdate">Junio 2026</span><a href="blog.html?a=traslado-eps" class="bread">Leer más <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
       </article>
       <article class="bcard rv">
         <div class="bthumb bth2"><img src="blog-planes-vs-complementario.png" alt="Plan de salud SURA vs. plan complementario"></div>
@@ -1237,7 +1258,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <h3 class="btitle">Plan de salud SURA vs. plan complementario: ¿cuál es la diferencia?</h3>
           <p class="bexc">Muchos los confunden. Aquí la diferencia real, cuánto cuestan y cuál encaja mejor con tu vida.</p>
         </div>
-        <div class="bfoot"><span class="bdate">Mayo 2026</span><a href="blog.html?a=planes-vs-complementario" class="bread">Leer más →</a></div>
+        <div class="bfoot"><span class="bdate">Mayo 2026</span><a href="blog.html?a=planes-vs-complementario" class="bread">Leer más <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
       </article>
       <article class="bcard rv">
         <div class="bthumb bth3"><img src="blog-empresas.png" alt="Cómo un beneficio de salud mejora la productividad"></div>
@@ -1246,7 +1267,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <h3 class="btitle">Cómo un beneficio de salud mejora la productividad de tu equipo</h3>
           <p class="bexc">Las empresas con pólizas colectivas tienen menor ausentismo y mayor retención de talento.</p>
         </div>
-        <div class="bfoot"><span class="bdate">Abril 2026</span><a href="blog.html?a=beneficio-salud-productividad" class="bread">Leer más →</a></div>
+        <div class="bfoot"><span class="bdate">Abril 2026</span><a href="blog.html?a=beneficio-salud-productividad" class="bread">Leer más <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
       </article>
     </div>
   </div>
@@ -1255,8 +1276,8 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 <!-- CONTACTO -->
 <section class="sec contact-sec rv" id="contacto">
   <div class="wrap">
-    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Contáctame</span></div>
-    <h2 class="h2">Hablemos sin<br>compromiso.</h2>
+    <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Contáctame</span></div>
+    <h2 class="h2 rv">Hablemos sin<br>compromiso.</h2>
     <div class="contact-wrap">
       <div class="c-info">
         <p class="c-intro">Resuelvo tus dudas sobre coberturas, traslados y planes. Sin presión y con información clara desde el primer contacto.</p>
@@ -1292,7 +1313,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
           <input type="checkbox" id="cf-pol" data-consent-check>
           <label for="cf-pol">He leído y acepto la <a onclick="abrirModal()">Política de Tratamiento de Datos Personales</a> (Ley 1581 de 2012).</label>
         </div>
-        <button class="btn-navy" onclick="enviar()">Enviar por WhatsApp →</button>
+        <button class="btn-navy" onclick="enviar()">Enviar por WhatsApp <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
       </div>
     </div>
   </div>
@@ -1304,8 +1325,8 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 <!-- FAQ -->
 <section class="sec faq-sec rv" id="faq">
   <div class="wrap">
-    <div class="ey"><div class="ey-dash"></div><span class="ey-txt">Preguntas frecuentes</span></div>
-    <h2 class="h2">Las dudas más comunes<br>resueltas.</h2>
+    <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Preguntas frecuentes</span></div>
+    <h2 class="h2 rv">Las dudas más comunes<br>resueltas.</h2>
     <div class="faq-grid">
 
       <div class="faq-item">
