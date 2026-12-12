@@ -34476,7 +34476,7 @@ function bootApp() {
   window.__APP_BOOTED__ = true;
   const _arrancar = () => {
     const auth = window.__fbAuth__;
-    if (!auth || !window.__fbOnAuthStateChanged__) { pinMostrarPantalla(); return; }
+    if (!auth || !window.__fbOnAuthStateChanged__) { if (window.bdSinBorrarCacheLocal) window.bdSinBorrarCacheLocal(); pinMostrarPantalla(); return; } // M2 (v43)
     let resuelto = false, unsub = null;
     const decidir = async (user) => {
       if (!user) { pinMostrarPantalla(); return; }
@@ -34492,6 +34492,8 @@ function bootApp() {
       if (resuelto) return;
       resuelto = true;
       if (unsub) unsub();
+      // M2 (v43, opción A): sin sesión activa al abrir la página, se borra la copia local de la base.
+      if (!user && window.bdSinBorrarCacheLocal) window.bdSinBorrarCacheLocal();
       decidir(user);
     });
     setTimeout(() => {
