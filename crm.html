@@ -30041,10 +30041,14 @@ function cotizadorLimpiar() {
   const cc = document.getElementById('cotizadorComparacionPanel'); if(cc) cc.style.display='none';
 }
 
+// OP 2b paso 3 (v41): código de ruta del asesor. Hoy fijo en 'fran' (un solo asesor).
+// Con multi-tenant pasará a asesores/{uid}.rutaCodigo.
+const RUTA_ASESOR_ACTUAL = 'fran';
+
 function cotizadorCopiarUrlWeb() {
   const uid = window.FB?.UID || localStorage.getItem('sura_last_cc') || '';
   const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'cotizar.html';
-  const url  = uid ? `${base}?asesor=${uid}` : base;
+  const url  = uid ? `${base}?asesor=${uid}&ruta=${RUTA_ASESOR_ACTUAL}` : `${base}?ruta=${RUTA_ASESOR_ACTUAL}`;
 
   // Intentar copiar al portapapeles
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -42304,6 +42308,7 @@ function actualizarVistaEnlace() {
     if (empresa) urlObj.searchParams.set('empresa', empresa);
     if (UID)     urlObj.searchParams.set('uid', UID);
     if (nombreAsesor) urlObj.searchParams.set('asesor', nombreAsesor);
+    urlObj.searchParams.set('ruta', RUTA_ASESOR_ACTUAL);
     urlFinal = urlObj.toString();
   } else {
     // Fallback string concat si la URL base no es válida
@@ -42311,7 +42316,8 @@ function actualizarVistaEnlace() {
     urlFinal = urlBase
       + (empresa ? sep + 'empresa=' + encodeURIComponent(empresa) : '')
       + (UID ? '&uid=' + encodeURIComponent(UID) : '')
-      + (nombreAsesor ? '&asesor=' + encodeURIComponent(nombreAsesor) : '');
+      + (nombreAsesor ? '&asesor=' + encodeURIComponent(nombreAsesor) : '')
+      + '&ruta=' + encodeURIComponent(RUTA_ASESOR_ACTUAL);
   }
 
   if (inputResult) inputResult.value = urlFinal;
