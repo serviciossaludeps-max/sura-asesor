@@ -62,3 +62,50 @@
 @media (prefers-reduced-motion: reduce){
   #inicio.hero-slider .hs-slide[data-slide="0"]{transition:none}
 }
+
+/* ---- Diapositiva 2 (Plan Modular): foto de familia a la derecha, texto sobre azul ---- */
+#inicio.hero-slider .hs-slide[data-slide="1"]{
+  background:#001a4d;
+}
+#inicio.hero-slider .hs-slide[data-slide="1"]::before{
+  content:"";
+  position:absolute;
+  top:0; right:0; bottom:0;
+  width:66%;
+  background:url("../hero/hero-modular-familia.jpg") 30% 25% / cover no-repeat;
+  opacity:.5;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 45%);
+  mask-image:linear-gradient(90deg, transparent 0%, #000 45%);
+  pointer-events:none;
+  z-index:0;
+}
+#inicio.hero-slider .hs-slide[data-slide="1"]::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(90deg, rgba(0,22,70,.95) 0%, rgba(0,26,80,.84) 46%, rgba(0,26,80,.5) 80%, rgba(0,26,80,.42) 100%),
+    linear-gradient(180deg, rgba(0,22,70,0) 60%, rgba(0,22,70,.55) 100%);
+  pointer-events:none;
+  z-index:0;
+}
+#inicio.hero-slider .hs-slide[data-slide="1"] .hs-inner{position:relative;z-index:1}
+#inicio.hero-slider .hs-slide[data-slide="1"] .hs-card{
+  background:rgba(0,24,74,.86)!important;
+  border-color:rgba(255,255,255,.2)!important;
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+}
+@media (max-width:860px){
+  #inicio.hero-slider .hs-slide[data-slide="1"]::before{
+    top:0; left:0; right:0; bottom:auto;
+    width:100%; height:46%;
+    background-position:center 25%;
+    opacity:.42;
+    -webkit-mask-image:linear-gradient(180deg, #000 30%, transparent 100%);
+    mask-image:linear-gradient(180deg, #000 30%, transparent 100%);
+  }
+  #inicio.hero-slider .hs-slide[data-slide="1"]::after{
+    background:linear-gradient(180deg, rgba(0,22,70,.55) 0%, rgba(0,26,80,.9) 45%, rgba(0,22,70,.97) 100%);
+  }
+}
