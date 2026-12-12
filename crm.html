@@ -1210,7 +1210,7 @@
 
   // Cerrar sesión Firebase Auth
   async function fbAuthSignOut() {
-    try { await signOut(auth); } catch(e) { console.warn('[Auth] signOut error:', e.message); }
+    try { await bdSinBorrarCacheLocal(); await signOut(auth); } catch(e) { console.warn('[Auth] signOut error:', e.message); }
   }
 
   // Exponer al scope global
@@ -1485,6 +1485,92 @@
     return { trimestres: meta.trimestres || [], registros };
   }
 
+  // ── M2 (v42): base de siniestralidad en segundo plano + caché local con versión (IndexedDB) ──
+  const _BDSIN_DB = 'sura_bdsin_v1';
+  window._bdSinEstado = 'pendiente'; // pendiente | cargando | lista | error
+  function _bdSinAbrirDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(_BDSIN_DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('base');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function _bdSinLeerCache(clave) {
+    const db2 = await _bdSinAbrirDB();
+    return new Promise((res, rej) => {
+      const q = db2.transaction('base').objectStore('base').get(clave);
+      q.onsuccess = () => res(q.result || null);
+      q.onerror = () => rej(q.error);
+    });
+  }
+  async function _bdSinGuardarCache(clave, valor) {
+    const db2 = await _bdSinAbrirDB();
+    return new Promise((res, rej) => {
+      const t = db2.transaction('base', 'readwrite');
+      t.objectStore('base').put(valor, clave);
+      t.oncomplete = () => res();
+      t.onerror = () => rej(t.error);
+    });
+  }
+  // Borra la copia local de la base (se llama al cerrar sesión).
+  async function bdSinBorrarCacheLocal() {
+    try {
+      const db2 = await _bdSinAbrirDB();
+      await new Promise((res) => { const t = db2.transaction('base', 'readwrite'); t.objectStore('base').clear(); t.oncomplete = res; t.onerror = res; });
+    } catch (e) { /* sin IndexedDB: nada que borrar */ }
+  }
+  // Versión del servidor, leyendo solo el metadato (1 documento por fuente). Misma prioridad que fbGetBdSin: compartida primero.
+  async function _bdSinVersionServidor() {
+    const fuentes = [
+      { clave: 'shared:canal', colMeta: 'bdSinShared', docId: 'canal' },
+      { clave: 'personal:' + UID, colMeta: 'bdSiniestralidad', docId: UID },
+    ];
+    for (const f of fuentes) {
+      const snap = await getDoc(doc(db, f.colMeta, f.docId));
+      if (!snap.exists()) continue;
+      const meta = snap.data().payload || {};
+      if (!meta.totalChunks) continue;
+      const version = meta.actualizadoEn || meta.updatedAt || ('legacy:' + meta.totalChunks);
+      return { clave: f.clave, version: String(version) };
+    }
+    return null;
+  }
+  // Carga la base en segundo plano. Si la versión local coincide, no lee bloques.
+  async function _bdSinIniciarSegundoPlano() {
+    if (window._bdSinEstado === 'cargando' || window._bdSinEstado === 'lista') return;
+    window._bdSinEstado = 'cargando';
+    try {
+      const v = await _bdSinVersionServidor();
+      let base = null;
+      if (v) {
+        const local = await _bdSinLeerCache(v.clave).catch(() => null);
+        if (local && local.version === v.version && local.datos) {
+          base = local.datos;
+          console.info('[bdSin] caché local vigente: no se leen bloques');
+        }
+      }
+      if (!base) {
+        base = await fbGetBdSin();
+        if (v && base && base.registros && base.registros.length > 0) {
+          await _bdSinGuardarCache(v.clave, { version: v.version, datos: base }).catch(() => {});
+        }
+      }
+      if (base && base.registros) {
+        if (window.__FB_CACHE__) window.__FB_CACHE__.bdSiniestralidad = base;
+        if (typeof window.bdSinConstruirCache === 'function') window.bdSinConstruirCache(base.registros);
+      }
+      window._bdSinEstado = 'lista';
+    } catch (e) {
+      window._bdSinEstado = 'error';
+      console.warn('[bdSin] error en segundo plano', e && e.message);
+    }
+    window.dispatchEvent(new CustomEvent('bdSinEstado', { detail: window._bdSinEstado }));
+    try { if (typeof window.renderBdSinEstado === 'function') window.renderBdSinEstado(); } catch (e) {}
+  }
+  window._bdSinIniciarSegundoPlano = _bdSinIniciarSegundoPlano;
+  window.bdSinBorrarCacheLocal = bdSinBorrarCacheLocal;
+
   async function fbGetBdSin() {
     try {
       // Intentar primero la BD compartida del canal (admin la mantiene actualizada)
@@ -1750,7 +1836,7 @@
       fbGet('cotizaciones',  []),
       fbGet('syncConfig',    {}),
       fbGet('plantillas',    {}),
-      fbGetBdSin(),
+      Promise.resolve(null), // M2 (v42): la base se carga en segundo plano tras mostrar el panel
       fbGet('contactos',     []),
     ]);
     return {
@@ -27642,6 +27728,7 @@ function setBDSin(data) {
 }
 
 // Construye los índices en memoria para búsqueda rápida
+window.bdSinConstruirCache = bdSinConstruirCache; // M2 (v42): usado por la carga en segundo plano
 function bdSinConstruirCache(registros) {
   window._BD_FULL_LIST_ALL = registros; // todos los registros (todos los trimestres)
   window._BD_FULL_LIST = registros;     // alias actualizado al cargar
@@ -28194,6 +28281,7 @@ function bdOcultarSugerencias() {
 // =============================================
 // CONSULTOR DE SINIESTRALIDAD
 // =============================================
+window.renderBdSinEstado = renderBdSinEstado; // M2 (v42): re-pinta al terminar la carga
 function renderBdSinEstado() {
   const banner = document.getElementById('bdSinEstadoBanner');
   if (!banner) return;
@@ -28257,6 +28345,7 @@ function bdSinSeleccionarTrimestre(label) {
 }
 
 function sinConsultar() {
+  if (window._bdSinEstado === 'pendiente' || window._bdSinEstado === 'cargando') { showToast('La base de siniestralidad se está cargando. Intente en unos segundos.'); return; } // M2 (v42)
   const nit    = (document.getElementById('sinConsultaNIT')?.value || '').trim();
   const nombre = (document.getElementById('sinConsultaNombre')?.value || '').trim();
   const ciudad = (document.getElementById('sinConsultaCiudad')?.value || '');
@@ -34676,6 +34765,7 @@ async function _esperarFirebaseYArrancar() {
       intentos++;
       try {
         window.__FB_CACHE__ = await window.FB._cargarDatos();
+    _bdSinIniciarSegundoPlano(); // M2 (v42)
       } catch(e) {
         console.warn(`[Firebase] Intento ${intentos} falló:`, e.message);
         if (intentos < 3) await new Promise(r => setTimeout(r, intentos * 1500));
@@ -34747,6 +34837,7 @@ async function _esperarFirebaseYArrancar() {
         if (splashSub) splashSub.textContent = 'Esto solo ocurre una vez · por favor espera';
         await window.FB._migrarDesdeFran();
         window.__FB_CACHE__ = await window.FB._cargarDatos();
+    _bdSinIniciarSegundoPlano(); // M2 (v42)
         if (splash) { splash.classList.add('bs-hiding'); setTimeout(()=>{ splash.style.display='none'; splash.classList.remove('bs-hiding'); }, 340); } document.body.classList.add('crm-ready');
       } catch(e) { console.warn('[Migración automática]', e.message); }
     }
