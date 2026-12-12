@@ -20967,6 +20967,26 @@ const LEADS_VISTOS_KEY = 'sura_leads_vistos';
 const COT_WEB_ELIMINADAS_KEY = 'sura_cot_web_eliminadas'; // IDs de cotizaciones web eliminadas localmente
 let _leadsListenerPrimeraCarga = true; // Para distinguir carga inicial vs nuevos
 
+// OP 2b (v40): escucha los documentos del formato anterior (uidAsesor = cédula) y del nuevo (asesorUid = uid),
+// en dos consultas, y une los resultados sin procesar dos veces el mismo documento.
+function _onSnapshotDosFormatos(coleccion, buildQuery, cedula, uidAuth, cb, errCb) {
+  const vistos = new Set();
+  const filtrar = (snap) => ({
+    docChanges: () => snap.docChanges().filter(ch => {
+      if (ch.type !== 'added') return true;
+      if (vistos.has(ch.doc.id)) return false;
+      vistos.add(ch.doc.id);
+      return true;
+    }),
+    forEach: (f) => snap.forEach(f), docs: snap.docs, size: snap.size, empty: snap.empty, metadata: snap.metadata
+  });
+  const subs = [];
+  if (cedula) subs.push(window.FB.onSnapshot(buildQuery('uidAsesor', cedula), s => cb(filtrar(s)), errCb));
+  if (uidAuth) subs.push(window.FB.onSnapshot(buildQuery('asesorUid', uidAuth), s => cb(filtrar(s)), errCb));
+  else console.warn('[' + coleccion + '] sin uid de sesión: solo se escucha el formato anterior');
+  return () => subs.forEach(u => { try { u(); } catch (e) {} });
+}
+
 function iniciarListenerLeads() {
   const UID = window.FB?.UID || '';
   if (!window.FB || !window.FB.db || !UID) return;
@@ -20976,12 +20996,7 @@ function iniciarListenerLeads() {
     const s = getState();
     const nombreAsesor = (s.config?.nombreAsesor || '').trim();
 
-    // Query principal: leads vinculados a este UID
-    const leadsQuery = window.FB.query(
-      window.FB.collection(window.FB.db, 'leads'),
-      window.FB.where('uidAsesor', '==', UID),
-      window.FB.orderBy('creadoEn', 'desc')
-    );
+    // OP 2b (v40): la consulta principal la hace _onSnapshotDosFormatos (cédula y uid)
 
     // Query secundaria: leads con nombre de asesor (por si uid no viajó en una URL antigua)
     if (nombreAsesor && nombreAsesor !== 'Asesor SURA') {
@@ -21001,7 +21016,7 @@ function iniciarListenerLeads() {
     // NOTA: Ya NO escuchamos uidAsesor=='' porque capturaría leads de cualquier asesor.
     // Los leads sin UID generados antes del fix llegarán por el query de nombre de asesor.
 
-    _leadsUnsubscribe = window.FB.onSnapshot(leadsQuery, (snapshot) => {
+    _leadsUnsubscribe = _onSnapshotDosFormatos('leads', (c, v) => window.FB.query(window.FB.collection(window.FB.db, 'leads'), window.FB.where(c, '==', v), window.FB.orderBy('creadoEn', 'desc')), UID, window.__fbAuth__?.currentUser?.uid || null, (snapshot) => {
       snapshot.docChanges().forEach(change => {
         if (change.type !== 'added') return;
         const lead = { id: change.doc.id, ...change.doc.data() };
@@ -21168,9 +21183,11 @@ async function probarNotifEmail() {
 function _procesarLeadNuevo(lead) {
   // Si el lead llegó sin UID (URL vieja), parcharlo en Firestore silenciosamente
   const UID = window.FB?.UID || '';
-  if (!lead.uidAsesor && UID && window.FB?.patchDoc) {
-    window.FB.patchDoc('leads', lead.id, { uidAsesor: UID });
-    lead.uidAsesor = UID; // actualizar en memoria también
+  // OP 2b (v40): el dueño se guarda por uid (asesorUid). Solo si el lead no tiene dueño.
+  const UID_AUTH = window.__fbAuth__?.currentUser?.uid || '';
+  if (!lead.asesorUid && !lead.uidAsesor && UID_AUTH && window.FB?.patchDoc) {
+    window.FB.patchDoc('leads', lead.id, { asesorUid: UID_AUTH });
+    lead.asesorUid = UID_AUTH; // actualizar en memoria también
   }
 
   // Verificar si ya fue procesado
@@ -29468,11 +29485,7 @@ function iniciarSyncCotizacionesWeb() {
   const uid = window.FB.UID;
   if (!uid) return;
   try {
-    const q = query(
-      collection(window.FB.db, 'cotizaciones_web'),
-      where('uidAsesor', '==', uid)
-    );
-    onSnapshot(q, (snap) => {
+    _onSnapshotDosFormatos('cotizaciones_web', (c, v) => query(collection(window.FB.db, 'cotizaciones_web'), where(c, '==', v)), uid, window.__fbAuth__?.currentUser?.uid || null, (snap) => {
       // Usar docChanges para detectar solo los genuinamente nuevos en esta sesión
       const agregadas = snap.docChanges().filter(ch => ch.type === 'added').map(ch => ({ ...ch.doc.data(), _remote: true, _firestoreId: ch.doc.id }));
       if (!agregadas.length) return;
@@ -29534,11 +29547,7 @@ function iniciarSyncPipelineWeb() {
   const uid = window.FB.UID;
   if (!uid) return;
   try {
-    const q = query(
-      collection(window.FB.db, 'pipeline_web'),
-      where('uidAsesor', '==', uid)
-    );
-    onSnapshot(q, (snap) => {
+    _onSnapshotDosFormatos('pipeline_web', (c, v) => query(collection(window.FB.db, 'pipeline_web'), where(c, '==', v)), uid, window.__fbAuth__?.currentUser?.uid || null, (snap) => {
       // Solo procesar los genuinamente nuevos en esta sesión
       const agregados = snap.docChanges().filter(ch => ch.type === 'added').map(ch => ({
         ...ch.doc.data(),
