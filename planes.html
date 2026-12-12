@@ -392,6 +392,12 @@ footer a:hover{color:#fff}
 .nav-btn:focus-visible{outline:2px solid var(--deep,#0D1B38);outline-offset:3px}
 @media (max-width:900px){.nav-btn{padding:.4rem .85rem!important}}
 </style>
+<style id="volver-inicio">
+.back-home-bar{background:#001a52;border-bottom:1px solid rgba(255,255,255,.08);padding:.5rem 1.25rem}
+.back-home{display:inline-flex;align-items:center;gap:.4rem;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.38rem .9rem;font-size:.8rem;font-weight:600;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.back-home:hover{background:#0047BB;border-color:#0047BB;transform:translateY(-1px)}
+.back-home:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
 </head>
 <body>
 
@@ -408,9 +414,10 @@ footer a:hover{color:#fff}
       <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>
       Inicio
     </a>
-    <a href="#formulario" class="nav-btn">Cotizar gratis</a>
+    <a href="#formulario" class="nav-btn" onclick="irAlFormularioActivo(event)">Cotizar gratis</a>
   </div>
 </nav>
+<div class="back-home-bar"><a class="back-home" href="index.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Volver al inicio</a></div>
 
 <!-- HERO -->
 <div class="hero-planes">
@@ -1576,14 +1583,28 @@ initCobertura();
 })();
 
 /* ─ FILTRO PLANES ─ */
+function irAlInicioDePlanes(){
+  var bar = document.querySelector('.back-home-bar') || document.querySelector('.hero-planes');
+  var nav = document.querySelector('nav');
+  var navH = nav ? nav.offsetHeight : 0;
+  var top = bar.getBoundingClientRect().top + window.pageYOffset - navH;
+  window.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
+}
+function irAlFormularioActivo(e){
+  if (e) e.preventDefault();
+  var act = document.querySelector('.plan-block.show');
+  var f = act ? act.querySelector('.lead-form-wrap') : document.getElementById('formulario');
+  if (!f) return;
+  var navH = document.querySelector('nav').offsetHeight;
+  window.scrollTo({top: f.getBoundingClientRect().top + window.pageYOffset - navH - 16, behavior: 'smooth'});
+}
 function mostrarPlan(id, btn) {
   document.querySelectorAll('.plan-block').forEach(function(b){ b.classList.remove('show'); });
   document.querySelectorAll('.pf-btn').forEach(function(b){ b.classList.remove('active'); });
   var el = document.getElementById('plan-'+id);
   if(el) el.classList.add('show');
   if(btn) btn.classList.add('active');
-  // scroll al top del filtro
-  document.querySelector('.plan-filter').scrollIntoView({behavior:'smooth', block:'start'});
+  irAlInicioDePlanes();
 }
 
 /* ─ MODAL ─ */
