@@ -686,7 +686,7 @@ function ico(n){ return ICO[n] || ''; }
 <!-- FIREBASE -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDQEMeKa8yGsdvyW3qoC9w1ITMCzNN0TTI",
@@ -700,6 +700,7 @@ const app = initializeApp(firebaseConfig);
 const db  = getFirestore(app);
 window.__db__ = db;
 window.__setDoc__ = setDoc;
+window.__getDoc__ = getDoc;
 window.__doc__ = doc;
 window.__serverTimestamp__ = serverTimestamp;
 </script>
@@ -1711,6 +1712,16 @@ function togExc() {
 }
 
 // ═══ GUARDAR LEAD EN FIRESTORE ═══
+// OP 2b paso 3: propiedad del documento. Con ruta resuelta: rutaCodigo + asesorUid; si no, formato anterior (uidAsesor).
+async function _propietarioDoc(codigo, uidAnterior) {
+  if (codigo) {
+    try {
+      const snap = await window.__getDoc__(window.__doc__(window.__db__, 'rutas', codigo));
+      if (snap.exists() && snap.data().uid) return { rutaCodigo: codigo, asesorUid: snap.data().uid };
+    } catch (e) { console.warn('[ruta] no se pudo leer rutas/' + codigo, e.message); }
+  }
+  return { uidAsesor: uidAnterior };
+}
 async function solicitarContacto() {
   const btn = document.getElementById('btnSolicitar');
   btn.disabled = true;
@@ -1718,6 +1729,7 @@ async function solicitarContacto() {
 
   const res     = calcular();
   const asesor  = getAsesorUID();
+  const OWNER = await _propietarioDoc(new URLSearchParams(location.search).get('ruta') || 'fran', asesor); // OP 2b paso 3 (D3-1)
   const ahora   = new Date().toISOString();
   const fechaCorta = ahora.split('T')[0];
   const uid     = 'cot_web_' + Date.now() + '_' + Math.random().toString(36).substr(2,6);
@@ -1773,7 +1785,7 @@ async function solicitarContacto() {
     numero:   cotNumero,
     fecha:    fechaCorta,
     origen:   'cotizar_online',
-    uidAsesor: asesor,
+    ...OWNER,
     tomador: {
       nombre:  cliente.nombre,
       cedula:  cliente.cedula,
@@ -1824,7 +1836,7 @@ async function solicitarContacto() {
     notas:        `Cotización web generada el ${fechaCorta}. Plan: ${res.plan}. ${totalPersonas > 1 ? totalPersonas + ' personas. ' : ''}Prima total: $${res.valor.toLocaleString('es-CO')} (${state.peri.toLowerCase()}). Prima mensual: $${res.mensual.toLocaleString('es-CO')}.`,
     proxContacto: fechaCorta,
     creado:       ahora,
-    uidAsesor:    asesor,
+    ...OWNER,
     origen_extra: 'cotizar_online',
     atribucion: _leerAtribucionGuardada(),
   };
@@ -1845,7 +1857,7 @@ async function solicitarContacto() {
     modulos:        cotizacion.modulos,
     interes:        'cotizacion_online',
     origen:         'cotizar_online',
-    uidAsesor:      asesor,
+    ...OWNER,
     asesor:         asesor,
     fecha:          ahora,
     estado:         'nuevo',

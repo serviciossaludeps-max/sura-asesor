@@ -1054,7 +1054,7 @@
 <!-- ══ FIREBASE SDK ══════════════════════════════════════════════ -->
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-  import { getFirestore, doc, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+  import { getFirestore, doc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
   // ── EmailJS config ──────────────────────────────────────────────────────────
   const EJS_PUBLIC_KEY  = 'WX1wJlyoXDMXlXEAU';
@@ -1262,6 +1262,7 @@
   // Exponer para uso desde JS global
   window._fbDb       = db;
   window._fbSetDoc   = setDoc;
+  window._fbGetDoc   = getDoc;
   window._fbDoc      = doc;
   window._fbReady    = true;
 </script>
@@ -1390,6 +1391,17 @@ _capturarAtribucion();
   }
 
   // ── Envío del formulario ──────────────────────────────────────────
+  // OP 2b paso 3: sin ruta no hay defecto (D3-1). Con ruta resuelta: rutaCodigo + asesorUid; si no, formato anterior.
+  async function _propietarioEmpresa(uidAnterior) {
+    const codigo = new URLSearchParams(location.search).get('ruta') || '';
+    if (codigo) {
+      try {
+        const snap = await window._fbGetDoc(window._fbDoc(window._fbDb, 'rutas', codigo));
+        if (snap.exists() && snap.data().uid) return { rutaCodigo: codigo, asesorUid: snap.data().uid };
+      } catch (e) { console.warn('[ruta] no se pudo leer rutas/' + codigo, e.message); }
+    }
+    return { uidAsesor: uidAnterior };
+  }
   async function enviarFormulario() {
     const nombre   = document.getElementById('fNombre').value.trim();
     const doc_num  = document.getElementById('fDoc').value.trim();
@@ -1421,7 +1433,7 @@ _capturarAtribucion();
       correo,
       empresa:   EMPRESA,
       asesor:    ASESOR,
-      uidAsesor: UID,
+      ...(await _propietarioEmpresa(UID)),
       epsActual,
       interes,
       interesLabel: INTERES_LABEL[interes] || interes,

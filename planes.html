@@ -1334,7 +1334,7 @@ footer a:hover{color:#fff}
 <!-- FIREBASE (mismo patrón e inicialización que cotizar.html / empresa.html) -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getFirestore, doc, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey:            "AIzaSyDQEMeKa8yGsdvyW3qoC9w1ITMCzNN0TTI",
@@ -1350,6 +1350,7 @@ const db  = getFirestore(app);
 
 window._fbDb     = db;
 window._fbSetDoc = setDoc;
+window._fbGetDoc = getDoc;
 window._fbDoc    = doc;
 window._fbReady  = true;
 </script>
@@ -1695,6 +1696,15 @@ async function enviarCRM2(plan,nId,tId,cId,pId,mId,polId,msgId){
 function _getAsesorUID(){
   return new URLSearchParams(location.search).get('asesor') || '1129501981';
 }
+// OP 2b paso 3: propiedad del documento. Con ruta resuelta: rutaCodigo + asesorUid; si no, formato anterior (uidAsesor).
+async function _propietarioPlanes() {
+  const codigo = new URLSearchParams(location.search).get('ruta') || 'fran'; // D3-1: defecto fran
+  try {
+    const snap = await window._fbGetDoc(window._fbDoc(window._fbDb, 'rutas', codigo));
+    if (snap.exists() && snap.data().uid) return { rutaCodigo: codigo, asesorUid: snap.data().uid };
+  } catch (e) { console.warn('[ruta] no se pudo leer rutas/' + codigo, e.message); }
+  return { uidAsesor: _getAsesorUID() };
+}
 async function _enviarFirestore(payload, msgId){
   var intentos = 0;
   while(!window._fbReady && intentos < 20){
@@ -1722,7 +1732,7 @@ async function _enviarFirestore(payload, msgId){
     mensaje:       payload.mensaje||'',
     notas:         notasTxt,
     origen:        'PLANES_WEB',
-    uidAsesor:     _getAsesorUID(),
+    ...(await _propietarioPlanes()),
     estado:        '0',
     fecha:         payload.fecha||fechaISO,
     fechaCreacion: fechaSolo,
