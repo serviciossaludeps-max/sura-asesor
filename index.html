@@ -895,10 +895,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
       <li><a href="traslado.html">Traslados</a></li>
       <li><a href="https://pagos.segurossura.com.co/pagos" target="_blank" rel="noopener" class="ext">Pagar en línea ↗</a></li>
       <li><a href="https://directoriomedico.segurossura.com.co/#/instituciones/CI/S/S/N" target="_blank" rel="noopener" class="ext">Directorio médico ↗</a></li>
-      <li><a href="#comparador">Comparador</a></li><li><a href="#faq">FAQ</a></li><li><a href="blog.html">Blog</a></li>
-      <li><a href="#contacto">Contacto</a></li>
-      <li><a href="/crm" class="crm-link">Acceso asesor</a></li>
-    </ul>
+      <li class="nav-more"><details><summary class="nm-btn" aria-label="Más opciones"><span></span><span></span><span></span></summary><div class="nm-panel"><a href="#comparador">Comparador</a><a href="#faq">FAQ</a><a href="blog.html">Blog</a><a href="#contacto">Contacto</a><a href="/crm" class="crm-link">Acceso asesor</a></div></details></li></ul>
     <a href="https://wa.me/573008514699?text=Hola%20Fran%2C%20quiero%20cotizar%20un%20plan%20de%20salud." class="nav-btn" target="_blank" rel="noopener">Cotizar gratis</a>
     <button class="nav-toggle" id="nav-toggle" aria-label="Menú" onclick="toggleNav()">
       <span></span><span></span><span></span>
@@ -2151,6 +2148,15 @@ aplicarAsesor();
     entries.forEach(en => { if (en.isIntersecting) { const c = info.find(x => x.el === en.target); if (c) { contar(c); } obs.unobserve(en.target); } });
   }, { threshold: 0.4 });
   info.forEach(c => obs.observe(c.el));
+})();
+</script>
+<script>
+/* Menú de tres líneas: se cierra al pulsar fuera o con Escape. */
+(function () {
+  const det = document.querySelector('.nav-more details');
+  if (!det) return;
+  document.addEventListener('click', e => { if (det.open && !det.contains(e.target)) det.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') det.open = false; });
 })();
 </script>
 </body>
