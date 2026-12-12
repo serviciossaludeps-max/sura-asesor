@@ -1,40 +1,64 @@
-/* Fondo del hero: imagen de familia y escritorio con overlay para leer el texto.
-   Se carga después de los estilos del sitio y solo afecta al primer slide del hero. */
+/* Fondo del hero (primer slide): imagen a la derecha, texto sobre azul sólido.
+   La imagen se funde con el azul hacia la izquierda para que el texto siempre se lea. */
 #inicio.hero-slider .hs-slide[data-slide="0"]{
-  background-color:#001a4d;
-  background-image:
-    linear-gradient(90deg, rgba(0,22,70,.94) 0%, rgba(0,30,88,.86) 38%, rgba(0,40,110,.52) 66%, rgba(0,40,110,.30) 100%),
-    linear-gradient(180deg, rgba(0,22,70,.15) 0%, rgba(0,22,70,.55) 100%),
-    url("../hero/hero-familia.jpg");
-  background-size:cover, cover, cover;
-  background-position:center, center, 72% center;
-  background-repeat:no-repeat;
+  background:#001a4d;
 }
-/* El texto y las cifras quedan por encima del overlay */
-#inicio.hero-slider .hs-slide[data-slide="0"] > *:not(.hero-texture):not(.hero-rings):not(.as-ring):not(.hs-bar){position:relative;z-index:1}
-/* Los anillos decorativos no deben tapar la imagen */
+#inicio.hero-slider .hs-slide[data-slide="0"]::before{
+  content:"";
+  position:absolute;
+  top:0; right:0; bottom:0;
+  width:70%;
+  background:url("../hero/hero-familia.jpg") 80% center / cover no-repeat;
+  opacity:.6;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 42%);
+  mask-image:linear-gradient(90deg, transparent 0%, #000 42%);
+  pointer-events:none;
+  z-index:0;
+}
+#inicio.hero-slider .hs-slide[data-slide="0"]::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(90deg, rgba(0,22,70,.94) 0%, rgba(0,26,80,.82) 46%, rgba(0,26,80,.42) 78%, rgba(0,26,80,.30) 100%),
+    linear-gradient(180deg, rgba(0,22,70,0) 62%, rgba(0,22,70,.55) 100%);
+  pointer-events:none;
+  z-index:0;
+}
+/* Contenido siempre por encima del fondo */
+#inicio.hero-slider .hs-slide[data-slide="0"] > *:not(.hero-texture):not(.hero-rings):not(.as-ring):not(.hs-bar){
+  position:relative;
+  z-index:1;
+}
+/* Sin anillos decorativos en el primer slide: la imagen queda limpia */
 #inicio.hero-slider .hs-slide[data-slide="0"] .hero-rings,
-#inicio.hero-slider .hs-slide[data-slide="0"] .hero-texture{opacity:.35}
+#inicio.hero-slider .hs-slide[data-slide="0"] .as-ring{display:none}
+#inicio.hero-slider .hs-slide[data-slide="0"] .hero-texture{opacity:0}
+/* Tarjetas de cifras y bloque de opciones con fondo sólido para leer bien */
+#inicio.hero-slider .hs-slide[data-slide="0"] .hstat{
+  background:rgba(0,24,74,.88)!important;
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+  border-color:rgba(255,255,255,.2)!important;
+}
+#inicio.hero-slider .hs-slide[data-slide="0"] .decision{
+  background:rgba(0,22,70,.82)!important;
+  border-color:rgba(255,255,255,.18)!important;
+}
+/* Móvil: la imagen queda como franja superior que se funde hacia abajo */
 @media (max-width:860px){
-  #inicio.hero-slider .hs-slide[data-slide="0"]{
-    background-image:
-      linear-gradient(180deg, rgba(0,22,70,.90) 0%, rgba(0,30,88,.84) 55%, rgba(0,22,70,.94) 100%),
-      url("../hero/hero-familia.jpg");
-    background-size:cover, cover;
-    background-position:center, 62% center;
+  #inicio.hero-slider .hs-slide[data-slide="0"]::before{
+    top:0; left:0; right:0; bottom:auto;
+    width:100%; height:48%;
+    background-position:center 35%;
+    opacity:.5;
+    -webkit-mask-image:linear-gradient(180deg, #000 30%, transparent 100%);
+    mask-image:linear-gradient(180deg, #000 30%, transparent 100%);
+  }
+  #inicio.hero-slider .hs-slide[data-slide="0"]::after{
+    background:linear-gradient(180deg, rgba(0,22,70,.55) 0%, rgba(0,26,80,.88) 45%, rgba(0,22,70,.97) 100%);
   }
 }
 @media (prefers-reduced-motion: reduce){
   #inicio.hero-slider .hs-slide[data-slide="0"]{transition:none}
 }
-
-/* Tarjetas de cifras sobre la imagen: fondo más sólido para que el texto siempre se lea */
-#inicio.hero-slider .hs-slide[data-slide="0"] .hstat{
-  background:rgba(0,24,74,.78)!important;
-  -webkit-backdrop-filter:blur(8px);
-  backdrop-filter:blur(8px);
-  border-color:rgba(255,255,255,.22)!important;
-}
-
-/* Anillos animados del hero: más suaves sobre la imagen */
-#inicio.hero-slider .hs-slide[data-slide="0"] .as-ring{border-color:rgba(255,255,255,.08)}
