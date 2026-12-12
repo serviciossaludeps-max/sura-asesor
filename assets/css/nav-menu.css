@@ -1,0 +1,41 @@
+/* Menú principal: enlaces en forma de píldora, respuesta al cursor en azul fuerte.
+   Los enlaces externos (pago y directorio) se distinguen con borde azul y no se parten en dos líneas. */
+nav .nav-links{gap:.15rem;align-items:center}
+nav .nav-links a{
+  display:inline-flex;align-items:center;gap:.25rem;
+  white-space:nowrap;
+  border-radius:999px;
+  padding:.42rem .8rem;
+  font-size:.76rem;font-weight:500;
+  color:var(--navy,#003087);
+  background:transparent;
+  border:1px solid transparent;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+nav .nav-links a:hover{
+  background:#0047BB;
+  color:#fff;
+  border-color:#0047BB;
+  transform:translateY(-1px);
+  box-shadow:0 6px 14px rgba(0,71,187,.25);
+}
+nav .nav-links a:focus-visible{outline:2px solid #0047BB;outline-offset:3px}
+/* Externos: píldora con borde, se entienden como acciones aparte */
+nav .nav-links a.ext{
+  color:#0047BB;
+  border-color:rgba(0,71,187,.35);
+}
+nav .nav-links a.ext:hover{
+  background:#0047BB;
+  color:#fff;
+  border-color:#0047BB;
+}
+/* Acceso asesor: enlace secundario, discreto */
+nav .nav-links a.crm-link{
+  color:#7A8799;
+  font-size:.72rem;
+}
+nav .nav-links a.crm-link:hover{
+  background:#0047BB;
+  color:#fff;
+}
