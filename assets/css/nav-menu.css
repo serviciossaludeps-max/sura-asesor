@@ -39,3 +39,38 @@ nav .nav-links a.crm-link:hover{
   background:#0047BB;
   color:#fff;
 }
+
+/* Menú de tres líneas: agrupa Comparador, FAQ, Blog, Contacto y Acceso asesor */
+nav .nav-links > li.nav-more{position:relative;list-style:none}
+nav .nav-more details{position:relative}
+nav .nav-more summary{list-style:none}
+nav .nav-more summary::-webkit-details-marker{display:none}
+nav .nm-btn{
+  display:inline-flex;flex-direction:column;justify-content:center;gap:4px;
+  width:38px;height:38px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(0,71,187,.35);background:transparent;
+  padding:0;margin-left:.25rem;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+nav .nm-btn span{display:block;width:16px;height:2px;margin:0 auto;border-radius:2px;background:#003087;transition:background .2s ease}
+nav .nm-btn:hover{background:#0047BB;border-color:#0047BB;box-shadow:0 6px 14px rgba(0,71,187,.25)}
+nav .nm-btn:hover span{background:#fff}
+nav .nm-btn:focus-visible{outline:2px solid #0047BB;outline-offset:3px}
+nav .nav-more details[open] .nm-btn{background:#0047BB;border-color:#0047BB}
+nav .nav-more details[open] .nm-btn span{background:#fff}
+nav .nm-panel{
+  position:absolute;right:0;top:calc(100% + 10px);z-index:200;
+  min-width:210px;padding:.5rem;background:#fff;border:1px solid #DCE5F3;border-radius:14px;
+  box-shadow:0 16px 36px rgba(0,26,82,.16);
+  display:flex;flex-direction:column;gap:.15rem;
+}
+nav .nm-panel a{
+  display:block;white-space:nowrap;border-radius:999px;padding:.5rem .9rem;
+  font-size:.82rem;font-weight:500;color:#003087;text-decoration:none;
+  transition:background .2s ease,color .2s ease;
+}
+nav .nm-panel a:hover{background:#0047BB;color:#fff}
+nav .nm-panel a.crm-link{color:#7A8799;font-size:.76rem}
+nav .nm-panel a.crm-link:hover{background:#0047BB;color:#fff}
+/* En móvil el menú ya es el panel desplegable de siempre: este grupo no se usa */
+@media (max-width:900px){nav .nav-more{display:none}}
