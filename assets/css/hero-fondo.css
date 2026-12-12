@@ -1,0 +1,40 @@
+/* Fondo del hero: imagen de familia y escritorio con overlay para leer el texto.
+   Se carga después de los estilos del sitio y solo afecta al primer slide del hero. */
+#inicio.hero-slider .hs-slide[data-slide="0"]{
+  background-color:#001a4d;
+  background-image:
+    linear-gradient(90deg, rgba(0,22,70,.94) 0%, rgba(0,30,88,.86) 38%, rgba(0,40,110,.52) 66%, rgba(0,40,110,.30) 100%),
+    linear-gradient(180deg, rgba(0,22,70,.15) 0%, rgba(0,22,70,.55) 100%),
+    url("../hero/hero-familia.jpg");
+  background-size:cover, cover, cover;
+  background-position:center, center, 72% center;
+  background-repeat:no-repeat;
+}
+/* El texto y las cifras quedan por encima del overlay */
+#inicio.hero-slider .hs-slide[data-slide="0"] > *:not(.hero-texture):not(.hero-rings):not(.as-ring):not(.hs-bar){position:relative;z-index:1}
+/* Los anillos decorativos no deben tapar la imagen */
+#inicio.hero-slider .hs-slide[data-slide="0"] .hero-rings,
+#inicio.hero-slider .hs-slide[data-slide="0"] .hero-texture{opacity:.35}
+@media (max-width:860px){
+  #inicio.hero-slider .hs-slide[data-slide="0"]{
+    background-image:
+      linear-gradient(180deg, rgba(0,22,70,.90) 0%, rgba(0,30,88,.84) 55%, rgba(0,22,70,.94) 100%),
+      url("../hero/hero-familia.jpg");
+    background-size:cover, cover;
+    background-position:center, 62% center;
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  #inicio.hero-slider .hs-slide[data-slide="0"]{transition:none}
+}
+
+/* Tarjetas de cifras sobre la imagen: fondo más sólido para que el texto siempre se lea */
+#inicio.hero-slider .hs-slide[data-slide="0"] .hstat{
+  background:rgba(0,24,74,.78)!important;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  border-color:rgba(255,255,255,.22)!important;
+}
+
+/* Anillos animados del hero: más suaves sobre la imagen */
+#inicio.hero-slider .hs-slide[data-slide="0"] .as-ring{border-color:rgba(255,255,255,.08)}
