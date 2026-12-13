@@ -850,6 +850,7 @@ const ARTICULOS = {
 
   'upc-2027-impacto-afiliados-eps': {
     slug: 'upc-2027-impacto-afiliados-eps',
+    destacado: true,
     tag: 'EPS · Planeación 2027',
     titulo: 'UPC 2027 en Colombia: ¿Sube tu aporte a salud o mejora la atención en tu EPS?',
     fecha: 'Diciembre 2026',
@@ -926,7 +927,7 @@ const ARTICULOS = {
    ARTÍCULOS RELACIONADOS (los otros 2)
 ════════════════════════════════════════════════ */
 function getRelacionados(slugActual) {
-  return Object.values(ARTICULOS).filter(a => a.slug !== slugActual);
+  return Object.values(ARTICULOS).filter(a => a.slug !== slugActual).sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
 }
 
 /* ════════════════════════════════════════════════
@@ -1042,7 +1043,7 @@ function toggleFaq(btn) {
 ════════════════════════════════════════════════ */
 (function init() {
   const params = new URLSearchParams(window.location.search);
-  const slug = params.get('a') || 'traslado-eps';
+  const slug = params.get('a') || 'upc-2027-impacto-afiliados-eps';
   renderArticulo(slug);
 })();
 </script>
