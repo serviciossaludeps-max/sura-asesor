@@ -33753,7 +33753,9 @@ function _gEstilos() {
   st.textContent = `
   #gLoginOverlay{position:fixed;inset:0;z-index:100000;display:none;background:var(--bg);transition:opacity .45s ease;}
   #gLoginOverlay.glo-salida{opacity:0;}
-  .glo-wrap{position:absolute;inset:0;display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh;}
+  .glo-wrap{position:absolute;inset:0;display:grid;grid-template-columns:1fr;justify-items:center;align-content:center;min-height:100vh;}
+  .glo-marca{display:none !important;}
+  .glo-wrap > .glo-form{width:100%;display:flex;justify-content:center;}
   .glo-marca{position:relative;overflow:hidden;background:linear-gradient(145deg,#0B1220 0%,#12204A 55%,#1A4CE8 100%);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;}
   .glo-marca::before{content:'';position:absolute;inset:-20%;background:radial-gradient(circle at 75% 25%,rgba(200,229,43,.18),transparent 45%);animation:gloFlota 14s ease-in-out infinite alternate;}
   @keyframes gloFlota{from{transform:translate3d(0,0,0)}to{transform:translate3d(-30px,20px,0)}}
@@ -33871,8 +33873,20 @@ function _gValidarNombre() {
   document.getElementById('gHintNombre').textContent = v === '' ? 'Mínimo 3 caracteres' : (ok ? 'Nombre válido' : 'Escribe al menos 3 caracteres');
   return ok;
 }
+function _gAyudaAccesoInit() {
+  const card = document.querySelector('#gLoginOverlay .glo-card');
+  if (!card || document.getElementById('gAyudaAcceso')) return;
+  const d = document.createElement('div');
+  d.id = 'gAyudaAcceso';
+  d.style.cssText = 'margin-top:22px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);line-height:1.55;text-align:center;';
+  d.innerHTML = '<div style="font-weight:600;color:var(--text);margin-bottom:4px;">¿No puede ingresar?</div>'
+    + '<div>Use la misma cuenta de Google con la que solicitó acceso. Si no puede entrar con ella, recupérela en accounts.google.com.</div>'
+    + '<div style="margin-top:8px;"><a href="mailto:fran.viloria@asesorsura.com?subject=Acceso%20al%20CRM" style="color:var(--sura-blue,#1A4CE8);font-weight:600;text-decoration:none;">Contactar al administrador</a></div>';
+  card.appendChild(d);
+}
 function gLoginMostrar() {
   _gOverlay().style.display = 'flex';
+  _gAyudaAccesoInit();
   const ps = document.getElementById('pinScreen');
   if (ps) ps.style.display = 'none';
   const sp = document.getElementById('fb-splash');
@@ -34039,23 +34053,25 @@ function _ctxNecesitaConfirmacion() {
 function _ctxConfirmarAntesDeCargar() {
   return new Promise((resolve) => {
     if (!_ctxNecesitaConfirmacion()) { _ctxInicializar(); resolve(); return; }
+    const card = document.querySelector('#gLoginOverlay .glo-card');
+    if (!card) { _ctxInicializar(); resolve(); return; }
     const asegs = _ctxAsegs(), hab = _ctxCanalesHab();
-    const ov = document.createElement('div');
-    ov.id = 'ctxConfirmOverlay';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:rgba(10,20,40,.55);';
-    ov.innerHTML = '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px 28px;width:min(92vw,380px);box-shadow:0 20px 50px rgba(0,0,0,.25);">'
-      + '<div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px;">Elija su modo de trabajo</div>'
-      + '<div style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">Con esta selección se carga la configuración y los datos del panel.</div>'
+    // Una sola tarjeta: se ocultan los elementos de ingreso y se muestra el modo de trabajo en su lugar.
+    const ocultar = [...card.children].filter(e => e.id !== 'ctxConfBox');
+    ocultar.forEach(e => { e.dataset.v50 = e.style.display || ''; e.style.display = 'none'; });
+    let box = document.getElementById('ctxConfBox');
+    if (!box) { box = document.createElement('div'); box.id = 'ctxConfBox'; card.appendChild(box); }
+    box.style.display = 'block';
+    box.innerHTML = '<div style="font-size:20px;font-weight:700;color:var(--text);margin:0 0 4px;">Elija su modo de trabajo</div>'
+      + '<div style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">Con esta selección se cargan los datos y la configuración del panel.</div>'
       + '<label style="font-size:12px;color:var(--text-muted);">Aseguradora</label>'
-      + '<select id="ctxConfA" style="width:100%;margin:4px 0 14px;padding:8px;border-radius:8px;">'
+      + '<select id="ctxConfA" style="width:100%;margin:4px 0 14px;padding:10px;border-radius:10px;">'
       + asegs.map(a => '<option value="' + a + '">' + a + '</option>').join('') + '</select>'
       + '<div id="ctxConfCanalWrap"><label style="font-size:12px;color:var(--text-muted);">Canal</label>'
-      + '<select id="ctxConfC" style="width:100%;margin:4px 0 14px;padding:8px;border-radius:8px;">'
+      + '<select id="ctxConfC" style="width:100%;margin:4px 0 14px;padding:10px;border-radius:10px;">'
       + ['ESPECIALIZADO', 'TRADICIONAL'].map(k => '<option value="' + k + '">' + (k === 'TRADICIONAL' ? 'Tradicional' : 'Especializado') + (hab.includes(k) ? '' : ' (consulta)') + '</option>').join('')
       + '</select></div>'
-      + '<button id="ctxConfOk" class="btn btn-primary" style="width:100%;margin-top:8px;">Entrar al panel</button>'
-      + '</div>';
-    document.body.appendChild(ov);
+      + '<button id="ctxConfOk" class="glo-btn" style="width:100%;margin-top:8px;padding:13px;border-radius:12px;">Entrar al panel</button>';
     const selA = document.getElementById('ctxConfA');
     const wrapC = document.getElementById('ctxConfCanalWrap');
     const selC = document.getElementById('ctxConfC');
@@ -34064,7 +34080,8 @@ function _ctxConfirmarAntesDeCargar() {
     document.getElementById('ctxConfOk').onclick = () => {
       const a = selA.value, k = selC.value;
       _ctxAplicar(a, a === 'SURA' ? k : null, true);
-      ov.remove();
+      box.style.display = 'none';
+      ocultar.forEach(e => { e.style.display = e.dataset.v50 || ''; });
       resolve();
     };
   });
