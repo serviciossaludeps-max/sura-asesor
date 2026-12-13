@@ -225,6 +225,29 @@ footer a:hover{color:#fff}
 .hero-nav .back-home:hover{background:#fff!important;color:#0047BB!important;border-color:#fff!important}
 @media (max-width:640px){.back-home .bh-txt{display:none}.back-home{padding:.4rem .55rem}}
 </style>
+<style id="hero-traslado-foto">
+/* Hero de traslados: foto de gestión detrás, con overlay suave para que se vea la imagen */
+.hero-planes{
+  background:
+    linear-gradient(90deg, rgba(0,26,82,.80) 0%, rgba(0,26,82,.52) 48%, rgba(0,26,82,.22) 100%),
+    url("assets/hero/hero-traslado-gestion.jpg") center 35% / cover no-repeat,
+    linear-gradient(160deg,var(--deep) 0%,var(--navy) 60%,#003fa8 100%);
+}
+.hero-planes .hp-txt{color:rgba(255,255,255,.8)}
+.hero-planes .hp-sub{color:rgba(255,255,255,.88)}
+.hero-planes .hp-h1{text-shadow:0 2px 14px rgba(0,20,60,.35)}
+.hero-planes .hp-badge{background:rgba(0,26,82,.72)!important;border-color:rgba(255,255,255,.22)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.hero-planes .hp-badge-txt{color:rgba(255,255,255,.85)}
+.hero-planes .hp-badge-txt strong{color:#fff}
+@media (max-width:860px){
+  .hero-planes{
+    background:
+      linear-gradient(180deg, rgba(0,26,82,.55) 0%, rgba(0,26,82,.78) 55%, rgba(0,26,82,.92) 100%),
+      url("assets/hero/hero-traslado-gestion.jpg") center 30% / cover no-repeat,
+      linear-gradient(160deg,var(--deep) 0%,var(--navy) 60%,#003fa8 100%);
+  }
+}
+</style>
 </head>
 <body>
 
