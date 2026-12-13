@@ -2570,6 +2570,12 @@
         <div>
           <div class="page-title" id="pageTitle">Dashboard General</div>
           <div class="page-subtitle" id="pageSubtitle">Resumen de desempeño · 2026</div>
+          <div id="ctxChip" style="display:none;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--text-muted);">
+            <img id="ctxEmblema" src="sura-emblema.png" alt="SURA" width="18" height="18" style="display:none;object-fit:contain;">
+            <select id="ctxAseg" onchange="_ctxDesdeSelector()" style="font-size:12px;padding:2px 6px;border-radius:6px;"></select>
+            <select id="ctxCanal" onchange="_ctxDesdeSelector()" style="font-size:12px;padding:2px 6px;border-radius:6px;display:none;"></select>
+            <span id="ctxModo" style="display:none;font-size:11px;padding:2px 8px;border-radius:10px;"></span>
+          </div>
         </div>
       </div>
       <div style="display:flex;gap:10px;align-items:center;">
@@ -11128,7 +11134,7 @@ const pageTitles = {
   admin:        ['Administración de Usuarios', 'Aprobar, rechazar y gestionar accesos — Solo admin'],
   cotizaciones: ['Cotizaciones', 'Historial de cotizaciones generadas'],
   empresas:   ['Panel de Empresas', 'Base de datos · siniestralidad · ventas por empresa'],
-  inicio:    ['Bienvenido', 'Panel principal · Canal Especializado en Salud'],
+  inicio:    ['Bienvenido', 'Panel principal · ' + _ctxEtiqueta()],
   dashboard: ['Dashboard General', 'Resumen de desempeño · 2026'],
   registro: ['Registro de Ventas', 'Historial completo · todos los productos'],
   pbs: ['PBS / EPS', 'Afiliaciones, traslados e inclusiones'],
@@ -14503,6 +14509,7 @@ function guardarEdicion() {
   const idx = state.ventas.findIndex(x => x.id === _idEd);
   if (idx < 0) { alert('No se encontró el registro que intentas guardar. Cierra la ventana y vuelve a abrirlo desde la plantilla.'); return; }
   const v = state.ventas[idx];
+  if (v.producto === 'PBS' && _ctxBloquearRegistro(v.fecha)) return; // v45: modo consulta
 
   // D3: advertencia si la nueva fecha de radicación cambia el mes compensado
   const _fechaNueva = document.getElementById('eFecha').value;
@@ -17450,6 +17457,7 @@ const _f2bCtx = (!_editId && _F2B_FORM[modalTab]) ? _f2bPrecheck(modalTab) : nul
 
     // ── Comisión real según acumulado del mes COMPENSADO ────────────────
     let com, rango;
+    if (_ctxBloquearRegistro(fecha)) return; // v45: modo consulta
     const _canalNuevo = _canalPorFechaPBS(fecha); // OP tradicional PBS (v38): canal por ventana de compensación
     if (tipo === 'BENEFICIARIO') {
       const _edadInd = edadEnFecha(document.getElementById('vFechaNac').value, fecha);
@@ -33901,8 +33909,126 @@ async function gLoginGoogle() {
     if (btn) { btn.disabled = false; btn.innerHTML = _gBtnHTML; }
   }
 }
+// ── v45 · Modo de trabajo: aseguradora + canal ──
+// El contexto vive solo en la pestaña (sessionStorage), igual que la sesión.
+const _CTX_KEY = 'sura_ctx_v45';
+window._ctx = { aseg: null, canal: null, modo: 'registro', config: null };
+function _ctxAsegs() {
+  const p = window._perfilAsesor;
+  return (p && Array.isArray(p.aseguradoras) && p.aseguradoras.length) ? p.aseguradoras : [];
+}
+function _ctxCanalesHab() {
+  const p = window._perfilAsesor;
+  const c = (p && Array.isArray(p.canalesPBS)) ? p.canalesPBS.filter(x => x === 'ESPECIALIZADO' || x === 'TRADICIONAL') : [];
+  return c.length ? c : ['ESPECIALIZADO', 'TRADICIONAL'];
+}
+// Canal de una fecha de venta según su ventana de compensación (regla aprobada).
+function _ctxCanalDeFecha(fecha) {
+  const M = window.MotorComisionesTradicional;
+  if (!M || !fecha) return 'ESPECIALIZADO';
+  return M.canalDeVentana(_ventanaPBS(fecha)) || 'ESPECIALIZADO';
+}
+// Modo consulta: no se registra ni edita una venta PBS cuyo canal no está habilitado para el asesor.
+function _ctxBloquearRegistro(fecha) {
+  if (!window._ctx || window._ctx.aseg !== 'SURA' || !fecha) return false;
+  const canal = _ctxCanalDeFecha(fecha);
+  if (_ctxCanalesHab().includes(canal)) return false;
+  showToast('Modo consulta: no tiene habilitado el canal ' + (canal === 'TRADICIONAL' ? 'tradicional' : 'especializado') + ' para registrar ventas.');
+  return true;
+}
+function _ctxEtiqueta() {
+  const c = window._ctx;
+  if (!c || c.aseg !== 'SURA') return 'Canal Especializado en Salud';
+  return 'SURA · ' + (c.canal === 'TRADICIONAL' ? 'Tradicional' : 'Especializado') + (c.modo === 'consulta' ? ' · consulta' : '');
+}
+function _ctxFavicon(esSura) {
+  const l = document.querySelector('link[rel="icon"]');
+  if (l) l.href = esSura ? 'sura-emblema.png' : 'favicon-32.png';
+}
+function _ctxRenderChip() {
+  const chip = document.getElementById('ctxChip');
+  if (!chip) return;
+  const c = window._ctx, asegs = _ctxAsegs();
+  if (!asegs.length) { chip.style.display = 'none'; _ctxFavicon(false); return; }
+  chip.style.display = 'flex';
+  const esSura = c.aseg === 'SURA';
+  const selA = document.getElementById('ctxAseg');
+  selA.innerHTML = asegs.map(a => '<option value="' + a + '"' + (a === c.aseg ? ' selected' : '') + '>' + a + '</option>').join('');
+  selA.disabled = asegs.length < 2;
+  const selC = document.getElementById('ctxCanal');
+  selC.style.display = esSura ? '' : 'none';
+  if (esSura) {
+    const hab = _ctxCanalesHab();
+    selC.innerHTML = ['ESPECIALIZADO', 'TRADICIONAL'].map(k => '<option value="' + k + '"' + (k === c.canal ? ' selected' : '') + '>' +
+      (k === 'TRADICIONAL' ? 'Tradicional' : 'Especializado') + (hab.includes(k) ? '' : ' (consulta)') + '</option>').join('');
+  }
+  document.getElementById('ctxEmblema').style.display = esSura ? '' : 'none';
+  const m = document.getElementById('ctxModo');
+  m.style.display = esSura ? '' : 'none';
+  m.textContent = c.modo === 'consulta' ? 'consulta' : 'registro';
+  m.style.background = c.modo === 'consulta' ? 'var(--surface2)' : 'rgba(0,174,199,0.12)';
+  m.style.color = c.modo === 'consulta' ? 'var(--text-muted)' : '#00aec7';
+  _ctxFavicon(esSura);
+}
+async function _ctxCargarConfig() {
+  const c = window._ctx;
+  c.config = null;
+  if (c.aseg !== 'SURA' || !c.canal || !window.FB || !window.FB.db) return;
+  try {
+    const FS = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const snap = await FS.getDoc(FS.doc(window.FB.db, 'configuracion', 'SURA', 'canales', c.canal));
+    if (snap.exists()) c.config = snap.data();
+  } catch (e) { /* sin configuración publicada: se usan las tablas del módulo */ }
+}
+function _ctxAplicar(aseg, canal, persistir) {
+  const c = window._ctx;
+  c.aseg = aseg;
+  c.canal = aseg === 'SURA' ? canal : null;
+  c.modo = (aseg === 'SURA' && !_ctxCanalesHab().includes(c.canal)) ? 'consulta' : 'registro';
+  if (persistir) { try { sessionStorage.setItem(_CTX_KEY, JSON.stringify({ aseg: c.aseg, canal: c.canal })); } catch (e) {} }
+  _ctxRenderChip();
+  const sub = document.getElementById('pageSubtitle');
+  if (sub && sub.textContent.indexOf('Panel principal') === 0) sub.textContent = 'Panel principal · ' + _ctxEtiqueta();
+  _ctxCargarConfig();
+}
+// Registro del cambio de contexto (aseguradora, canal, modo). Requiere la regla de contextoHistorial; si falta, solo avisa.
+async function _ctxRegistrarHistorial(aseg, canal, modo) {
+  try {
+    const FS = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const uidAuth = (window.__fbAuth__ && window.__fbAuth__.currentUser) ? window.__fbAuth__.currentUser.uid : '';
+    await FS.setDoc(FS.doc(window.FB.db, 'contextoHistorial', (window.FB.UID || 'x') + '_' + Date.now()), {
+      cc: window.FB.UID || '', uid: uidAuth, aseguradora: aseg, canal: canal, modo: modo, fecha: new Date().toISOString() });
+  } catch (e) { console.warn('[contexto] historial no registrado (falta la regla de contextoHistorial):', e && e.message); }
+}
+function _ctxDesdeSelector() {
+  const previo = window._ctx.aseg + '|' + window._ctx.canal;
+  const a = document.getElementById('ctxAseg').value;
+  const k = document.getElementById('ctxCanal').value;
+  _ctxAplicar(a, a === 'SURA' ? k : null, true);
+  if (previo !== window._ctx.aseg + '|' + window._ctx.canal) _ctxRegistrarHistorial(window._ctx.aseg, window._ctx.canal, window._ctx.modo);
+}
+// Al entrar: aseguradora única o la última de la pestaña; canal: el último de la pestaña o el primero habilitado.
+function _ctxInicializar() {
+  const asegs = _ctxAsegs();
+  if (!asegs.length) { _ctxAplicar(null, null, false); return; }
+  let prev = null;
+  try { prev = JSON.parse(sessionStorage.getItem(_CTX_KEY) || 'null'); } catch (e) {}
+  const aseg = (prev && asegs.includes(prev.aseg)) ? prev.aseg : asegs[0];
+  let canal = null;
+  if (aseg === 'SURA') {
+    canal = (prev && prev.aseg === 'SURA' && ['ESPECIALIZADO', 'TRADICIONAL'].includes(prev.canal)) ? prev.canal : _ctxCanalesHab()[0];
+  }
+  _ctxAplicar(aseg, canal, true);
+}
+window._ctxInicializar = _ctxInicializar;
+window._ctxAplicar = _ctxAplicar;
+window._ctxBloquearRegistro = _ctxBloquearRegistro;
+window._ctxEtiqueta = _ctxEtiqueta;
+window._ctxDesdeSelector = _ctxDesdeSelector;
+
 async function gLoginEntrar(cc, perfil, conAnimacion) {
   window._perfilAsesor = perfil || null;
+  _ctxInicializar(); // v45: modo de trabajo según el perfil
   _ccIngresada = cc;
   pinGuardarSesion(cc);
   window.fbSetUID && window.fbSetUID(cc);
@@ -37552,6 +37678,7 @@ function guardarRegistroRapido() {
   const nombre   = nombrePropio(document.getElementById('rqNombre')?.value || '');
   const doc      = (document.getElementById('rqDoc')?.value || '').trim();
   const fecha    = document.getElementById('rqFecha')?.value || '';
+  if (_ctxBloquearRegistro(fecha)) return; // v45: modo consulta
   const empresa  = (document.getElementById('rqEmpresa')?.value || '').trim();
   const telefono = (document.getElementById('rqTelefono')?.value || '').trim();
   const tramite  = document.getElementById('rqTramite')?.value || 'SAT';
