@@ -41,7 +41,10 @@ nav .nav-links a.crm-link:hover{
 }
 
 /* Menú de tres líneas: agrupa Comparador, FAQ, Blog, Contacto y Acceso asesor */
-nav .nav-links > li.nav-more{position:relative;list-style:none}
+nav .nav-more{position:relative}
+/* Separación entre Directorio médico y Cotizar gratis */
+nav .nav-links{margin-right:1.25rem}
+nav .nav-btn{margin-left:0}
 nav .nav-more details{position:relative}
 nav .nav-more summary{list-style:none}
 nav .nav-more summary::-webkit-details-marker{display:none}
