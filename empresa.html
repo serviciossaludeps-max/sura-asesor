@@ -706,10 +706,15 @@
 }
 </style>
 <style id="volver-inicio">
-.back-home-bar{background:#001a52;border-bottom:1px solid rgba(255,255,255,.08);padding:.5rem 1.25rem}
-.back-home{display:inline-flex;align-items:center;gap:.4rem;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.38rem .9rem;font-size:.8rem;font-weight:600;text-decoration:none;transition:background .2s ease,border-color .2s ease,transform .2s ease}
-.back-home:hover{background:#0047BB;border-color:#0047BB;transform:translateY(-1px)}
-.back-home:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* Volver al inicio: dentro del menú, al mismo nivel que Cotizar gratis. Visible siempre (el menú es fijo). */
+.back-home,.nav-back,.nav-back-btn{display:inline-flex!important;align-items:center;gap:.4rem;flex-shrink:0;white-space:nowrap;color:#003087!important;background:transparent;border:1px solid rgba(0,71,187,.35);border-radius:999px;padding:.4rem .9rem;font-size:.78rem!important;font-weight:600;text-decoration:none;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease;margin-left:auto;margin-right:.6rem}
+.back-home:hover,.nav-back:hover,.nav-back-btn:hover{background:#0047BB!important;border-color:#0047BB!important;color:#fff!important;transform:translateY(-1px)}
+.back-home:focus-visible,.nav-back:focus-visible,.nav-back-btn:focus-visible{outline:2px solid #0047BB;outline-offset:3px}
+.hero{padding-top:54px!important}
+.hero-nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(26,76,232,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hero-nav .back-home{color:#fff!important;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
+.hero-nav .back-home:hover{background:#fff!important;color:#0047BB!important;border-color:#fff!important}
+@media (max-width:640px){.back-home .bh-txt{display:none}.back-home{padding:.4rem .55rem}}
 </style>
 </head>
 <body>
@@ -722,9 +727,10 @@
       <span class="ss-cb-sep" aria-hidden="true"></span>
       <img class="ss-cb-sura" src="assets/sura/Seguros_SURA_Logo_blanco.svg" alt="SURA" height="22">
     </div></div>
-    <div class="asesor-chip" id="asesorChip">Asesor SURA</div>
+    <a href="index.html" class="back-home" aria-label="Volver al inicio"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span class="bh-txt">Volver al inicio</span></a>
+<div class="asesor-chip" id="asesorChip">Asesor SURA</div>
   </nav>
-<div class="back-home-bar"><a class="back-home" href="index.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Volver al inicio</a></div>
+
 <div class="ss-disclaimer">Servicios Seguros es un sitio independiente de asesoría en seguros. La información y orientación comercial se ofrecen a través del canal de atención correspondiente.</div>
 
   <div class="hero-content animate">
