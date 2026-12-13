@@ -1420,7 +1420,16 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
         </div>
         <div class="bfoot"><span class="bdate">Abril 2026</span><a href="blog.html?a=beneficio-salud-productividad" class="bread">Leer más <svg class="lucide" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
       </article>
-    </div><div class="bc-controls"><button type="button" class="bc-arrow bc-prev" aria-label="Artículo anterior"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="bc-dots" role="tablist" aria-label="Elegir artículo"><button type="button" class="bc-dot is-active" role="tab" aria-selected="true" aria-label="Artículo 1"></button><button type="button" class="bc-dot" role="tab" aria-selected="false" aria-label="Artículo 2"></button><button type="button" class="bc-dot" role="tab" aria-selected="false" aria-label="Artículo 3"></button><button type="button" class="bc-dot" role="tab" aria-selected="false" aria-label="Artículo 4"></button><button type="button" class="bc-dot" role="tab" aria-selected="false" aria-label="Artículo 5"></button></div><button type="button" class="bc-arrow bc-next" aria-label="Artículo siguiente"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+ <article class="bcard rv">
+ <div class="bthumb bth3"><img src="blog-upc-2027.jpg" alt="Médico atendiendo a una paciente en consulta."></div>
+ <div class="bbody">
+ <p class="btag">EPS · Planeación 2027</p>
+ <h3 class="btitle">UPC 2027: ¿sube tu aporte a salud o mejora la atención en tu EPS?</h3>
+ <p class="bexc">El Ministerio de Salud propuso un aumento del 12,10 % en la UPC. Qué cambia para tu salario y tu atención.</p>
+ </div>
+ <div class="bfoot"><span class="bdate">Diciembre 2026</span><a href="blog.html?a=upc-2027-impacto-afiliados-eps" class="bread">Leer más <svg class="lucide" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a></div>
+ </article>
+    </div><div class="bc-controls"><button type="button" class="bc-arrow bc-prev" aria-label="Artículo anterior"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="bc-dots" role="tablist" aria-label="Elegir artículo"><button type="button" class="bc-dot is-active" role="tab" aria-selected="true" aria-label="Artículo 1"></button><button type="button" class="bc-dot" role="tab" aria-selected="false" aria-label="Artículo 2"></button><button type="button" class="bc-dot" role="tab" aria-selected="false" aria-label="Artículo 3"></button><button type="button" class="bc-dot" role="tab" aria-selected="false" aria-label="Artículo 4"></button><button type="button" class="bc-dot" role="tab" aria-selected="false" aria-label="Artículo 5"></button><button type="button" class="bc-dot" role="tab" aria-selected="false" aria-label="Artículo 6"></button></div><button type="button" class="bc-arrow bc-next" aria-label="Artículo siguiente"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
   </div>
 </section>
 
@@ -1599,7 +1608,7 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
       </div>
     </div>
     <div class="fb2">
-      <p class="fb2-copy">© 2026 Servicios Seguros · Fran Viloria · Asesor SURA autorizado · serviciosseguros.co</p>
+      <p class="fb2-copy">© 2026 Fran Viloria / Servicios Seguros. Todos los derechos reservados. · Asesor SURA autorizado · serviciosseguros.co</p>
       <div class="fb2-legal">
         <a href="politica-datos.html">Política de privacidad</a>
         
@@ -1757,7 +1766,7 @@ function aplicarAsesor() {
   var footPill = document.querySelector('.fb-pill-txt');
   if (footPill) footPill.textContent = a.nombre + ' \u00b7 Asesor autorizado SURA Colombia';
   var footCopy = document.querySelector('.fb2-copy');
-  if (footCopy) footCopy.textContent = '\u00a9 2026 Servicios Seguros \u00b7 ' + a.nombre + ' \u00b7 Asesor SURA autorizado \u00b7 serviciosseguros.co';
+  if (footCopy) footCopy.textContent = '\u00a9 2026 Fran Viloria / Servicios Seguros. Todos los derechos reservados. \u00b7 Asesor SURA autorizado \u00b7 serviciosseguros.co';
   var waMsg = encodeURIComponent('Hola ' + a.nombre_corto + ', quiero informacion sobre planes de salud SURA');
   var waEl = document.getElementById('wa-float');
   if (waEl) { waEl.href = 'https://wa.me/' + a.whatsapp + '?text=' + waMsg; waEl.setAttribute('target','_blank'); waEl.setAttribute('rel','noopener noreferrer'); }
