@@ -34023,10 +34023,56 @@ window._ctxAplicar = _ctxAplicar;
 window._ctxBloquearRegistro = _ctxBloquearRegistro;
 window._ctxEtiqueta = _ctxEtiqueta;
 window._ctxDesdeSelector = _ctxDesdeSelector;
+window._ctxConfirmarAntesDeCargar = _ctxConfirmarAntesDeCargar;
+
+// ── v48 · Confirmación del modo de trabajo ANTES de cargar el panel ──
+// Aparece solo si hay que elegir (varias aseguradoras, o SURA con más de un canal) y la pestaña aún no tiene contexto.
+function _ctxNecesitaConfirmacion() {
+  const asegs = _ctxAsegs();
+  if (!asegs.length) return false;
+  let prev = null;
+  try { prev = JSON.parse(sessionStorage.getItem(_CTX_KEY) || 'null'); } catch (e) {}
+  if (prev && asegs.includes(prev.aseg)) return false;
+  const eligeCanal = asegs.includes('SURA') && _ctxCanalesHab().length > 1;
+  return asegs.length > 1 || eligeCanal;
+}
+function _ctxConfirmarAntesDeCargar() {
+  return new Promise((resolve) => {
+    if (!_ctxNecesitaConfirmacion()) { _ctxInicializar(); resolve(); return; }
+    const asegs = _ctxAsegs(), hab = _ctxCanalesHab();
+    const ov = document.createElement('div');
+    ov.id = 'ctxConfirmOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(10,20,40,.55);';
+    ov.innerHTML = '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px 28px;width:min(92vw,380px);box-shadow:0 20px 50px rgba(0,0,0,.25);">'
+      + '<div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px;">Elija su modo de trabajo</div>'
+      + '<div style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">Con esta selección se carga la configuración y los datos del panel.</div>'
+      + '<label style="font-size:12px;color:var(--text-muted);">Aseguradora</label>'
+      + '<select id="ctxConfA" style="width:100%;margin:4px 0 14px;padding:8px;border-radius:8px;">'
+      + asegs.map(a => '<option value="' + a + '">' + a + '</option>').join('') + '</select>'
+      + '<div id="ctxConfCanalWrap"><label style="font-size:12px;color:var(--text-muted);">Canal</label>'
+      + '<select id="ctxConfC" style="width:100%;margin:4px 0 14px;padding:8px;border-radius:8px;">'
+      + ['ESPECIALIZADO', 'TRADICIONAL'].map(k => '<option value="' + k + '">' + (k === 'TRADICIONAL' ? 'Tradicional' : 'Especializado') + (hab.includes(k) ? '' : ' (consulta)') + '</option>').join('')
+      + '</select></div>'
+      + '<button id="ctxConfOk" class="btn btn-primary" style="width:100%;margin-top:8px;">Entrar al panel</button>'
+      + '</div>';
+    document.body.appendChild(ov);
+    const selA = document.getElementById('ctxConfA');
+    const wrapC = document.getElementById('ctxConfCanalWrap');
+    const selC = document.getElementById('ctxConfC');
+    const pintar = () => { wrapC.style.display = selA.value === 'SURA' ? '' : 'none'; };
+    selA.onchange = pintar; pintar();
+    document.getElementById('ctxConfOk').onclick = () => {
+      const a = selA.value, k = selC.value;
+      _ctxAplicar(a, a === 'SURA' ? k : null, true);
+      ov.remove();
+      resolve();
+    };
+  });
+}
 
 async function gLoginEntrar(cc, perfil, conAnimacion) {
   window._perfilAsesor = perfil || null;
-  _ctxInicializar(); // v45: modo de trabajo según el perfil
+  await _ctxConfirmarAntesDeCargar(); // v48: el modo de trabajo se confirma antes de cargar el panel
   _ccIngresada = cc;
   pinGuardarSesion(cc);
   window.fbSetUID && window.fbSetUID(cc);
