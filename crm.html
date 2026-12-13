@@ -2578,6 +2578,7 @@
             <select id="ctxAseg" onchange="_ctxDesdeSelector()" style="font-size:12px;padding:2px 6px;border-radius:6px;"></select>
             <select id="ctxCanal" onchange="_ctxDesdeSelector()" style="font-size:12px;padding:2px 6px;border-radius:6px;display:none;"></select>
             <span id="ctxModo" style="display:none;font-size:11px;padding:2px 8px;border-radius:10px;"></span>
+            <button id="admAsesoresBtn" onclick="admAbrirModal()" style="display:none;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;">Asesores</button>
           </div>
         </div>
       </div>
@@ -33913,6 +33914,10 @@ async function gLoginGoogle() {
       document.getElementById('gRegBox').style.display = 'block';
       return;
     }
+    if (perfil.estado === 'aprobado' && perfil.cc && !(perfil.aseguradoras || []).length) {
+      gLoginMsg('Su acceso aún no tiene aseguradora asignada. Contacte al administrador.', '#B45309');
+      await window.fbAuthSignOut(); return;
+    }
     if (perfil.estado === 'aprobado' && perfil.cc) { await gLoginEntrar(perfil.cc, perfil, true); return; }
     if (perfil.estado === 'pendiente') { gLoginMsg('Tu acceso está pendiente de aprobación.', '#B45309'); await window.fbAuthSignOut(); return; }
     gLoginMsg('Acceso no disponible. Contacta al administrador.', '#991B1B');
@@ -33981,6 +33986,8 @@ function _ctxRenderChip() {
   m.textContent = c.modo === 'consulta' ? 'consulta' : 'registro';
   m.style.background = c.modo === 'consulta' ? 'var(--surface2)' : 'rgba(0,174,199,0.12)';
   m.style.color = c.modo === 'consulta' ? 'var(--text-muted)' : '#00aec7';
+  const ab = document.getElementById('admAsesoresBtn');
+  if (ab) ab.style.display = _admEsAdmin() ? '' : 'none';
 }
 async function _ctxCargarConfig() {
   const c = window._ctx;
@@ -34086,6 +34093,128 @@ function _ctxConfirmarAntesDeCargar() {
     };
   });
 }
+
+// ── v51 · Panel de aprobación y seguimiento de asesores (solo administrador) ──
+const _ADM_UMBRAL_DIAS = 45;
+async function _admFS() { return window._admFSOverride || await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'); }
+function _admEsAdmin() { const p = window._perfilAsesor; return !!(p && p.rol === 'admin' && p.estado === 'aprobado'); }
+function _admUid() { return (window.__fbAuth__ && window.__fbAuth__.currentUser) ? window.__fbAuth__.currentUser.uid : ''; }
+function _admDias(iso) { if (!iso) return null; const t = Date.parse(iso); return isNaN(t) ? null : Math.floor((Date.now() - t) / 86400000); }
+function _admCodigoValido(c) { return /^[a-z0-9-]{3,30}$/.test(c || ''); }
+function _admCodigoDesde(n) { return (n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30); }
+async function admCargarAsesores() {
+  const FS = await _admFS();
+  const snap = await FS.getDocs(FS.query(FS.collection(window.FB.db, 'asesores'), FS.where('estado', 'in', ['pendiente', 'aprobado', 'suspendido'])));
+  const out = []; snap.forEach(d => out.push(Object.assign({ uid: d.id }, d.data()))); return out;
+}
+async function admAprobar(uid, d) {
+  if (!_admEsAdmin()) throw new Error('Solo el administrador puede aprobar.');
+  if (!d.aseguradoras.length) throw new Error('Elija al menos una aseguradora.');
+  if (!d.canales.length) throw new Error('Elija al menos un canal.');
+  if (!_admCodigoValido(d.codigo)) throw new Error('Código de ruta inválido: 3 a 30 letras, números o guiones.');
+  const FS = await _admFS(), db = window.FB.db;
+  if ((await FS.getDoc(FS.doc(db, 'rutas', d.codigo))).exists()) throw new Error('Ese código de ruta ya existe. Elija otro.');
+  const iso = new Date().toISOString();
+  await FS.setDoc(FS.doc(db, 'rutas', d.codigo), { uid: uid, nombre: d.nombre || '', activo: true, creadoEn: iso });
+  await FS.updateDoc(FS.doc(db, 'asesores', uid), { estado: 'aprobado', rol: 'asesor', aseguradoras: d.aseguradoras, canalesPBS: d.canales, rutaCodigo: d.codigo, aprobadoEn: iso, aprobadoPor: _admUid() });
+}
+async function admRechazar(uid) {
+  if (!_admEsAdmin()) throw new Error('Solo el administrador puede rechazar.');
+  const FS = await _admFS();
+  await FS.updateDoc(FS.doc(window.FB.db, 'asesores', uid), { estado: 'rechazado', rechazadoEn: new Date().toISOString(), rechazadoPor: _admUid() });
+}
+// Suspende un asesor: se bloquea su acceso y sus leads (nuevos y existentes) pasan a la bandeja del administrador.
+async function admSuspender(uid, codigo) {
+  if (!_admEsAdmin()) throw new Error('Solo el administrador puede suspender.');
+  const admin = _admUid();
+  if (!admin || uid === admin) throw new Error('No puede suspenderse a sí mismo.');
+  const FS = await _admFS(), db = window.FB.db, iso = new Date().toISOString();
+  await FS.updateDoc(FS.doc(db, 'asesores', uid), { estado: 'suspendido', suspendidoEn: iso, suspendidoPor: admin });
+  if (codigo) await FS.updateDoc(FS.doc(db, 'rutas', codigo), { uid: admin, reasignadoDesde: uid, reasignadoEn: iso });
+  const leads = await FS.getDocs(FS.query(FS.collection(db, 'leads'), FS.where('asesorUid', '==', uid)));
+  let n = 0;
+  for (const d of leads.docs) { await FS.updateDoc(d.ref, { asesorUid: admin, reasignadoDesde: uid }); n++; }
+  return n;
+}
+async function admReactivar(uid) {
+  if (!_admEsAdmin()) throw new Error('Solo el administrador puede reactivar.');
+  const FS = await _admFS();
+  await FS.updateDoc(FS.doc(window.FB.db, 'asesores', uid), { estado: 'aprobado', reactivadoEn: new Date().toISOString() });
+}
+function admCerrarModal() { const ov = document.getElementById('admAsesoresModal'); if (ov) ov.style.display = 'none'; }
+function _admFila(a) {
+  return '<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">'
+    + '<div style="font-weight:600;">' + (a.nombre || '(sin nombre)') + ' <span style="color:var(--text-muted);font-weight:400;">· cédula ' + (a.cc || '') + '</span></div>'
+    + '<div style="font-size:12px;color:var(--text-muted);margin:2px 0 8px;">' + (a.email || '') + '</div>';
+}
+function _admPintar(lista) {
+  const cont = document.getElementById('admLista');
+  if (!cont) return;
+  const pend = lista.filter(a => a.estado === 'pendiente');
+  const act = lista.filter(a => a.estado !== 'pendiente');
+  let h = '<div style="font-weight:700;margin-bottom:6px;">Solicitudes pendientes (' + pend.length + ')</div>';
+  if (!pend.length) h += '<div style="color:var(--text-muted);margin-bottom:14px;">No hay solicitudes pendientes.</div>';
+  pend.forEach(a => {
+    h += _admFila(a)
+      + '<div style="font-size:12px;margin-bottom:6px;">Aseguradora: <label><input type="checkbox" id="asg-' + a.uid + '-SURA" value="SURA"> SURA</label></div>'
+      + '<div style="font-size:12px;margin-bottom:6px;">Canales: <label><input type="checkbox" id="can-' + a.uid + '-ESP" value="ESPECIALIZADO"> Especializado</label> <label><input type="checkbox" id="can-' + a.uid + '-TRA" value="TRADICIONAL"> Tradicional</label></div>'
+      + '<div style="font-size:12px;margin-bottom:8px;">Código de ruta: <input id="cod-' + a.uid + '" value="' + _admCodigoDesde(a.nombre) + '" style="padding:4px 6px;border-radius:6px;border:1px solid var(--border);"></div>'
+      + '<button class="btn btn-primary btn-sm" onclick="admAprobarClic(\'' + a.uid + '\',\'' + (a.nombre || '').replace(/\'/g, '') + '\')">Aprobar</button> '
+      + '<button class="btn btn-secondary btn-sm" onclick="admRechazarClic(\'' + a.uid + '\')">Rechazar</button></div>';
+  });
+  h += '<div style="font-weight:700;margin:16px 0 6px;">Asesores activos y suspendidos (' + act.length + ')</div>';
+  act.forEach(a => {
+    const dias = _admDias(a.ultimoAcceso);
+    const sinAct = dias === null ? 'Sin registro de acceso' : (dias > _ADM_UMBRAL_DIAS ? 'Sin actividad hace ' + dias + ' días: confirme por contacto directo' : 'Activo hace ' + dias + ' días');
+    h += _admFila(a)
+      + '<div style="font-size:12px;margin-bottom:8px;">Estado: <b>' + a.estado + '</b> · ruta: ' + (a.rutaCodigo || '—') + ' · aseguradoras: ' + ((a.aseguradoras || []).join(', ') || '—') + '</div>'
+      + '<div style="font-size:12px;color:' + (dias > _ADM_UMBRAL_DIAS ? '#B45309' : 'var(--text-muted)') + ';margin-bottom:8px;">' + sinAct + '</div>'
+      + (a.estado === 'aprobado'
+          ? '<button class="btn btn-secondary btn-sm" onclick="admSuspenderClic(\'' + a.uid + '\',\'' + (a.rutaCodigo || '') + '\')">Suspender</button>'
+          : '<button class="btn btn-secondary btn-sm" onclick="admReactivarClic(\'' + a.uid + '\')">Reactivar</button>')
+      + '</div>';
+  });
+  cont.innerHTML = h;
+}
+async function admAbrirModal() {
+  if (!_admEsAdmin()) return;
+  let ov = document.getElementById('admAsesoresModal');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'admAsesoresModal';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:90000;display:flex;align-items:center;justify-content:center;background:rgba(10,20,40,.45);';
+    ov.innerHTML = '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;width:min(94vw,720px);max-height:86vh;overflow:auto;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="font-size:18px;font-weight:700;">Asesores</div>'
+      + '<button class="btn btn-secondary btn-sm" onclick="admCerrarModal()">Cerrar</button></div><div id="admLista">Cargando…</div></div>';
+    document.body.appendChild(ov);
+  }
+  ov.style.display = 'flex';
+  try { _admPintar(await admCargarAsesores()); }
+  catch (e) { document.getElementById('admLista').textContent = 'No se pudo cargar: ' + (e.message || e); }
+}
+async function admAprobarClic(uid, nombre) {
+  const asegs = [];
+  if (document.getElementById('asg-' + uid + '-SURA')?.checked) asegs.push('SURA');
+  const canales = [];
+  if (document.getElementById('can-' + uid + '-ESP')?.checked) canales.push('ESPECIALIZADO');
+  if (document.getElementById('can-' + uid + '-TRA')?.checked) canales.push('TRADICIONAL');
+  try { await admAprobar(uid, { nombre: nombre, aseguradoras: asegs, canales: canales, codigo: document.getElementById('cod-' + uid).value.trim() }); }
+  catch (e) { alert(e.message || e); return; }
+  admAbrirModal();
+}
+async function admRechazarClic(uid) { if (!confirm('¿Rechazar esta solicitud?')) return; try { await admRechazar(uid); } catch (e) { alert(e.message || e); } admAbrirModal(); }
+async function admSuspenderClic(uid, codigo) {
+  if (!confirm('¿Suspender este asesor? Sus leads pasarán a su bandeja de administrador.')) return;
+  try { const n = await admSuspender(uid, codigo); alert('Asesor suspendido. Leads reasignados: ' + n + '.'); }
+  catch (e) { alert(e.message || e); }
+  admAbrirModal();
+}
+async function admReactivarClic(uid) { try { await admReactivar(uid); } catch (e) { alert(e.message || e); } admAbrirModal(); }
+window.admAbrirModal = admAbrirModal; window.admCerrarModal = admCerrarModal;
+window.admAprobarClic = admAprobarClic; window.admRechazarClic = admRechazarClic;
+window.admSuspenderClic = admSuspenderClic; window.admReactivarClic = admReactivarClic;
+window.admAprobar = admAprobar; window.admSuspender = admSuspender; window.admRechazar = admRechazar; window.admReactivar = admReactivar;
+window.admCargarAsesores = admCargarAsesores; window._admCodigoDesde = _admCodigoDesde;
 
 async function gLoginEntrar(cc, perfil, conAnimacion) {
   window._perfilAsesor = perfil || null;
