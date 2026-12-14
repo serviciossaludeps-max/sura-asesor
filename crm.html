@@ -27006,42 +27006,8 @@ function getDefaultConfigAnio(anio) {
     productosExtra: [], // { nombre, ppto: [12 meses], comPct }
     comSptiPct: 7,
     comSpdPct: 8,
-    tarifasSptiConIVA: {
-      PREFERENCIAL: {
-        '0-40':  { mensual:167076, trimestre:488713, semestre:954315, anual:1824170 },
-        '41-50': { mensual:179725, trimestre:525715, semestre:1026568, anual:1962284 },
-        '51-59': { mensual:222700, trimestre:651418, semestre:1272029, anual:2431481 },
-        // Continuidad por edad (fuera de venta nueva) — matriz 2026, autorizado por el PO
-        '60-70': { mensual:297860, trimestre:871271, semestre:1701338, anual:3252103 },
-        '71+':   { mensual:447500, trimestre:1308983, semestre:2556060, anual:4885903 },
-      },
-      CLASICO: {
-        '0-40':  { mensual:147480, trimestre:431395, semestre:842388, anual:1610221 },
-        '41-50': { mensual:161309, trimestre:471848, semestre:921381, anual:1761219 },
-        '51-59': { mensual:202171, trimestre:580976, semestre:1154774, anual:2207349 },
-        // Continuidad por edad (fuera de venta nueva) — matriz 2026, autorizado por el PO
-        '60-70': { mensual:275776, trimestre:806674, semestre:1575198, anual:3010988 },
-        '71+':   { mensual:432018, trimestre:1263697, semestre:2467632, anual:4716873 },
-      }
-    },
-    tarifasSptiSinIVA: {
-      PREFERENCIAL: {
-        '0-40':  { mensual:159120, trimestre:465441, semestre:908871, anual:1737305 },
-        '41-50': { mensual:171167, trimestre:500681, semestre:977684, anual:1868842 },
-        '51-59': { mensual:212095, trimestre:620398, semestre:1211456, anual:2315696 },
-        // Continuidad por edad (fuera de venta nueva) — matriz 2026, autorizado por el PO
-        '60-70': { mensual:283676, trimestre:829782, semestre:1620322, anual:3097241 },
-        '71+':   { mensual:426190, trimestre:1246650, semestre:2434343, anual:4653241 },
-      },
-      CLASICO: {
-        '0-40':  { mensual:140457, trimestre:410852, semestre:802274, anual:1533544 },
-        '41-50': { mensual:153628, trimestre:449379, semestre:877506, anual:1677351 },
-        '51-59': { mensual:192544, trimestre:553310, semestre:1099785, anual:2102237 },
-        // Continuidad por edad (fuera de venta nueva) — matriz 2026, autorizado por el PO
-        '60-70': { mensual:262644, trimestre:768261, semestre:1500189, anual:2867608 },
-        '71+':   { mensual:411446, trimestre:1203521, semestre:2350126, anual:4492260 },
-      }
-    },
+    tarifasSptiConIVA: {}, // v53: tarifas desde pricing.js (TARIFAS_POR_ANIO)
+    tarifasSptiSinIVA: {},
     tablaComPBS: {
       '<=75%':              [15000,30000,40000,46000,54000],
       '76% - 90%':          [10500,21000,28500,32200,37800],
@@ -27173,6 +27139,55 @@ function setConfigAnioTab(tab, btn) {
   renderConfigAnioTab(tab);
 }
 
+// ── v53 · Tarifas y comisiones de SURA en solo lectura ──
+function _avisoTablasHeredadas() {
+  const MP = window.MotorProducto;
+  if (!MP || !MP.tablasDelAnio) return '';
+  const t = MP.tablasDelAnio(AÑO_ACTUAL);
+  if (!t) return 'Sin tablas de tarifas para ' + AÑO_ACTUAL + ' en pricing.js.';
+  if (t._heredadaDe) return 'Tarifas de ' + AÑO_ACTUAL + ' heredadas de ' + t._heredadaDe + ' sin confirmación de SURA.';
+  return '';
+}
+function _caRenderTarifasSoloLectura() {
+  const tbody = document.getElementById('caTarifasSptiBody');
+  if (!tbody) return;
+  let aviso = document.getElementById('caTarifasAviso');
+  if (!aviso) {
+    tbody.closest('table').insertAdjacentHTML('beforebegin', '<div id="caTarifasAviso" style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;"></div>');
+    aviso = document.getElementById('caTarifasAviso');
+  }
+  const MP = window.MotorProducto, BC = window.BusinessConfig;
+  const t = (MP && MP.tablasDelAnio) ? MP.tablasDelAnio(configAnioActivo) : null;
+  if (!t || !t.SPTI_SIN_IVA) {
+    aviso.textContent = 'Sin tablas de tarifas para ' + configAnioActivo + ' en pricing.js. No se pueden registrar ventas SPTI de ese año.';
+    tbody.innerHTML = '<tr><td colspan="6" style="padding:12px;">—</td></tr>';
+    return;
+  }
+  aviso.textContent = t._heredadaDe
+    ? 'Tarifas heredadas de ' + t._heredadaDe + ' sin confirmación de SURA. Se mantienen vigentes hasta la confirmación de la nueva tarifa.'
+    : 'Tarifas de ' + configAnioActivo + ' cargadas desde pricing.js.';
+  const conIva = BC.pricing.computeSPTIConIVA(t.SPTI_SIN_IVA, BC.constants.IVA_FACTOR);
+  const f = v => (v ? '$' + Number(v).toLocaleString('es-CO') : '—');
+  const planes = [
+    {plan:'PREFERENCIAL',edad:'0-40'},{plan:'PREFERENCIAL',edad:'41-50'},{plan:'PREFERENCIAL',edad:'51-59'},{plan:'PREFERENCIAL',edad:'60-70'},{plan:'PREFERENCIAL',edad:'71+'},
+    {plan:'CLASICO',edad:'0-40'},{plan:'CLASICO',edad:'41-50'},{plan:'CLASICO',edad:'51-59'},{plan:'CLASICO',edad:'60-70'},{plan:'CLASICO',edad:'71+'}
+  ];
+  tbody.innerHTML = planes.map(({plan,edad}) => {
+    const c = (conIva[plan] || {})[edad] || {};
+    const s_ = (t.SPTI_SIN_IVA[plan] || {})[edad] || {};
+    return '<tr style="border-top:1px solid var(--border);"><td style="padding:9px 12px;font-size:12.5px;font-weight:600;">' + (plan === 'PREFERENCIAL' ? 'Preferencial' : 'Clásico') + ' ' + edad + '</td>'
+      + '<td style="padding:9px 12px;">' + f(c.mensual) + '</td><td style="padding:9px 12px;">' + f(s_.mensual) + '</td>'
+      + '<td style="padding:9px 12px;">' + f(c.trimestre) + '</td><td style="padding:9px 12px;">' + f(c.semestre) + '</td><td style="padding:9px 12px;">' + f(c.anual) + '</td></tr>';
+  }).join('');
+}
+function _caSoloLecturaComisiones() {
+  const cm = (window.BusinessConfig && window.BusinessConfig.commissions && window.BusinessConfig.commissions.COM_PCT) || {};
+  const s_ = document.getElementById('caComSpti'), p_ = document.getElementById('caComSpd');
+  if (s_) { if (cm.SPTI != null) s_.value = Math.round(cm.SPTI * 100); s_.disabled = true; }
+  if (p_) { if (cm.SPD != null) p_.value = Math.round(cm.SPD * 100); p_.disabled = true; }
+  document.querySelectorAll('#caComPBSBody input').forEach(i => { i.disabled = true; });
+}
+
 function renderConfigAnioTab(tab) {
   const el = document.getElementById('configAnio' + tab.charAt(0).toUpperCase() + tab.slice(1));
   if (el) el.style.display = '';
@@ -27208,27 +27223,7 @@ function renderConfigAnioTab(tab) {
       </div>`).join('');
 
   } else if (tab === 'tarifas') {
-    const tbody = document.getElementById('caTarifasSptiBody');
-    const planes = [
-      { plan:'PREFERENCIAL', edad:'0-40' }, { plan:'PREFERENCIAL', edad:'41-50' }, { plan:'PREFERENCIAL', edad:'51-59' },
-      { plan:'PREFERENCIAL', edad:'60-70' }, { plan:'PREFERENCIAL', edad:'71+' }, // continuidad por edad
-      { plan:'CLASICO', edad:'0-40' }, { plan:'CLASICO', edad:'41-50' }, { plan:'CLASICO', edad:'51-59' },
-      { plan:'CLASICO', edad:'60-70' }, { plan:'CLASICO', edad:'71+' }, // continuidad por edad
-    ];
-    tbody.innerHTML = planes.map(({plan,edad}) => {
-      const tc_ = (d.tarifasSptiConIVA[plan]||{})[edad] || {};
-      const ts_ = (d.tarifasSptiSinIVA[plan]||{})[edad] || {};
-      const id = `${plan}_${edad.replace('-','_')}`;
-      return `<tr style="border-top:1px solid var(--border);">
-        <td style="padding:9px 12px;font-size:12.5px;font-weight:600;">${plan==='PREFERENCIAL'?'Preferencial':'Clásico'} ${edad}</td>
-        <td style="padding:9px 12px;"><input type="number" class="form-control" id="ta_civa_${id}" value="${tc_.mensual||0}" style="width:120px;font-family:var(--mono);font-size:12px;"></td>
-        <td style="padding:9px 12px;"><input type="number" class="form-control" id="ta_siva_${id}" value="${ts_.mensual||0}" style="width:120px;font-family:var(--mono);font-size:12px;"></td>
-        <td style="padding:9px 12px;"><input type="number" class="form-control" id="ta_trim_${id}" value="${tc_.trimestre||0}" style="width:120px;font-family:var(--mono);font-size:12px;"></td>
-        <td style="padding:9px 12px;"><input type="number" class="form-control" id="ta_sem_${id}" value="${tc_.semestre||0}" style="width:120px;font-family:var(--mono);font-size:12px;"></td>
-        <td style="padding:9px 12px;"><input type="number" class="form-control" id="ta_anu_${id}" value="${tc_.anual||0}" style="width:120px;font-family:var(--mono);font-size:12px;"></td>
-      </tr>`;
-    }).join('');
-
+    _caRenderTarifasSoloLectura();
   } else if (tab === 'comisiones') {
     document.getElementById('caComSpti').value = d.comSptiPct || 7;
     document.getElementById('caComSpd').value  = d.comSpdPct  || 8;
@@ -27248,6 +27243,7 @@ function renderConfigAnioTab(tab) {
       </tr>`;
     }).join('');
 
+    _caSoloLecturaComisiones();
   } else if (tab === 'campanas') {
     renderCampanasConfig();
   }
@@ -27274,46 +27270,8 @@ function guardarConfigAnio(seccion) {
     d.productosExtra = productosExtraTemp;
     { const _s1 = parseFloat(document.getElementById('caMetaS1')?.value), _s2 = parseFloat(document.getElementById('caMetaS2')?.value);
       d.metaCancelacion = (isNaN(_s1) || isNaN(_s2)) ? null : { S1: _s1, S2: _s2 }; }
-  } else if (seccion === 'tarifas') {
-    const planes = [
-      { plan:'PREFERENCIAL', edad:'0-40' }, { plan:'PREFERENCIAL', edad:'41-50' }, { plan:'PREFERENCIAL', edad:'51-59' },
-      { plan:'PREFERENCIAL', edad:'60-70' }, { plan:'PREFERENCIAL', edad:'71+' }, // continuidad por edad
-      { plan:'CLASICO', edad:'0-40' }, { plan:'CLASICO', edad:'41-50' }, { plan:'CLASICO', edad:'51-59' },
-      { plan:'CLASICO', edad:'60-70' }, { plan:'CLASICO', edad:'71+' }, // continuidad por edad
-    ];
-    planes.forEach(({plan,edad}) => {
-      const id = `${plan}_${edad.replace('-','_')}`;
-      if (!d.tarifasSptiConIVA[plan]) d.tarifasSptiConIVA[plan] = {};
-      if (!d.tarifasSptiSinIVA[plan]) d.tarifasSptiSinIVA[plan] = {};
-      d.tarifasSptiConIVA[plan][edad] = {
-        mensual: parseInt(document.getElementById(`ta_civa_${id}`)?.value)||0,
-        trimestre: parseInt(document.getElementById(`ta_trim_${id}`)?.value)||0,
-        semestre: parseInt(document.getElementById(`ta_sem_${id}`)?.value)||0,
-        anual: parseInt(document.getElementById(`ta_anu_${id}`)?.value)||0,
-      };
-      // Fix (hallazgo de doble IVA): antes, trimestre/semestre/anual se copiaban
-      // directamente del valor CON IVA sin convertir — al pasar de nuevo por
-      // computeSPTIConIVA() en MotorProducto, el IVA quedaba aplicado dos veces.
-      // Ahora se derivan dividiendo por IVA_FACTOR (misma fuente que ya usa el
-      // resto del archivo, BusinessConfig.constants.IVA_FACTOR).
-      d.tarifasSptiSinIVA[plan][edad] = {
-        mensual: parseInt(document.getElementById(`ta_siva_${id}`)?.value)||0,
-        trimestre: Math.round(d.tarifasSptiConIVA[plan][edad].trimestre / IVA_FACTOR),
-        semestre: Math.round(d.tarifasSptiConIVA[plan][edad].semestre / IVA_FACTOR),
-        anual: Math.round(d.tarifasSptiConIVA[plan][edad].anual / IVA_FACTOR),
-      };
-    });
   } else if (seccion === 'comisiones') {
-    d.comSptiPct = parseFloat(document.getElementById('caComSpti')?.value) || 7;
-    d.comSpdPct  = parseFloat(document.getElementById('caComSpd')?.value)  || 8;
-    d.productosExtra = productosExtraTemp;
-    const comKeys = Object.keys(d.tablaComPBS || COM_TABLE);
-    comKeys.forEach(criterio => {
-      d.tablaComPBS[criterio] = [0,1,2,3,4].map(ri => {
-        const el = document.getElementById(`cpbs_${criterio.replace(/[^a-z0-9]/gi,'_')}_${ri}`);
-        return parseInt(el?.value)||0;
-      });
-    });
+    d.productosExtra = productosExtraTemp; // v53: comisiones de SURA y tabla PBS son solo lectura
   } else if (seccion === 'campanas') {
     d.campanas = campanasTemp;
   }
@@ -27355,9 +27313,16 @@ function _completarDescuentosSPTI(tabla, tablaSinIva) {
 function syncConfigAnioActual() {
   const d = getConfigAnio(AÑO_ACTUAL);
   // Actualizar constantes runtime (tarifas, comisiones) — solo en memoria
-  const _sinIvaConDctos = _completarDescuentosSPTI(d.tarifasSptiSinIVA);
-  Object.assign(SPTI_TARIFAS, _completarDescuentosSPTI(d.tarifasSptiConIVA, _sinIvaConDctos));
-  Object.assign(SPTI_SIN_IVA, _sinIvaConDctos);
+  // v53: las tarifas SPTI vienen de pricing.js (TARIFAS_POR_ANIO). La configuración del año no las define.
+  const _tpr = (window.MotorProducto && window.MotorProducto.tablasDelAnio) ? window.MotorProducto.tablasDelAnio(AÑO_ACTUAL) : null;
+  if (_tpr && _tpr.SPTI_SIN_IVA && window.BusinessConfig && window.BusinessConfig.pricing) {
+    Object.assign(SPTI_TARIFAS, window.BusinessConfig.pricing.computeSPTIConIVA(_tpr.SPTI_SIN_IVA, window.BusinessConfig.constants.IVA_FACTOR));
+    Object.assign(SPTI_SIN_IVA, _tpr.SPTI_SIN_IVA);
+  } else {
+    const _sinIvaConDctos = _completarDescuentosSPTI(d.tarifasSptiSinIVA || {});
+    Object.assign(SPTI_TARIFAS, _completarDescuentosSPTI(d.tarifasSptiConIVA || {}, _sinIvaConDctos));
+    Object.assign(SPTI_SIN_IVA, _sinIvaConDctos);
+  }
   if (d.tablaComPBS) Object.assign(COM_TABLE, d.tablaComPBS);
   // Actualizar presupuesto en memoria (sin escribir a Firestore)
   // guardarConfig() ya mantiene configAnios y estadoMeta sincronizados entre sí
@@ -27385,7 +27350,7 @@ function crearNuevoAnio() {
 }
 
 function resetTarifasAnio() {
-  if (!confirm('¿Restaurar las tarifas SPTI a los valores por defecto de 2026?')) return;
+  showToast('Las tarifas se toman de pricing.js y no se restauran desde esta pantalla'); return;
   const def = getDefaultConfigAnio(configAnioActivo);
   configAnioData.tarifasSptiConIVA = def.tarifasSptiConIVA;
   configAnioData.tarifasSptiSinIVA = def.tarifasSptiSinIVA;
@@ -34116,7 +34081,9 @@ function _admPintar(lista) {
   if (!cont) return;
   const pend = lista.filter(a => a.estado === 'pendiente');
   const act = lista.filter(a => a.estado !== 'pendiente');
-  let h = '<div style="font-weight:700;margin-bottom:6px;">Solicitudes pendientes (' + pend.length + ')</div>';
+  const _av = (new Date().getMonth() >= 2) ? _avisoTablasHeredadas() : '';
+  let h = _av ? '<div style="font-size:12px;color:#B45309;margin-bottom:10px;">' + _av + '</div>' : '';
+  h += '<div style="font-weight:700;margin-bottom:6px;">Solicitudes pendientes (' + pend.length + ')</div>';
   if (!pend.length) h += '<div style="color:var(--text-muted);margin-bottom:14px;">No hay solicitudes pendientes.</div>';
   pend.forEach(a => {
     h += _admFila(a)
