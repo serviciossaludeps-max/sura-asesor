@@ -1,0 +1,33 @@
+/* Pie de página compartido: reglas que antes solo existían en el <style> de index.html.
+   Se cargan en las subpáginas de planes y servicios. */
+footer {  background:var(--deep, #001A52); padding:3rem 2rem 2rem; }
+.fi2 { max-width:1180px; margin:0 auto; }
+.ft { display:flex; justify-content:space-between; align-items:flex-start; gap:2rem; flex-wrap:wrap; padding-bottom:1.75rem; border-bottom:1px solid rgba(255,255,255,.06); }
+.fb-pill { display:inline-flex; align-items:center; gap:4px; background:rgba(255,184,0,.08); border:1px solid rgba(255,184,0,.15); border-radius:3px; padding:.2rem .5rem; margin-top:.55rem; }
+.fb-pill-dot { width:4px; height:4px; border-radius:50%; background:var(--gold, #FFB800); }
+.fb-pill-txt { font-size:.6rem; font-weight:600; color:rgba(255,255,255,.35); letter-spacing:.05em; text-transform:uppercase; }
+.fb-desc { font-size:.76rem; color:rgba(255,255,255,.24); line-height:1.75; max-width:260px; margin-top:.6rem; }
+.fc h4 { font-size:.62rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.25); margin-bottom:.65rem; }
+.fc ul { list-style:none; display:flex; flex-direction:column; gap:.42rem; }
+.fc a { font-size:.76rem; color:rgba(255,255,255,.34); text-decoration:none; transition:color .18s; }
+.fc a:hover { color:#fff; }
+.fb2 { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; padding-top:1.25rem; }
+.fb2-copy { font-size:.68rem; color:rgba(255,255,255,.18); }
+.fb2-legal { display:flex; gap:1.25rem; }
+.fb2-legal a { font-size:.68rem; color:rgba(255,255,255,.18); text-decoration:none; transition:color .16s; }
+.fb2-legal a:hover { color:rgba(255,255,255,.45); }
+.soc-wrap { display:flex;flex-direction:column;gap:.55rem;margin-top:1.5rem }
+.soc-tit { font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase }
+.soc-row { display:flex;gap:.6rem;flex-wrap:wrap }
+.soc { width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .2s ease,background .2s ease,color .2s ease;border-radius:12px }
+.soc svg { width:40px;height:40px;display:block }
+.soc:hover { transform:translateY(-2px) }
+.soc:focus-visible { outline:2px solid currentColor;outline-offset:3px }
+.soc-claro { color:var(--blue,#1A4CE8) }
+.soc-claro .soc-tit { color:var(--blue,#1A4CE8) }
+.soc-claro .soc:hover { background:rgba(26,76,232,.08) }
+.soc-oscuro { color:rgba(255,255,255,.85) }
+.soc-oscuro a.soc { color:rgba(255,255,255,.85)!important;border:0 }
+.soc-claro a.soc { color:#1A4CE8!important }
+.soc-oscuro .soc-tit { color:rgba(255,255,255,.6) }
+.soc-oscuro .soc:hover { background:rgba(255,255,255,.1);color:#fff }
