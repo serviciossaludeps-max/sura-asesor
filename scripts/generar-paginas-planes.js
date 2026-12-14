@@ -175,6 +175,22 @@ async function main() {
     if (hub.document.readyState !== 'loading') res();
     else hub.document.addEventListener('DOMContentLoaded', res);
   });
+  // Listas de cada tarjeta: tres ventajas y una consideración, tomadas de la ficha del mismo plan.
+  const fichas = new JSDOM(leer('scripts/fuente/planes-fichas.html'), { url: SITE + '/planes.html' }).window.document;
+  for (const ul of [...hub.document.querySelectorAll('ul.pc-list[data-ficha]')]) {
+    const bloque = fichas.getElementById(ul.dataset.ficha);
+    if (!bloque) throw new Error(`No existe la ficha #${ul.dataset.ficha}`);
+    const cajas = bloque.querySelectorAll('.vc-box');
+    const limpiar = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+    for (const li of [...cajas[0].querySelectorAll('li')].slice(0, 3)) {
+      const item = hub.document.createElement('li');
+      item.textContent = limpiar(li);
+      ul.appendChild(item);
+    }
+    const aviso = hub.document.querySelector(`p.pc-warn[data-ficha-warn="${ul.dataset.ficha}"]`);
+    const consideracion = cajas[1] && cajas[1].querySelector('li');
+    if (aviso && consideracion) aviso.textContent = 'Ten en cuenta: ' + limpiar(consideracion);
+  }
   const sinPrecio = [...hub.document.querySelectorAll('.pc-card [data-tar]')].filter((e) => e.textContent.trim() === 'Consultar').length;
   fs.writeFileSync(path.join(ROOT, 'planes.html'), '<!doctype html>\n' + hub.document.documentElement.outerHTML, 'utf8');
   resumen.push(`planes.html: resumen con ${hub.document.querySelectorAll('.pc-card').length} tarjetas (${sinPrecio} sin tabla vigente)`);

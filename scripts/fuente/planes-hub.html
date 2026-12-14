@@ -384,6 +384,7 @@ footer a:hover{color:#fff}
 /* ─ Resumen de planes (tarjetas) ─ */
 .pc-wrap { max-width:1100px; margin:2.5rem auto 4rem; padding:0 1.25rem; }
 .pc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.25rem; }
+@media (min-width: 900px) { .pc-grid { grid-template-columns:repeat(3,1fr); } }
 .pc-card { display:flex; flex-direction:column; gap:.6rem; background:#fff; border:1px solid #DDE5F0; border-radius:16px; padding:1.5rem; color:#0A1628; text-decoration:none; transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .pc-card:hover, .pc-card:focus-visible { transform:translateY(-3px); box-shadow:0 14px 30px rgba(0,26,82,.12); border-color:#0047BB; outline:none; }
 .pc-badge { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:#0047BB; font-weight:600; }
@@ -393,6 +394,12 @@ footer a:hover{color:#fff}
 .pc-price-lbl { font-size:.75rem; color:#5B6A80; }
 .pc-price-val { font-family:'DM Serif Display',Georgia,serif; font-size:1.6rem; color:#003087; }
 .pc-cta { font-weight:600; color:#0047BB; font-size:.9rem; margin-top:.3rem; }
+
+.pc-list { list-style:none; margin:.3rem 0 0; padding:0; display:flex; flex-direction:column; gap:.4rem; }
+.pc-list li { position:relative; padding-left:1.2rem; font-size:.88rem; line-height:1.45; color:#2A3A55; }
+.pc-list li::before { content:"✓"; position:absolute; left:0; top:0; color:#0A8F3C; font-weight:700; }
+.pc-warn { font-size:.8rem; line-height:1.4; color:#6B4E00; background:#FFF6DB; border-radius:8px; padding:.45rem .6rem; margin:.5rem 0 0; }
+.pc-warn:empty { display:none; }
 </style>
 <link rel="icon" href="assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
@@ -448,6 +455,8 @@ footer a:hover{color:#fff}
       <span class="pc-badge">Salud para Todos · Clásico</span>
       <h2 class="pc-title">SPTI Clásico</h2>
       <p class="pc-desc">Complementa tu PBS SURA con hospitalización en habitación individual, acceso directo a 6 especialidades y exoneración de copagos. La entrada al mundo de la salud privada sin renunciar a tu EPS.</p>
+      <ul class="pc-list" data-ficha="plan-spti-clasico"></ul>
+      <p class="pc-warn" data-ficha-warn="plan-spti-clasico"></p>
       <div class="pc-price"><span class="pc-price-lbl">Tarifa desde /mes</span>
         <span class="pc-price-val"><span class="tar" data-tar="SPTI|CLASICO|0-40">Consultar</span></span></div>
       <span class="pc-cta">Ver detalle del plan →</span>
@@ -456,6 +465,8 @@ footer a:hover{color:#fff}
       <span class="pc-badge">Salud para Todos · Preferencial</span>
       <h2 class="pc-title">SPTI Preferencial</h2>
       <p class="pc-desc">La versión ampliada del Clásico: acceso directo a 11 especialidades, bioenergético incluido, y exoneración total de copagos PBS. El plan más completo del portafolio SPTI para afiliados SURA.</p>
+      <ul class="pc-list" data-ficha="plan-spti-preferencial"></ul>
+      <p class="pc-warn" data-ficha-warn="plan-spti-preferencial"></p>
       <div class="pc-price"><span class="pc-price-lbl">Tarifa desde /mes</span>
         <span class="pc-price-val"><span class="tar" data-tar="SPTI|PREFERENCIAL|0-40">Consultar</span></span></div>
       <span class="pc-cta">Ver detalle del plan →</span>
@@ -464,6 +475,8 @@ footer a:hover{color:#fff}
       <span class="pc-badge">Salud para Dos · Plus</span>
       <h2 class="pc-title">SPD Plus</h2>
       <p class="pc-desc">Plan autónomo que no requiere PBS SURA. Cubre al tomador y su asegurado con atención virtual ilimitada, 9 especialidades directas y urgencias odontológicas. Tarifa única sin importar la edad.</p>
+      <ul class="pc-list" data-ficha="plan-spd-plus"></ul>
+      <p class="pc-warn" data-ficha-warn="plan-spd-plus"></p>
       <div class="pc-price"><span class="pc-price-lbl">Tarifa única /mes</span>
         <span class="pc-price-val"><span class="tar" data-tar="SPD|UNICA">Consultar</span></span></div>
       <span class="pc-cta">Ver detalle del plan →</span>
@@ -472,6 +485,8 @@ footer a:hover{color:#fff}
       <span class="pc-badge">Plan Modular · Acceso directo</span>
       <h2 class="pc-title">Plan Modular</h2>
       <p class="pc-desc">El plan más robusto del portafolio: acceso directo a 35 especialidades sin remisión (12 de ellas pediátricas), urgencias ilimitadas, hospitalización incluida, laboratorios ilimitados y Plataforma Longevo. Compatible con cualquier EPS y ampliable con módulos adicionales.</p>
+      <ul class="pc-list" data-ficha="plan-plan-modular"></ul>
+      <p class="pc-warn" data-ficha-warn="plan-plan-modular"></p>
       <div class="pc-price"><span class="pc-price-lbl">Desde /mes</span>
         <span class="pc-price-val"><span class="tar" data-tar="DESDE|PSM">Consultar</span></span></div>
       <span class="pc-cta">Ver detalle del plan →</span>
@@ -480,6 +495,8 @@ footer a:hover{color:#fff}
       <span class="pc-badge">Complementario 60 más · EPS SURA</span>
       <h2 class="pc-title">Plan 60+</h2>
       <p class="pc-desc">Solución diseñada para personas afiliadas al PBS por el Régimen Contributivo, a partir de los 60 años.</p>
+      <ul class="pc-list" data-ficha="plan-plan-60-mas"></ul>
+      <p class="pc-warn" data-ficha-warn="plan-plan-60-mas"></p>
       <div class="pc-price"><span class="pc-price-lbl">Desde /mes</span>
         <span class="pc-price-val"><span class="tar" data-tar="PAC60|60-69|SIN">Consultar</span></span></div>
       <span class="pc-cta">Ver detalle del plan →</span>
