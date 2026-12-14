@@ -48,7 +48,7 @@ function ponerMeta(doc, selector, attrs, contenido) {
 
 async function main() {
   // 1) Cargar planes.html y ejecutar la misma lógica de tarifas que usa la web.
-  const dom = new JSDOM(leer('planes.html'), { url: SITE + '/planes.html', runScripts: 'outside-only' });
+  const dom = new JSDOM(leer('scripts/fuente/planes-fichas.html'), { url: SITE + '/planes.html', runScripts: 'outside-only' });
   const w = dom.window;
   for (const f of ['business-config/index.js', 'business-config/constants.js', 'business-config/pricing.js', 'assets/js/tarifas.js']) {
     w.eval(leer(f));
@@ -68,6 +68,9 @@ async function main() {
     if (!bloque) throw new Error(`No existe el bloque #${p.block} en planes.html`);
     const subtitulo = bloque.querySelector('.ph-sub, .plan-sub, .plan-hero p');
     const descripcion = resumirDescripcion(subtitulo ? subtitulo.textContent : p.title);
+
+    // El enlace 'Ver ficha completa' de planes.html no aparece en la propia ficha.
+    d.querySelectorAll('.ver-ficha').forEach((el) => el.remove());
 
     // El bloque se muestra con la clase 'show' (en planes.html la agrega mostrarPlan()).
     bloque.classList.add('show');
@@ -129,6 +132,21 @@ async function main() {
       cotizar.removeAttribute('onclick');
     }
 
+    // 6a) Enlaces que antes abrían una pestaña de planes.html ahora abren la ficha.
+    const FICHAS = {
+      '#spti-clasico': 'planes/salud-para-todos/',
+      '#spti-preferencial': 'planes/salud-para-todos-preferencial/',
+      '#spd-plus': 'planes/salud-para-dos/',
+      '#plan-modular': 'planes/plan-modular/',
+      '#plan-60-mas': 'planes/complementario-60/',
+    };
+    d.querySelectorAll('a[href]').forEach((a) => {
+      const v = a.getAttribute('href');
+      if (v.startsWith('planes.html#') && FICHAS[v.slice('planes.html'.length)]) {
+        a.setAttribute('href', '/' + FICHAS[v.slice('planes.html'.length)]);
+      }
+    });
+
     // 6b) Rutas relativas: estas páginas están dos carpetas más abajo que planes.html,
     //     así que cada href/src relativo recibe el prefijo ../../
     const esRelativa = (v) => v !== '' && !/^(https?:|\/\/|#|mailto:|tel:|data:|\/)/.test(v);
@@ -148,6 +166,19 @@ async function main() {
     const sinTabla = precios.filter((e) => e.textContent.trim() === 'Consultar').length;
     resumen.push(`${p.slug}: ${precios.length} precios (${sinTabla} sin tabla vigente), H1 = "${p.h1}"`);
   }
+  // 8) planes.html: resumen con tarjetas. Se generan los precios igual que en las fichas.
+  const hub = new JSDOM(leer('scripts/fuente/planes-hub.html'), { url: SITE + '/planes.html', runScripts: 'outside-only' }).window;
+  for (const f of ['business-config/index.js', 'business-config/constants.js', 'business-config/pricing.js', 'assets/js/tarifas.js']) {
+    hub.eval(leer(f));
+  }
+  await new Promise((res) => {
+    if (hub.document.readyState !== 'loading') res();
+    else hub.document.addEventListener('DOMContentLoaded', res);
+  });
+  const sinPrecio = [...hub.document.querySelectorAll('.pc-card [data-tar]')].filter((e) => e.textContent.trim() === 'Consultar').length;
+  fs.writeFileSync(path.join(ROOT, 'planes.html'), '<!doctype html>\n' + hub.document.documentElement.outerHTML, 'utf8');
+  resumen.push(`planes.html: resumen con ${hub.document.querySelectorAll('.pc-card').length} tarjetas (${sinPrecio} sin tabla vigente)`);
+
   console.log(resumen.join('\n'));
   console.log('Páginas generadas. Revisa el resultado antes de subir.');
 }
