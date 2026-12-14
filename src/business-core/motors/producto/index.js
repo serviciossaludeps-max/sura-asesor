@@ -115,8 +115,21 @@
   function tablasDelAnio(anio) {
     const pricing = _pricing();
     const reg = pricing && pricing.TARIFAS_POR_ANIO;
-    const t = reg && reg[anio];
-    return (t && typeof t === 'object') ? t : null;
+    if (!reg) return null;
+    const t = reg[anio];
+    if (t && typeof t === 'object') return t;
+    // v53 · Herencia explícita (decisión PO 13-dic-2026): un año sin tablas usa la última tabla anterior, marcada como heredada (_heredadaDe).
+    // Las tablas con vigenciaHasta vencida (p. ej. SPD 2026) no se heredan.
+    const anteriores = Object.keys(reg).map(Number).filter(a => a < anio).sort((a, b) => b - a);
+    for (const a of anteriores) {
+      const prev = reg[a];
+      if (!prev || typeof prev !== 'object') continue;
+      const h = {};
+      Object.keys(prev).forEach(k => { const v = prev[k]; if (v && typeof v === 'object' && v.vigenciaHasta) return; h[k] = v; });
+      h._heredadaDe = a;
+      return h;
+    }
+    return null;
   }
 
   // ---------------------------------------------------------------------
@@ -216,20 +229,6 @@
       for (const a of p.asegurados) {
         if (!a.rangoEdad || T.basico[a.rangoEdad] === undefined) return null;
         totalMensual += T.basico[a.rangoEdad] * IVA;
-        // Módulos de este asegurado (opcional). Sin 'modulos' se conserva el comportamiento anterior: solo básico.
-        if (Array.isArray(a.modulos)) {
-          const m = a.modulos.map(String);
-          const sumar = (tabla, cond) => {
-            if (!cond) return true;
-            if (!tabla || tabla[a.rangoEdad] === undefined) return false;
-            totalMensual += tabla[a.rangoEdad] * IVA;
-            return true;
-          };
-          if (!sumar(T.emd, m.includes('Atención Domiciliaria') || m.includes('EMD'))) return null;
-          if (!sumar(T.altoCosto, m.includes('Alto Costo'))) return null;
-          if (!sumar(T.cirugia, m.includes('Cirugía Ambulatoria'))) return null;
-          if (!sumar(T.maternidad, m.includes('Maternidad'))) return null;
-        }
       }
     }
 
