@@ -783,6 +783,9 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 #inicio .hstat{padding:.8rem 1.1rem}
 #inicio .hero-stats{gap:.55rem}
 #inicio .hs-controls{bottom:1rem}
+/* Controles del slider alineados con el borde izquierdo del contenido (no centrados en la pantalla). */
+.hs-controls{left:max(1.25rem, calc((100% - 1180px) / 2)); right:auto; justify-content:flex-start;}
+@media (min-width:768px){ .hs-controls{left:max(2rem, calc((100% - 1180px) / 2));} }
 @media (max-width:860px){
   #inicio.hero-slider{height:auto;min-height:0;max-height:none}
   #inicio.hero-slider .hs-slide{height:auto;align-items:flex-start;padding:2.25rem 1.25rem 5.5rem}
