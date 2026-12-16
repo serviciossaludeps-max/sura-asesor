@@ -2135,6 +2135,25 @@
   .grid-3 { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
+<style id="kanban-v4-css">
+/* Tarjetas compactas: lo secundario se muestra con "Ver más" */
+.kb-card{padding:10px 11px;}
+.kb-card-top{margin-bottom:6px;}
+.kb-meta{margin-bottom:4px;}
+.kb-acciones{gap:5px;flex-wrap:wrap;align-items:center;}
+.kb-select{flex:1 1 100%;min-width:0;margin-bottom:2px;}
+.kb-ico{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid #CBD5E1;background:#fff;color:#334155;cursor:pointer;padding:0;flex-shrink:0;text-decoration:none;}
+.kb-ico:hover{background:#F1F5F9;}
+.kb-ico.kb-wa{color:#15803D;border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08);}
+.kb-ico.kb-frio{color:#0369A1;border-color:rgba(14,165,233,.35);background:rgba(14,165,233,.08);}
+.kb-ico.kb-del{color:#B91C1C;border-color:rgba(220,38,38,.3);}
+.kb-extra{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed #E2E8F0;}
+.kb-card.kb-open .kb-extra{display:block;}
+.kb-acciones-2{margin-top:8px;flex-wrap:wrap;}
+/* KPIs del pipeline con el mismo comportamiento que las demas paginas */
+.kb-kpi{padding:14px 16px;}
+.kb-kpi .stat-value{font-size:22px;margin:4px 0 0;}
+</style>
 </head>
 
 <body>
@@ -23762,18 +23781,18 @@ function renderPipeline() {
     const conversion = todos.length > 0 ? Math.round(ganados.length / todos.length * 100) : 0;
     kpiEl.innerHTML = PIP_ETAPAS.slice(0,4).map(e => {
       const n = todos.filter(p => String(p.estado) === e.key).length;
-      return `<div style="background:var(--surface);border:1px solid var(--border);border-top:2px solid ${e.color};border-radius:10px;padding:12px 14px;cursor:pointer;" onclick="document.getElementById('pipFiltroEtapa').value='${e.key}';renderPipeline();">
-        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin-bottom:4px;">${e.label}</div>
-        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:${e.color};">${n}</div>
+      return `<div class="stat-card kb-kpi" style="cursor:pointer;" onclick="document.getElementById('pipFiltroEtapa').value='${e.key}';renderPipeline();">
+        <div class="stat-label">${e.label}</div>
+        <div class="stat-value" style="color:${e.color};">${n}</div>
       </div>`;
     }).join('') +
-    `<div style="background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--green);border-radius:10px;padding:12px 14px;">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin-bottom:4px;">Tasa conversi\u00f3n</div>
-      <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--green);">${conversion}%</div>
+    `<div class="stat-card kb-kpi">
+      <div class="stat-label">Tasa conversión</div>
+      <div class="stat-value" style="color:var(--green);">${conversion}%</div>
     </div>
-    <div style="background:${hoyCall.length>0?'rgba(220,38,38,0.08)':'var(--surface)'};border:1px solid ${hoyCall.length>0?'rgba(220,38,38,0.25)':'var(--border)'};border-top:2px solid ${hoyCall.length>0?'var(--red)':'var(--border)'};border-radius:10px;padding:12px 14px;">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);margin-bottom:4px;">Llamar hoy</div>
-      <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:${hoyCall.length>0?'var(--red)':'var(--text-muted)'};">${hoyCall.length}</div>
+    <div class="stat-card kb-kpi">
+      <div class="stat-label">Llamar hoy</div>
+      <div class="stat-value" style="color:${hoyCall.length>0?'var(--red)':'var(--text-muted)'};">${hoyCall.length}</div>
     </div>`;
   }
 
@@ -24016,6 +24035,28 @@ function kbHtmlColumna(etapa, items, hoy) {
     <div class="kb-col-body">${tarjetas || '<div class="kb-vacio">Sin prospectos</div>'}</div>
   </section>`;
 }
+// Iconos de tarjeta (mismos trazos que el resto de la app)
+const KB_SVG_WA = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.096.533 4.063 1.476 5.782L0 24l6.393-1.454A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.894a9.885 9.885 0 01-5.04-1.38l-.361-.214-3.795.863.899-3.687-.235-.378A9.866 9.866 0 012.105 12C2.105 6.527 6.527 2.105 12 2.105c5.472 0 9.895 4.422 9.895 9.895 0 5.472-4.423 9.894-9.895 9.894z"/></svg>`;
+const KB_SVG_EDIT = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+const KB_SVG_DEL = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`;
+const KB_SVG_FRIO = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>`;
+const KB_SVG_MAS = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+const KB_SVG_MENOS = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>`;
+// Tarjetas: "Ver más" muestra correo, referido, empresa, última actividad y acciones secundarias
+let kbExpandidas = new Set();
+function kbToggleMas(id) {
+  if (kbExpandidas.has(id)) kbExpandidas.delete(id); else kbExpandidas.add(id);
+  const abierta = kbExpandidas.has(id);
+  const card = document.querySelector('.kb-card[data-id="' + id + '"]');
+  if (card) card.classList.toggle('kb-open', abierta);
+  const b = document.getElementById('kbMas_' + id);
+  if (b) {
+    b.innerHTML = abierta ? KB_SVG_MENOS : KB_SVG_MAS;
+    b.title = abierta ? 'Ver menos' : 'Ver más';
+    b.setAttribute('aria-label', b.title);
+    b.setAttribute('aria-expanded', String(abierta));
+  }
+}
 function kbHtmlTarjeta(p, etapa, hoy, i) {
   const eHoy = p.proxContacto === hoy;
   const eVenc = p.proxContacto && p.proxContacto < hoy;
@@ -24025,9 +24066,11 @@ function kbHtmlTarjeta(p, etapa, hoy, i) {
   const sc = kbLeadScore(p);
   const est = kbEstancamiento(p, hoy);
   const ultimaAct = (p.actividades || []).slice(-1)[0];
+  const abierta = kbExpandidas.has(p.id);
   const opciones = KB_ETAPAS.map(e => `<option value="${e.key}"${e.key === String(p.estado) ? ' selected' : ''}>${escapeHtml(e.label)}</option>`).join('');
   const waHref = tel ? 'https://wa.me/57' + tel + '?text=' + encodeURIComponent('Hola ' + (p.nombre || '') + ', te contacto por tu interés en el plan ' + (p.producto || '') + ' SURA.') : '';
-  return `<article class="kb-card" draggable="true" data-id="${escapeHtml(p.id)}" style="--i:${i};"
+  const tip = abierta ? 'Ver menos' : 'Ver más';
+  return `<article class="kb-card${abierta ? ' kb-open' : ''}" draggable="true" data-id="${escapeHtml(p.id)}" style="--i:${i};"
       ondragstart="kbDragStart(event,'${p.id}')" ondragend="kbDragEnd(event)" title="Criterio: ${escapeHtml(etapa.criterio)}">
     <div class="kb-card-top">
       <div class="kb-avatar" style="background:${etapa.color};">${escapeHtml(kbIniciales(p.nombre))}</div>
@@ -24040,28 +24083,33 @@ function kbHtmlTarjeta(p, etapa, hoy, i) {
       </div>
       <div class="kb-score" title="${sc === null ? 'Lead score: sin calificar' : 'Lead score: ' + sc + '/100'} (Necesidad 30 · Autoridad 25 · Presupuesto 20 · Timeline 25)" style="color:${kbScoreColor(sc)};border-color:${kbScoreColor(sc)};">${sc === null ? '—' : sc + '/100'}</div>
     </div>
-    <div class="kb-meta">
-      ${p.telefono ? `<span>${escapeHtml(p.telefono)}</span>` : ''}
-      ${p.correo ? `<span>${escapeHtml(p.correo)}</span>` : ''}
-      ${p.referidoPor ? `<span>ref: ${escapeHtml(p.referidoPor)}</span>` : ''}
-      ${p.empresa ? `<span>${escapeHtml(p.empresa)}</span>` : ''}
-    </div>
+    ${p.telefono ? `<div class="kb-meta"><span>${escapeHtml(p.telefono)}</span></div>` : ''}
     ${p.proxContacto ? `<div class="kb-prox" style="color:${proxColor};">${eHoy ? 'Llamar HOY' : eVenc ? 'Vencido — ' + kbFechaCorta(p.proxContacto) : 'Próx. contacto: ' + kbFechaCorta(p.proxContacto)}</div>` : ''}
     ${est ? `<div class="kb-alerta kb-alerta-${est.nivel}" title="Lleva ${est.dias} día(s) en esta etapa">⏱ ${est.dias} día${est.dias !== 1 ? 's' : ''} en ${escapeHtml(etapa.label)}</div>` : ''}
     ${p.motivoPerdida ? `<div class="kb-motivo">Motivo: ${escapeHtml(p.motivoPerdida)}</div>` : ''}
     ${p.notaEtapa ? `<div class="kb-nota">${escapeHtml(p.notaEtapa)}</div>` : ''}
-    ${ultimaAct ? `<div class="kb-act"><b>${escapeHtml(ultimaAct.fecha || '')}</b> — ${escapeHtml(ultimaAct.texto || '')}</div>` : ''}
-    <div class="kb-criterio-card">Criterio: ${escapeHtml(etapa.criterio)}</div>
     <div class="kb-acciones">
       <select class="kb-select" id="kbSel_${escapeHtml(p.id)}" aria-label="Cambiar etapa" onchange="kbCambiarEtapaSelect('${p.id}', this.value)">${opciones}</select>
-      ${tel ? `<a class="kb-btn kb-wa" href="${waHref}" target="_blank" title="WhatsApp">WhatsApp</a>` : ''}
-      <button class="kb-btn" title="Editar" onclick="abrirModalEditarProspecto('${p.id}')">Editar</button>
-      <button class="kb-btn kb-del" title="Eliminar" onclick="eliminarProspecto('${p.id}')">Eliminar</button>
-      <button class="kb-btn" title="Nota de etapa" onclick="kbAbrirNota('${p.id}')">Nota</button>
-      <button class="kb-btn" title="Redactar mensaje IA" onclick="abrirRedaccionIAPip('${p.id}')">IA</button>
-      <button class="kb-btn" title="Cotizar" onclick="cotizarDesdeProspecto('${p.id}')">Cotizar</button>
-      <button class="kb-btn" title="Registrar actividad" onclick="registrarActividadProspecto('${p.id}')">Actividad</button>
-      ${String(p.estado) !== '5' ? `<button class="kb-btn kb-frio" title="Marcar frío (requiere motivo)" aria-label="Marcar frío" onclick="kbSolicitarCambio('${p.id}','5')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg></button>` : ''}
+      ${tel ? `<a class="kb-ico kb-wa" href="${waHref}" target="_blank" title="WhatsApp" aria-label="WhatsApp">${KB_SVG_WA}</a>` : ''}
+      <button class="kb-ico" title="Editar" aria-label="Editar" onclick="abrirModalEditarProspecto('${p.id}')">${KB_SVG_EDIT}</button>
+      ${String(p.estado) !== '5' ? `<button class="kb-ico kb-frio" title="Marcar frío (requiere motivo)" aria-label="Marcar frío" onclick="kbSolicitarCambio('${p.id}','5')">${KB_SVG_FRIO}</button>` : ''}
+      <button class="kb-ico kb-mas" id="kbMas_${escapeHtml(p.id)}" title="${tip}" aria-label="${tip}" aria-expanded="${abierta}" onclick="kbToggleMas('${p.id}')">${abierta ? KB_SVG_MENOS : KB_SVG_MAS}</button>
+    </div>
+    <div class="kb-extra">
+      ${(p.correo || p.referidoPor || p.empresa) ? `<div class="kb-meta">
+        ${p.correo ? `<span>${escapeHtml(p.correo)}</span>` : ''}
+        ${p.referidoPor ? `<span>ref: ${escapeHtml(p.referidoPor)}</span>` : ''}
+        ${p.empresa ? `<span>${escapeHtml(p.empresa)}</span>` : ''}
+      </div>` : ''}
+      ${ultimaAct ? `<div class="kb-act"><b>${escapeHtml(ultimaAct.fecha || '')}</b> — ${escapeHtml(ultimaAct.texto || '')}</div>` : ''}
+      <div class="kb-criterio-card">Criterio: ${escapeHtml(etapa.criterio)}</div>
+      <div class="kb-acciones kb-acciones-2">
+        <button class="kb-btn" title="Nota de etapa" onclick="kbAbrirNota('${p.id}')">Nota</button>
+        <button class="kb-btn" title="Redactar mensaje IA" onclick="abrirRedaccionIAPip('${p.id}')">IA</button>
+        <button class="kb-btn" title="Cotizar" onclick="cotizarDesdeProspecto('${p.id}')">Cotizar</button>
+        <button class="kb-btn" title="Registrar actividad" onclick="registrarActividadProspecto('${p.id}')">Actividad</button>
+        <button class="kb-ico kb-del" title="Eliminar" aria-label="Eliminar" onclick="eliminarProspecto('${p.id}')">${KB_SVG_DEL}</button>
+      </div>
     </div>
   </article>`;
 }
@@ -44870,5 +44918,21 @@ function vnToggleGroup(btn){
     </div>
   </div>
 </div>
+<style id="gs-delgada">
+/* Barra de busqueda global: delgada. Selectores con .topbar para ganar a la hoja inyectada en ejecucion. */
+.topbar .gs-wrap{width:220px;height:28px;}
+.topbar .gs-ico{left:9px;width:13px;height:13px;}
+.topbar .gs-input{height:28px;padding:0 54px 0 28px;border-radius:8px;border:1px solid var(--border);background:transparent;font-size:12px;}
+.topbar .gs-input:focus{box-shadow:0 0 0 2px rgba(26,76,232,.14);border-color:rgba(26,76,232,.45);background:var(--surface2);}
+.topbar .gs-kbd{right:7px;font-size:9.5px;padding:0 4px;border-radius:4px;}
+@media (max-width:820px){
+  .topbar .gs-wrap{width:28px;}
+  .topbar .gs-ico{left:8px;}
+  .topbar .gs-input{padding:0;background:transparent;border-color:transparent;color:transparent;cursor:pointer;}
+  .topbar .gs-kbd{display:none;}
+  .topbar .gs-wrap:focus-within{width:200px;}
+  .topbar .gs-wrap:focus-within .gs-input{padding:0 10px 0 28px;background:var(--surface2);border-color:var(--border);color:var(--text);cursor:text;}
+}
+</style>
 </body>
 </html>
