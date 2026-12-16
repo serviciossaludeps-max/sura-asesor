@@ -401,7 +401,10 @@ footer a:hover{color:#fff}
 @media (max-width:640px){.back-home .bh-txt{display:none}.back-home{padding:.4rem .55rem}}
 </style>
 <link rel="stylesheet" href="../../assets/css/seo-paginas.css">
-<meta name="robots" content="index, follow"><meta property="og:title" content="Plan Salud para Dos SURA: tarifa única para dos personas"><meta property="og:description" content="Plan autónomo que no requiere PBS SURA. Cubre al tomador y su asegurado con atención virtual ilimitada, 9 especialidades directas y urgencias…"><meta property="og:url" content="https://serviciosseguros.co/planes/salud-para-dos/"><link rel="canonical" href="https://serviciosseguros.co/planes/salud-para-dos/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Plan Salud para Dos SURA","description":"Plan autónomo que no requiere PBS SURA. Cubre al tomador y su asegurado con atención virtual ilimitada, 9 especialidades directas y urgencias…","provider":{"@type":"Organization","name":"Servicios Seguros · Fran Viloria"},"areaServed":"CO"}</script></head>
+<meta name="robots" content="index, follow"><meta property="og:title" content="Plan Salud para Dos SURA: tarifa única para dos personas"><meta property="og:description" content="Plan autónomo que no requiere PBS SURA. Cubre al tomador y su asegurado con atención virtual ilimitada, 9 especialidades directas y urgencias…"><meta property="og:url" content="https://serviciosseguros.co/planes/salud-para-dos/"><link rel="canonical" href="https://serviciosseguros.co/planes/salud-para-dos/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Plan Salud para Dos SURA","description":"Plan autónomo que no requiere PBS SURA. Cubre al tomador y su asegurado con atención virtual ilimitada, 9 especialidades directas y urgencias…","provider":{"@type":"Organization","name":"Servicios Seguros · Fran Viloria"},"areaServed":"CO"}</script><link rel="icon" type="image/png" sizes="192x192" href="../../assets/brand/favicon-192.png">
+<link rel="icon" type="image/png" sizes="96x96" href="../../assets/brand/favicon-96.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../../assets/brand/favicon-48.png">
+</head>
 <body>
 
 <!-- NAV -->
@@ -1092,6 +1095,7 @@ async function _enviarFirestore(payload, msgId){
     mensaje: payload.mensaje
   });
   if (_errV) { _showMsg(msgId, false, _errV); return; }
+
   var intentos = 0;
   while(!window._fbReady && intentos < 20){
     await new Promise(function(r){ setTimeout(r, 200); });
