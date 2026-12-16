@@ -2073,7 +2073,52 @@
 .sidebar.collapsed .vn-group-body .nav-item .icon{font-size:16px;width:auto;margin:0;}
 .sidebar.collapsed .vn-group.vn-open>.vn-group-head{background:var(--active-bg,rgba(37,88,240,.1));}
 </style>
+<style id="kanban-pipeline-css">
+.kb-board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;}
+.kb-col{flex:0 0 272px;width:272px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;display:flex;flex-direction:column;max-height:74vh;scroll-snap-align:start;}
+.kb-col.kb-over{outline:2px dashed #2558F0;outline-offset:-6px;}
+.kb-col-head{padding:12px 12px 8px;border-bottom:1px solid #E2E8F0;position:sticky;top:0;background:#F8FAFC;border-radius:14px 14px 0 0;z-index:1;}
+.kb-col-titulo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:#0F172A;}
+.kb-dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex-shrink:0;}
+.kb-count{margin-left:auto;font-size:11px;background:#E2E8F0;color:#334155;padding:1px 8px;border-radius:10px;}
+.kb-col-valor{font-size:12px;color:#334155;margin-top:4px;font-variant-numeric:tabular-nums;}
+.kb-sinprima{color:#94A3B8;}
+.kb-criterio{font-size:10.5px;color:#64748B;margin-top:6px;line-height:1.35;}
+.kb-col-body{padding:10px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:80px;}
+.kb-vacio{font-size:12px;color:#94A3B8;text-align:center;padding:24px 0;}
+.kb-card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:12px;box-shadow:0 1px 2px rgba(15,23,42,.06);transition:transform .18s ease,box-shadow .18s ease,opacity .15s ease;cursor:grab;color:#0F172A;animation:kbIn .42s ease both;animation-delay:calc(var(--i,0) * 60ms);}
+.kb-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,23,42,.10);}
+.kb-card.kb-dragging{opacity:.5;border:2px dashed #2558F0;}
+.kb-card-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.kb-avatar{width:36px;height:36px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.kb-card-id{flex:1;min-width:0;}
+.kb-nombre{font-size:14px;font-weight:700;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.kb-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center;}
+.kb-prod{font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:10px;}
+.kb-origen{font-size:10.5px;padding:1px 8px;border-radius:10px;background:#F1F5F9;color:#475569;}
+.kb-score{font-size:11px;font-weight:700;border:1px solid;border-radius:10px;padding:2px 7px;white-space:nowrap;flex-shrink:0;}
+.kb-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#475569;margin-bottom:6px;}
+.kb-prox{font-size:11.5px;font-weight:600;margin-bottom:6px;}
+.kb-alerta{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;margin-bottom:6px;}
+.kb-alerta-naranja{color:#B45309;background:rgba(245,158,11,.15);}
+.kb-alerta-rojo{color:#B91C1C;background:rgba(220,38,38,.12);}
+.kb-motivo{font-size:11px;color:#B91C1C;margin-bottom:6px;}
+.kb-nota{font-size:11.5px;color:#334155;background:#F8FAFC;border-left:2px solid #2558F0;padding:5px 8px;border-radius:4px;margin-bottom:6px;}
+.kb-act{font-size:11px;color:#64748B;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-bottom:6px;}
+.kb-criterio-card{font-size:10.5px;color:#64748B;margin-bottom:8px;}
+.kb-acciones{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.kb-select{font-size:11.5px;padding:4px 6px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;color:#0F172A;max-width:100%;}
+.kb-btn{font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #CBD5E1;background:#fff;color:#334155;cursor:pointer;text-decoration:none;font-family:inherit;}
+.kb-btn:hover{background:#F1F5F9;}
+.kb-wa{color:#15803D;border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08);}
+.kb-del{color:#B91C1C;border-color:rgba(220,38,38,.3);}
+.kb-frio{color:#64748B;}
+@keyframes kbIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion: reduce){.kb-card{animation:none;}.kb-card:hover{transform:none;}}
+@media (max-width:640px){.kb-col{flex-basis:84vw;width:84vw;}}
+</style>
 </head>
+
 <body>
 
 <!-- ===== SPLASH FIREBASE ===== -->
@@ -9859,7 +9904,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
       </div>
       <div class="form-group">
         <label class="form-label">Etapa del pipeline</label>
-        <select class="form-control" id="pEstadoPip">
+        <select class="form-control" id="pEstadoPip" onchange="kbToggleMotivoForm()">
           <option value="0">Nuevo — Primer contacto</option>
           <option value="1">Contactado — Hay interés</option>
           <option value="2">Cotizado — Propuesta enviada</option>
@@ -9869,6 +9914,64 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
         </select>
       </div>
 
+<!-- KANBAN (kb): motivo de pérdida, solo si la etapa es Perdido -->
+        <div class="form-group" id="kbFormPerdido" style="display:none;">
+          <label class="form-label">Motivo de pérdida *</label>
+          <select class="form-control" id="pMotivoPerdida" onchange="kbToggleMotivoForm()">
+            <option value="">— Selecciona —</option>
+            <option value="Precio">Precio</option>
+            <option value="Ya tiene seguro">Ya tiene seguro</option>
+            <option value="No responde">No responde</option>
+            <option value="Cambió de decisión">Cambió de decisión</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group" id="kbFormDetalleWrap" style="display:none;">
+          <label class="form-label">Detalle del motivo *</label>
+          <input type="text" class="form-control" id="pMotivoDetalle" placeholder="Describe el motivo">
+        </div>
+        <!-- KANBAN (kb): calificación (lead score) y prima estimada -->
+        <div class="form-group">
+          <label class="form-label">Necesidad (lead score)</label>
+          <select class="form-control" id="pScoreNecesidad">
+            <option value="">Sin calificar</option>
+            <option value="alta">Identificada (30)</option>
+            <option value="parcial">Parcial (15)</option>
+            <option value="no">No identificada (0)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Autoridad (lead score)</label>
+          <select class="form-control" id="pScoreAutoridad">
+            <option value="">Sin calificar</option>
+            <option value="decide">Decide (25)</option>
+            <option value="influye">Influye (12)</option>
+            <option value="no">No identificado (0)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Presupuesto (lead score)</label>
+          <select class="form-control" id="pScorePresupuesto">
+            <option value="">Sin calificar</option>
+            <option value="confirmado">Confirmado (20)</option>
+            <option value="rango">Rango (10)</option>
+            <option value="no">No (0)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Timeline (lead score)</label>
+          <select class="form-control" id="pScoreTimeline">
+            <option value="">Sin calificar</option>
+            <option value="30">≤ 30 días (25)</option>
+            <option value="90">≤ 90 días (12)</option>
+            <option value="mas">Más de 90 o sin fecha (0)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prima estimada (mensual)</label>
+          <input type="number" min="0" class="form-control" id="pPrimaEstimada" placeholder="Ej. 147480">
+        </div>
+        
       <!-- Fila 5: Origen + Referido por -->
       <div class="form-group">
         <label class="form-label">Origen del prospecto</label>
@@ -23393,6 +23496,7 @@ function abrirModalNuevoProspecto() {
   const pq  = document.getElementById('pParaQuien'); if (pq) pq.value = 'PROPIO';
   const prod = document.getElementById('pProducto'); if (prod) prod.value = 'SPTI';
   toggleReferidoPor();
+  kbPoblarFormulario(null);
   document.getElementById('pipModalTitulo').textContent = 'Nuevo Prospecto';
   openModal('modalProspecto');
 }
@@ -23418,6 +23522,7 @@ function abrirModalEditarProspecto(id) {
   const rRef = document.getElementById('pReferidoPor');
   if (rRef) rRef.value = p.referidoPor || '';
   toggleReferidoPor();
+  kbPoblarFormulario(p);
   document.getElementById('pipModalTitulo').textContent = 'Editar Prospecto';
   openModal('modalProspecto');
 }
@@ -23430,6 +23535,25 @@ function guardarProspecto() {
   const lista = getPipeline();
   const idExist = document.getElementById('pId').value;
   const ahora = new Date().toISOString();
+  const hoy = ahora.split('T')[0];
+  const estadoNuevo = document.getElementById('pEstadoPip').value;
+  const previo = idExist ? lista.find(x => x.id === idExist) : null;
+  const estadoPrevio = previo ? String(previo.estado ?? '0') : null;
+  const cambiaEtapa = previo ? estadoPrevio !== estadoNuevo : true;
+
+  // Kanban (kb): mover a Perdido exige motivo. Si falta, se cancela el guardado y no se escribe nada.
+  let motivoPerdida = '';
+  if (estadoNuevo === '5') {
+    const sel = document.getElementById('pMotivoPerdida')?.value || '';
+    const det = (document.getElementById('pMotivoDetalle')?.value || '').trim();
+    const cambiaAPerdido = !previo || estadoPrevio !== '5';
+    if (cambiaAPerdido && (!sel || (sel === 'Otro' && !det))) {
+      showToast('⚠ Guardado cancelado: falta el motivo de pérdida');
+      return;
+    }
+    motivoPerdida = cambiaAPerdido ? kbMotivoTexto(sel, det) : (previo?.motivoPerdida || '');
+  }
+  const pe = parseFloat(document.getElementById('pPrimaEstimada')?.value || '');
 
   const datos = {
     nombre,
@@ -23438,7 +23562,7 @@ function guardarProspecto() {
     correo:        document.getElementById('pCorreo').value.trim(),
     empresa:       document.getElementById('pEmpresa').value.trim(),
     producto:      document.getElementById('pProducto').value,
-    estado:        document.getElementById('pEstadoPip').value,
+    estado:        estadoNuevo,
     origen:        document.getElementById('pOrigen').value,
     referidoPor:   document.getElementById('pReferidoPor')?.value?.trim() || '',
     paraQuien:     document.getElementById('pParaQuien').value,
@@ -23446,24 +23570,40 @@ function guardarProspecto() {
     proxContacto:  document.getElementById('pProxContacto').value,
     refCotizacion: document.getElementById('pRefCotizacion').value.trim(),
     notas:         document.getElementById('pNotas').value.trim(),
+    primaEstimada: pe > 0 ? pe : 0,
+    motivoPerdida: estadoNuevo === '5' ? motivoPerdida : '',
     updatedAt:     ahora,
   };
+  Object.keys(KB_FORM_IDS).forEach(k => { datos[k] = document.getElementById(KB_FORM_IDS[k])?.value || ''; });
+
+  const acts = Array.isArray(previo?.actividades) ? previo.actividades.slice() : [];
+  if (previo && cambiaEtapa) {
+    datos.fechaEtapa = hoy;
+    acts.push({ fecha: hoy, hora: kbHoraActual(), tipo: 'etapa',
+      texto: 'Etapa: ' + (kbEtapa(estadoPrevio)?.label || estadoPrevio) + ' → ' + (kbEtapa(estadoNuevo)?.label || estadoNuevo) + ' (editado en formulario).' });
+  }
+  if (cambiaEtapa && estadoNuevo === '4') datos.fechaGanado = hoy;
+  if (cambiaEtapa && estadoNuevo === '5') datos.fechaPerdido = hoy;
 
   if (idExist) {
     // Edición
     const idx = lista.findIndex(x => x.id === idExist);
     if (idx >= 0) {
-      datos.id          = idExist;
+      datos.id = idExist;
       datos.fechaCreacion = lista[idx].fechaCreacion;
-      datos.actividades = lista[idx].actividades || [];
-      lista[idx] = datos;
+      datos.actividades = acts;
+      // Conserva los campos que el formulario no edita (fechaGanado, _firestoreId, primaReferencia, etc.)
+      lista[idx] = Object.assign({}, lista[idx], datos);
     }
     showToast('Prospecto actualizado');
   } else {
     // Nuevo
-    datos.id           = Date.now().toString(36) + Math.random().toString(36).substr(2);
-    datos.fechaCreacion = ahora.split('T')[0];
-    datos.actividades  = [];
+    datos.id = Date.now().toString(36) + Math.random().toString(36).substr(2);
+    datos.fechaCreacion = hoy;
+    datos.fechaEtapa = hoy;
+    datos.actividades = [];
+    if (estadoNuevo === '4') datos.fechaGanado = hoy;
+    if (estadoNuevo === '5') datos.fechaPerdido = hoy;
     lista.push(datos);
     showToast('Prospecto agregado al pipeline');
   }
@@ -23640,145 +23780,292 @@ function renderPipeline() {
     alertaEl.innerHTML = alertHtml;
   }
 
-  // ── Lista de prospectos ─────────────────────────────────────────────────────
+  // ── Tablero Kanban (kb) ─────────────────────────────────────────────────────
   const listaEl = document.getElementById('pipListaContainer');
   if (!listaEl) return;
-
-  if (!filtrados.length) {
-    listaEl.innerHTML = `<div style="text-align:center;padding:48px;color:var(--text-dim);">
-      <div style="font-size:32px;margin-bottom:12px;"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></svg></div>
-      <div style="font-size:14px;">Sin prospectos${filtroE||filtroP?' con ese filtro':' en el pipeline'}.</div>
-      <button class="btn btn-primary" style="margin-top:16px;" onclick="abrirModalNuevoProspecto()">+ Agregar primer prospecto</button>
-    </div>`;
-    return;
-  }
-
-  // Agrupar por etapa
-  const grupos = {};
-  filtrados.forEach(p => {
-    const k = String(p.estado ?? '0');
-    if (!grupos[k]) grupos[k] = [];
-    grupos[k].push(p);
-  });
-
-  const ORIGEN_LABEL = {
-    REFERIDO:'Referido', PBS:'Cliente PBS', 'PROSPECCIÓN':'Prospección propia',
-    RED_SOCIAL:'Red social', VISITA:'Visita empresa', OTRO:'Otro'
-  };
-  const PARA_LABEL = { PROPIO:'Para él/ella', FAMILIAR:'Para familiar', EMPLEADOS:'Para empleados', GRUPO:'Grupo' };
-  const dateFmt = d => d ? new Date(d+'T12:00:00').toLocaleDateString('es-CO',{day:'2-digit',month:'short'}) : '';
-
-  listaEl.innerHTML = PIP_ETAPAS.map(etapa => {
-    const items = grupos[etapa.key] || [];
-    if (!items.length && filtroE === '') return '';
-    if (!items.length) return `<div style="text-align:center;padding:32px;color:var(--text-dim);font-size:13px;">Sin prospectos en esta etapa.</div>`;
-
-    const cards = items
-      .sort((a,b) => { // Ordenar: los que tienen contacto hoy primero
-        const ah = a.proxContacto === hoy ? -1 : 0;
-        const bh = b.proxContacto === hoy ? -1 : 0;
-        return ah - bh || (a.proxContacto||'').localeCompare(b.proxContacto||'');
-      })
-      .map(p => {
-        const eHoy   = p.proxContacto === hoy;
-        const eVenc  = p.proxContacto && p.proxContacto < hoy;
-        const proxColor = eHoy ? 'var(--red)' : eVenc ? 'var(--amber)' : 'var(--teal)';
-        const prodColor = PIP_PROD_COLOR[p.producto] || 'var(--text-muted)';
-        const ultimaAct = (p.actividades||[]).slice(-1)[0];
-        const tel = (p.telefono||'').replace(/\D/g,'');
-
-        return `<div style="background:var(--surface2);border:1px solid ${eHoy?'rgba(220,38,38,0.3)':'var(--border)'};border-left:3px solid ${etapa.color};border-radius:10px;padding:14px 16px;transition:border-color .15s;">
-
-          <!-- Fila 1: nombre + acciones -->
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:14px;font-weight:700;color:var(--text);">${escapeHtml(p.nombre||'Sin nombre')}</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center;">
-                <span style="font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:10px;background:${prodColor}18;color:${prodColor};">${escapeHtml(p.producto||'—')}</span>
-                <span style="font-size:10.5px;padding:1px 8px;border-radius:10px;background:var(--surface3);color:var(--text-muted);">${ORIGEN_LABEL[p.origen]||p.origen||''}</span>
-                ${p.referidoPor?`<span style="font-size:10.5px;color:var(--text-dim);">ref: ${p.referidoPor}</span>`:''}
-                ${p.empresa?`<span style="font-size:10.5px;color:var(--text-dim);">${escapeHtml(p.empresa)}</span>`:''}
-              </div>
-            </div>
-            <div style="display:flex;gap:5px;flex-shrink:0;">
-              <button title="Redactar mensaje IA" onclick="abrirRedaccionIAPip('${p.id}')" style="background:none;border:1px solid var(--border);border-radius:7px;padding:5px 8px;cursor:pointer;font-size:13px;color:var(--text-muted);"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /> <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>
-              ${tel?`<a href="https://wa.me/57${tel}?text=${encodeURIComponent('Hola '+p.nombre+', te contacto por tu inter\u00e9s en el plan '+p.producto+' SURA.')}" target="_blank"
-                style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:rgba(34,197,94,0.15);color:var(--green);border:1px solid rgba(34,197,94,0.3);text-decoration:none;" title="WhatsApp">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.096.533 4.063 1.476 5.782L0 24l6.393-1.454A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.894a9.885 9.885 0 01-5.04-1.38l-.361-.214-3.795.863.899-3.687-.235-.378A9.866 9.866 0 012.105 12C2.105 6.527 6.527 2.105 12 2.105c5.472 0 9.895 4.422 9.895 9.895 0 5.472-4.423 9.894-9.895 9.894z"/></svg>
-              </a>`:''}
-              <button onclick="cotizarDesdeProspecto('${p.id}')"
-                style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:rgba(37,88,240,0.12);color:var(--sura-blue);border:1px solid rgba(37,88,240,0.25);cursor:pointer;" title="Cotizar">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
-              </button>
-              <button onclick="registrarActividadProspecto('${p.id}')"
-                style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--surface3);color:var(--text-muted);border:1px solid var(--border);cursor:pointer;" title="Registrar actividad">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-              <button onclick="abrirModalEditarProspecto('${p.id}')"
-                style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--surface3);color:var(--text-muted);border:1px solid var(--border);cursor:pointer;" title="Editar">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-              <button onclick="eliminarProspecto('${p.id}')"
-                style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:rgba(220,38,38,0.1);color:var(--red);border:1px solid rgba(220,38,38,0.2);cursor:pointer;" title="Eliminar">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Fila 2: datos de contacto + para quién -->
-          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
-            ${p.telefono?`<span>${escapeHtml(p.telefono)}</span>`:''}
-            ${p.correo?`<span>${escapeHtml(p.correo)}</span>`:''}
-            ${p.paraQuien?`<span>${PARA_LABEL[p.paraQuien]||p.paraQuien}</span>`:''}
-            ${p.beneficiarios>1?`<span>${p.beneficiarios} beneficiarios</span>`:''}
-          </div>
-
-          <!-- Próximo contacto -->
-          ${p.proxContacto?`<div style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:${proxColor};background:${proxColor}18;padding:3px 10px;border-radius:20px;margin-bottom:8px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            ${eHoy ? 'Llamar HOY' : eVenc ? 'Vencido — ' : 'Prox. contacto: '}${eHoy?'':dateFmt(p.proxContacto)}
-          </div>`:''}
-
-          <!-- Última actividad -->
-          ${ultimaAct?`<div style="font-size:11px;color:var(--text-dim);padding:6px 10px;background:var(--surface3);border-radius:6px;margin-bottom:8px;">
-            <span style="color:var(--text-muted);font-weight:600;">${escapeHtml(ultimaAct.fecha)}</span> — ${escapeHtml(ultimaAct.texto)}
-          </div>`:''}
-
-          <!-- Notas -->
-          ${p.notas?`<div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">${escapeHtml(p.notas)}</div>`:''}
-
-          <!-- Ref cotización -->
-          ${p.refCotizacion?`<div style="font-size:11px;color:var(--teal);margin-bottom:8px;">Cot. SURA: ${p.refCotizacion}</div>`:''}
-
-          <!-- Avanzar etapa -->
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
-            ${parseInt(etapa.key) > 0 && parseInt(etapa.key) < 4 ?
-              `<button onclick="moverProspecto('${p.id}',${parseInt(etapa.key)-1})" style="font-size:11px;padding:4px 10px;border-radius:6px;background:var(--surface3);color:var(--text-muted);border:1px solid var(--border);cursor:pointer;font-family:var(--font);">
-                Retroceder
-              </button>` : ''}
-            ${parseInt(etapa.key) < 4 ?
-              `<button onclick="moverProspecto('${p.id}',${parseInt(etapa.key)+1})" style="font-size:11.5px;padding:4px 12px;border-radius:6px;background:${etapa.color}18;color:${etapa.color};border:1px solid ${etapa.color}30;cursor:pointer;font-family:var(--font);font-weight:600;">
-                ${PIP_ETAPAS[parseInt(etapa.key)+1]?.label||'Avanzar'} &#8594;
-              </button>` : ''}
-            ${String(p.estado) !== '5' ?
-              `<button onclick="moverProspecto('${p.id}',5)" style="font-size:11px;padding:4px 10px;border-radius:6px;background:rgba(100,100,100,0.1);color:var(--text-dim);border:1px solid var(--border);cursor:pointer;font-family:var(--font);">
-                Marcar frio
-              </button>` : ''}
-          </div>
-
-        </div>`;
-      }).join('');
-
-    return `<div style="margin-bottom:20px;">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-        <div style="width:10px;height:10px;border-radius:50%;background:${etapa.color};flex-shrink:0;"></div>
-        <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:${etapa.color};">${etapa.label}</span>
-        <span style="font-size:11px;color:var(--text-dim);">${items.length} prospecto${items.length!==1?'s':''}</span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px;">${cards}</div>
-    </div>`;
-  }).join('');
+  // El tablero siempre muestra sus columnas (con criterios); sin prospectos, se ofrece el alta.
+  const sinNada = todos.length === 0
+    ? '<div style="text-align:center;padding:4px 0 12px;"><button class="btn btn-primary" onclick="abrirModalNuevoProspecto()">+ Agregar primer prospecto</button></div>'
+    : '';
+  listaEl.innerHTML = sinNada + kbHtmlTablero(filtrados, filtroE, hoy);
 }
+
+// ── KANBAN PIPELINE (kb) — aprobado por el PO, 16-dic-2026 ──────────────────────
+const KB_ETAPAS = [
+  { key:'0', label:'Nuevo',           color:'var(--sura-blue)', criterio:'Contacto inicial en menos de 24h.',      maxDias:1 },
+  { key:'1', label:'Contactado',      color:'var(--teal)',      criterio:'Necesidad identificada y cita agendada.', maxDias:3 },
+  { key:'2', label:'Cotizado',        color:'var(--amber)',     criterio:'Cotización formal enviada.',              maxDias:7 },
+  { key:'3', label:'Evaluación SURA', color:'var(--purple)',    criterio:'Solicitud enviada a SURA.',               maxDias:5 },
+  { key:'4', label:'Ganado',          color:'var(--green)',     criterio:'Póliza activa y comisión generada.',      maxDias:null },
+  { key:'5', label:'Perdido',         color:'var(--text-dim)',  criterio:'Motivo de pérdida registrado.',           maxDias:null },
+];
+const KB_ORIGEN = { REFERIDO:'Referido', PBS:'Cliente PBS', 'PROSPECCIÓN':'Prospección propia', RED_SOCIAL:'Red social', VISITA:'Visita empresa', OTRO:'Otro' };
+const KB_SCORE = {
+  scoreNecesidad:   { max:30, opciones:{ alta:30, parcial:15, no:0 } },
+  scoreAutoridad:   { max:25, opciones:{ decide:25, influye:12, no:0 } },
+  scorePresupuesto: { max:20, opciones:{ confirmado:20, rango:10, no:0 } },
+  scoreTimeline:    { max:25, opciones:{ '30':25, '90':12, mas:0 } },
+};
+const KB_FORM_IDS = { scoreNecesidad:'pScoreNecesidad', scoreAutoridad:'pScoreAutoridad', scorePresupuesto:'pScorePresupuesto', scoreTimeline:'pScoreTimeline' };
+let kbDragId = null;
+let kbModalCtx = null;
+
+function kbEtapa(key) { return KB_ETAPAS.find(e => e.key === String(key)); }
+function kbFmt(n) { return '$' + Math.round(Number(n) || 0).toLocaleString('es-CO'); }
+function kbFechaCorta(d) { return d ? new Date(d + 'T12:00:00').toLocaleDateString('es-CO', { day:'2-digit', month:'short' }) : ''; }
+function kbHoraActual() { return new Date().toLocaleTimeString('es-CO', { hour:'2-digit', minute:'2-digit' }); }
+function kbPrima(p) { const v = Number(p.primaEstimada) || Number(p.primaReferencia) || 0; return v > 0 ? v : 0; }
+function kbMotivoTexto(sel, detalle) { return sel === 'Otro' ? 'Otro: ' + String(detalle || '').trim() : sel; }
+function kbLeadScore(p) {
+  let tiene = false, total = 0;
+  Object.keys(KB_SCORE).forEach(k => {
+    const v = p[k];
+    if (v !== undefined && v !== null && v !== '') {
+      tiene = true;
+      total += KB_SCORE[k].opciones[v] ?? 0;
+    }
+  });
+  return tiene ? total : null;
+}
+function kbScoreColor(sc) { return sc === null ? 'var(--text-dim)' : sc >= 70 ? 'var(--green)' : sc >= 40 ? 'var(--amber)' : 'var(--red)'; }
+function kbDiasEnEtapa(p, hoy) {
+  const ref = p.fechaEtapa || (p.updatedAt || '').split('T')[0] || p.fechaCreacion || hoy;
+  const d1 = new Date(ref + 'T12:00:00'), d2 = new Date(hoy + 'T12:00:00');
+  return Math.max(0, Math.round((d2 - d1) / 86400000));
+}
+function kbEstancamiento(p, hoy) {
+  const et = kbEtapa(p.estado);
+  if (!et || et.maxDias == null) return null;
+  const d = kbDiasEnEtapa(p, hoy);
+  if (d > et.maxDias * 2) return { nivel:'rojo', dias:d };
+  if (d > et.maxDias) return { nivel:'naranja', dias:d };
+  return null;
+}
+function kbIniciales(nombre) {
+  const partes = String(nombre || '?').trim().split(/\s+/).filter(Boolean);
+  return ((partes[0] ? partes[0][0] : '') + (partes[1] ? partes[1][0] : '')).toUpperCase() || '?';
+}
+
+// Mueve un prospecto de etapa en UNA sola escritura. Perdido exige motivo: si falta, no se guarda nada.
+function kbMover(id, nuevoEstado, opts) {
+  opts = opts || {};
+  const lista = getPipeline();
+  const p = lista.find(x => x.id === id);
+  if (!p) return false;
+  const antes = String(p.estado ?? '0');
+  const nuevo = String(nuevoEstado);
+  const nota = String(opts.notaEtapa || '').trim();
+  const cambioEtapa = antes !== nuevo;
+  let motivo = '';
+  if (nuevo === '5' && cambioEtapa) {
+    const sel = String(opts.motivo || '').trim();
+    const det = String(opts.motivoDetalle || '').trim();
+    if (!sel) { showToast('⚠ Movimiento cancelado: selecciona un motivo de pérdida'); return false; }
+    if (sel === 'Otro' && !det) { showToast('⚠ Movimiento cancelado: escribe el detalle del motivo "Otro"'); return false; }
+    motivo = kbMotivoTexto(sel, det);
+  }
+  if (!cambioEtapa && !nota) return false;
+  const hoy = new Date().toISOString().split('T')[0];
+  if (cambioEtapa) {
+    p.estado = nuevo;
+    p.fechaEtapa = hoy;
+    if (nuevo === '4') p.fechaGanado = hoy;
+    if (nuevo === '5') { p.fechaPerdido = hoy; p.motivoPerdida = motivo; }
+  }
+  if (nota) p.notaEtapa = nota;
+  p.updatedAt = new Date().toISOString();
+  if (!Array.isArray(p.actividades)) p.actividades = [];
+  const txtEtapa = cambioEtapa ? 'Etapa: ' + (kbEtapa(antes)?.label || antes) + ' → ' + (kbEtapa(nuevo)?.label || nuevo) + (motivo ? ' (' + motivo + ')' : '') + '.' : '';
+  const txtNota = nota ? (txtEtapa ? ' ' : '') + 'Nota: ' + nota : '';
+  p.actividades.push({ fecha: hoy, hora: kbHoraActual(), texto: (txtEtapa + txtNota).trim(), tipo: cambioEtapa ? 'etapa' : 'nota' });
+  setPipeline(lista);
+  renderPipeline();
+  return true;
+}
+function kbGuardarNota(id, texto) {
+  const lista = getPipeline();
+  const p = lista.find(x => x.id === id);
+  if (!p) return false;
+  const t = String(texto || '').trim();
+  if (t === (p.notaEtapa || '')) return false;
+  p.notaEtapa = t;
+  p.updatedAt = new Date().toISOString();
+  if (t) {
+    if (!Array.isArray(p.actividades)) p.actividades = [];
+    p.actividades.push({ fecha: new Date().toISOString().split('T')[0], hora: kbHoraActual(), texto: 'Nota de etapa: ' + t, tipo: 'nota' });
+  }
+  setPipeline(lista);
+  renderPipeline();
+  return true;
+}
+
+// Punto de entrada único para cambiar etapa (select, arrastre y "Frío"). Perdido abre el modal de motivo.
+function kbSolicitarCambio(id, nuevoKey) {
+  const p = getPipeline().find(x => x.id === id);
+  if (!p || String(p.estado) === String(nuevoKey)) { renderPipeline(); return; }
+  if (String(nuevoKey) === '5') { kbAbrirModal({ id: id, destino: '5' }); return; }
+  kbMover(id, nuevoKey, {});
+}
+function kbCambiarEtapaSelect(id, nuevoKey) { kbSolicitarCambio(id, nuevoKey); }
+
+// Modal de motivo (Perdido) y de nota de etapa
+function kbAbrirModal(ctx) {
+  const p = getPipeline().find(x => x.id === ctx.id);
+  if (!p) return;
+  kbModalCtx = ctx;
+  const esPerdido = ctx.destino === '5';
+  document.getElementById('kbModalTitulo').textContent = esPerdido ? 'Mover a Perdido' : (ctx.destino ? 'Mover a ' + (kbEtapa(ctx.destino)?.label || '') : 'Nota de etapa');
+  document.getElementById('kbModalPerdido').style.display = esPerdido ? '' : 'none';
+  document.getElementById('kbMotivo').value = '';
+  document.getElementById('kbMotivoDetalle').value = '';
+  document.getElementById('kbMotivoDetalleWrap').style.display = 'none';
+  document.getElementById('kbNota').value = ctx.destino ? '' : (p.notaEtapa || '');
+  document.getElementById('kbModalError').textContent = '';
+  document.getElementById('kbModalGuardar').textContent = esPerdido ? 'Confirmar Perdido' : (ctx.destino ? 'Cambiar etapa' : 'Guardar nota');
+  openModal('kbModal');
+}
+function kbAbrirNota(id) { kbAbrirModal({ id: id, destino: null }); }
+function kbMotivoCambio() {
+  const v = document.getElementById('kbMotivo').value;
+  document.getElementById('kbMotivoDetalleWrap').style.display = v === 'Otro' ? '' : 'none';
+}
+function kbCerrarModal() {
+  kbModalCtx = null;
+  closeModal('kbModal');
+  renderPipeline();
+}
+function kbConfirmarModal() {
+  const ctx = kbModalCtx;
+  if (!ctx) { kbCerrarModal(); return; }
+  const nota = document.getElementById('kbNota').value;
+  if (ctx.destino) {
+    kbMover(ctx.id, ctx.destino, {
+      motivo: document.getElementById('kbMotivo').value,
+      motivoDetalle: document.getElementById('kbMotivoDetalle').value,
+      notaEtapa: nota
+    });
+  } else {
+    kbGuardarNota(ctx.id, nota);
+  }
+  kbCerrarModal();
+}
+
+// Arrastrar y soltar
+function kbDragStart(ev, id) {
+  kbDragId = id;
+  try { ev.dataTransfer.setData('text/plain', id); ev.dataTransfer.effectAllowed = 'move'; } catch (_) {}
+  ev.currentTarget.classList.add('kb-dragging');
+}
+function kbDragEnd(ev) {
+  ev.currentTarget.classList.remove('kb-dragging');
+  kbDragId = null;
+  document.querySelectorAll('.kb-col.kb-over').forEach(c => c.classList.remove('kb-over'));
+}
+function kbDragOver(ev) { ev.preventDefault(); ev.currentTarget.classList.add('kb-over'); }
+function kbDragLeave(ev) { ev.currentTarget.classList.remove('kb-over'); }
+function kbDrop(ev, key) {
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('kb-over');
+  const id = kbDragId || (ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '');
+  kbDragId = null;
+  if (id) kbSolicitarCambio(id, key);
+}
+
+// Render del tablero
+function kbHtmlTablero(filtrados, filtroE, hoy) {
+  const grupos = {};
+  filtrados.forEach(p => { const k = String(p.estado ?? '0'); (grupos[k] = grupos[k] || []).push(p); });
+  const etapas = KB_ETAPAS.filter(e => filtroE === '' || e.key === filtroE);
+  return '<div class="kb-board" id="kbBoard">' +
+    etapas.map(e => kbHtmlColumna(e, grupos[e.key] || [], hoy)).join('') + '</div>';
+}
+function kbHtmlColumna(etapa, items, hoy) {
+  const total = items.reduce((s, p) => s + kbPrima(p), 0);
+  const sinPrima = items.filter(p => kbPrima(p) === 0).length;
+  const ordenados = items.slice().sort((a, b) => {
+    const ah = a.proxContacto === hoy ? -1 : 0;
+    const bh = b.proxContacto === hoy ? -1 : 0;
+    return ah - bh || (a.proxContacto || '').localeCompare(b.proxContacto || '');
+  });
+  const tarjetas = ordenados.map((p, i) => kbHtmlTarjeta(p, etapa, hoy, i)).join('');
+  return `<section class="kb-col" data-etapa="${etapa.key}" style="--c:${etapa.color};"
+      ondragover="kbDragOver(event)" ondragleave="kbDragLeave(event)" ondrop="kbDrop(event,'${etapa.key}')">
+    <header class="kb-col-head">
+      <div class="kb-col-titulo"><span class="kb-dot"></span>${escapeHtml(etapa.label)}<span class="kb-count">${items.length}</span></div>
+      <div class="kb-col-valor">${kbFmt(total)}${sinPrima ? ` · <span class="kb-sinprima">${sinPrima} sin prima</span>` : ''}</div>
+      <div class="kb-criterio">${escapeHtml(etapa.criterio)}</div>
+    </header>
+    <div class="kb-col-body">${tarjetas || '<div class="kb-vacio">Sin prospectos</div>'}</div>
+  </section>`;
+}
+function kbHtmlTarjeta(p, etapa, hoy, i) {
+  const eHoy = p.proxContacto === hoy;
+  const eVenc = p.proxContacto && p.proxContacto < hoy;
+  const proxColor = eHoy ? 'var(--red)' : eVenc ? 'var(--amber)' : 'var(--teal)';
+  const prodColor = PIP_PROD_COLOR[p.producto] || 'var(--text-muted)';
+  const tel = String(p.telefono || '').replace(/\D/g, '');
+  const sc = kbLeadScore(p);
+  const est = kbEstancamiento(p, hoy);
+  const ultimaAct = (p.actividades || []).slice(-1)[0];
+  const opciones = KB_ETAPAS.map(e => `<option value="${e.key}"${e.key === String(p.estado) ? ' selected' : ''}>${escapeHtml(e.label)}</option>`).join('');
+  const waHref = tel ? 'https://wa.me/57' + tel + '?text=' + encodeURIComponent('Hola ' + (p.nombre || '') + ', te contacto por tu interés en el plan ' + (p.producto || '') + ' SURA.') : '';
+  return `<article class="kb-card" draggable="true" data-id="${escapeHtml(p.id)}" style="--i:${i};"
+      ondragstart="kbDragStart(event,'${p.id}')" ondragend="kbDragEnd(event)" title="Criterio: ${escapeHtml(etapa.criterio)}">
+    <div class="kb-card-top">
+      <div class="kb-avatar" style="background:${etapa.color};">${escapeHtml(kbIniciales(p.nombre))}</div>
+      <div class="kb-card-id">
+        <div class="kb-nombre">${escapeHtml(p.nombre || 'Sin nombre')}</div>
+        <div class="kb-badges">
+          <span class="kb-prod" style="color:${prodColor};background:${prodColor}18;">${escapeHtml(p.producto || '—')}</span>
+          <span class="kb-origen">${escapeHtml(KB_ORIGEN[p.origen] || p.origen || '')}</span>
+        </div>
+      </div>
+      <div class="kb-score" title="Lead score: Necesidad 30 · Autoridad 25 · Presupuesto 20 · Timeline 25" style="color:${kbScoreColor(sc)};border-color:${kbScoreColor(sc)};">${sc === null ? 'Sin calificar' : sc + '/100'}</div>
+    </div>
+    <div class="kb-meta">
+      ${p.telefono ? `<span>${escapeHtml(p.telefono)}</span>` : ''}
+      ${p.correo ? `<span>${escapeHtml(p.correo)}</span>` : ''}
+      ${p.referidoPor ? `<span>ref: ${escapeHtml(p.referidoPor)}</span>` : ''}
+      ${p.empresa ? `<span>${escapeHtml(p.empresa)}</span>` : ''}
+    </div>
+    ${p.proxContacto ? `<div class="kb-prox" style="color:${proxColor};">${eHoy ? 'Llamar HOY' : eVenc ? 'Vencido — ' + kbFechaCorta(p.proxContacto) : 'Próx. contacto: ' + kbFechaCorta(p.proxContacto)}</div>` : ''}
+    ${est ? `<div class="kb-alerta kb-alerta-${est.nivel}" title="Lleva ${est.dias} día(s) en esta etapa">⏱ ${est.dias} día${est.dias !== 1 ? 's' : ''} en ${escapeHtml(etapa.label)}</div>` : ''}
+    ${p.motivoPerdida ? `<div class="kb-motivo">Motivo: ${escapeHtml(p.motivoPerdida)}</div>` : ''}
+    ${p.notaEtapa ? `<div class="kb-nota">${escapeHtml(p.notaEtapa)}</div>` : ''}
+    ${ultimaAct ? `<div class="kb-act"><b>${escapeHtml(ultimaAct.fecha || '')}</b> — ${escapeHtml(ultimaAct.texto || '')}</div>` : ''}
+    <div class="kb-criterio-card">Criterio: ${escapeHtml(etapa.criterio)}</div>
+    <div class="kb-acciones">
+      <select class="kb-select" id="kbSel_${escapeHtml(p.id)}" aria-label="Cambiar etapa" onchange="kbCambiarEtapaSelect('${p.id}', this.value)">${opciones}</select>
+      ${tel ? `<a class="kb-btn kb-wa" href="${waHref}" target="_blank" title="WhatsApp">WhatsApp</a>` : ''}
+      <button class="kb-btn" title="Editar" onclick="abrirModalEditarProspecto('${p.id}')">Editar</button>
+      <button class="kb-btn kb-del" title="Eliminar" onclick="eliminarProspecto('${p.id}')">Eliminar</button>
+      <button class="kb-btn" title="Nota de etapa" onclick="kbAbrirNota('${p.id}')">Nota</button>
+      <button class="kb-btn" title="Redactar mensaje IA" onclick="abrirRedaccionIAPip('${p.id}')">IA</button>
+      <button class="kb-btn" title="Cotizar" onclick="cotizarDesdeProspecto('${p.id}')">Cotizar</button>
+      <button class="kb-btn" title="Registrar actividad" onclick="registrarActividadProspecto('${p.id}')">Actividad</button>
+      ${String(p.estado) !== '5' ? `<button class="kb-btn kb-frio" title="Marcar frío (requiere motivo)" onclick="kbSolicitarCambio('${p.id}','5')">Frío</button>` : ''}
+    </div>
+  </article>`;
+}
+
+// Formulario de prospecto: campos nuevos
+function kbPoblarFormulario(p) {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set('pPrimaEstimada', p && p.primaEstimada ? p.primaEstimada : '');
+  Object.keys(KB_FORM_IDS).forEach(k => set(KB_FORM_IDS[k], p && p[k] ? p[k] : ''));
+  const mp = p && p.motivoPerdida ? String(p.motivoPerdida) : '';
+  set('pMotivoPerdida', mp.startsWith('Otro: ') ? 'Otro' : mp);
+  set('pMotivoDetalle', mp.startsWith('Otro: ') ? mp.slice(6) : '');
+  kbToggleMotivoForm();
+}
+function kbToggleMotivoForm() {
+  const est = document.getElementById('pEstadoPip')?.value;
+  const box = document.getElementById('kbFormPerdido');
+  if (box) box.style.display = est === '5' ? '' : 'none';
+  const det = document.getElementById('kbFormDetalleWrap');
+  if (det) det.style.display = (est === '5' && document.getElementById('pMotivoPerdida')?.value === 'Otro') ? '' : 'none';
+}
+// ── FIN KANBAN (kb) ──
 
 // =============================================
 // ACTIVIDAD DIARIA
@@ -44532,5 +44819,38 @@ function vnToggleGroup(btn){
 </script>
 <!-- Motor comisiones canal tradicional (v21) -->
 <script src="src/business-core/motors/comisiones-tradicional/index.js"></script>
+<!-- KANBAN (kb): modal de motivo de pérdida y nota de etapa -->
+<div class="modal-overlay" id="kbModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <div class="modal-title" id="kbModalTitulo">Nota de etapa</div>
+      <button class="modal-close" onclick="kbCerrarModal()">×</button>
+    </div>
+    <div class="form-group" id="kbModalPerdido" style="display:none;">
+      <label class="form-label">Motivo de pérdida *</label>
+      <select class="form-control" id="kbMotivo" onchange="kbMotivoCambio()">
+        <option value="">— Selecciona —</option>
+        <option value="Precio">Precio</option>
+        <option value="Ya tiene seguro">Ya tiene seguro</option>
+        <option value="No responde">No responde</option>
+        <option value="Cambió de decisión">Cambió de decisión</option>
+        <option value="Otro">Otro</option>
+      </select>
+    </div>
+    <div class="form-group" id="kbMotivoDetalleWrap" style="display:none;">
+      <label class="form-label">Detalle del motivo *</label>
+      <input type="text" class="form-control" id="kbMotivoDetalle" placeholder="Describe el motivo">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nota de seguimiento (opcional)</label>
+      <textarea class="form-control" id="kbNota" rows="3" placeholder="Qué pasó, próximos pasos..."></textarea>
+    </div>
+    <div id="kbModalError" style="font-size:12px;color:var(--red);min-height:16px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn" onclick="kbCerrarModal()">Cancelar</button>
+      <button class="btn btn-primary" id="kbModalGuardar" onclick="kbConfirmarModal()">Guardar</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
