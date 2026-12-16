@@ -1731,7 +1731,41 @@ async function _propietarioPlanes() {
   } catch (e) { console.warn('[ruta] no se pudo leer rutas/' + codigo, e.message); }
   return { uidAsesor: _getAsesorUID() };
 }
+// ── 2d · Validación de datos antes de guardar (longitud y contenido) ──
+// Devuelve '' si los datos son válidos, o el motivo en texto para el visitante.
+function _lValidar(c) {
+  const t = v => (v === undefined || v === null ? '' : String(v)).trim();
+  const bad = /[<>`]/;
+  if (c.nombre !== undefined) {
+    const n = t(c.nombre);
+    if (n.length < 3 || n.length > 80) return 'El nombre debe tener entre 3 y 80 caracteres.';
+    if (!/^[\p{L}\s.'-]+$/u.test(n)) return 'El nombre solo puede tener letras, espacios, puntos, apóstrofes o guiones.';
+  }
+  if (c.doc !== undefined && t(c.doc) && !/^[0-9A-Za-z-]{5,15}$/.test(t(c.doc))) return 'El documento debe tener entre 5 y 15 letras, números o guiones.';
+  if (c.tel !== undefined) {
+    const d = t(c.tel).replace(/[\s()+\-\/.]/g, '');
+    if (!/^[0-9]{7,15}$/.test(d)) return 'El teléfono debe tener entre 7 y 15 dígitos.';
+  }
+  if (c.correo !== undefined && t(c.correo) && (t(c.correo).length > 100 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(t(c.correo)))) return 'El correo no es válido.';
+  const max = { ciudad: 60, extra: 100, mensaje: 500 };
+  for (const k of Object.keys(max)) {
+    if (c[k] === undefined) continue;
+    if (t(c[k]).length > max[k]) return 'Uno de los campos supera la longitud permitida.';
+    if (bad.test(t(c[k]))) return 'Uno de los campos contiene caracteres no permitidos.';
+  }
+  return '';
+}
+
 async function _enviarFirestore(payload, msgId){
+  var _errV = _lValidar({
+    nombre: payload.nombre,
+    tel: payload.telefono,
+    ciudad: payload.ciudad,
+    extra: payload.extra || payload.personas,
+    mensaje: payload.mensaje
+  });
+  if (_errV) { _showMsg(msgId, false, _errV); return; }
+
   var intentos = 0;
   while(!window._fbReady && intentos < 20){
     await new Promise(function(r){ setTimeout(r, 200); });
