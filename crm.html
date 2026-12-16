@@ -2074,8 +2074,9 @@
 .sidebar.collapsed .vn-group.vn-open>.vn-group-head{background:var(--active-bg,rgba(37,88,240,.1));}
 </style>
 <style id="kanban-pipeline-css">
-.kb-board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;}
-.kb-col{flex:0 0 272px;width:272px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;display:flex;flex-direction:column;max-height:74vh;scroll-snap-align:start;}
+:root{--kb-min:185px;}
+.kb-board{display:grid;grid-template-columns:repeat(var(--kb-cols,6),minmax(var(--kb-min),1fr));gap:12px;overflow-x:auto;padding:4px 2px 14px;-webkit-overflow-scrolling:touch;}
+.kb-col{min-width:0;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;display:flex;flex-direction:column;max-height:74vh;}
 .kb-col.kb-over{outline:2px dashed #2558F0;outline-offset:-6px;}
 .kb-col-head{padding:12px 12px 8px;border-bottom:1px solid #E2E8F0;position:sticky;top:0;background:#F8FAFC;border-radius:14px 14px 0 0;z-index:1;}
 .kb-col-titulo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:#0F172A;}
@@ -2115,7 +2116,9 @@
 .kb-frio{color:#64748B;}
 @keyframes kbIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 @media (prefers-reduced-motion: reduce){.kb-card{animation:none;}.kb-card:hover{transform:none;}}
-@media (max-width:640px){.kb-col{flex-basis:84vw;width:84vw;}}
+@media (min-width:1400px){.kb-board{--kb-min:210px;}}
+@media (min-width:1800px){.kb-board{--kb-min:250px;}}
+@media (max-width:640px){.kb-board{grid-template-columns:repeat(var(--kb-cols,6),84vw);}}
 </style>
 <style id="ajuste-ancho-paginas">
 /* Ajuste de ancho (16-dic-2026). Causa: .main y .content son hijos flex con min-width:auto;
@@ -23991,7 +23994,7 @@ function kbHtmlTablero(filtrados, filtroE, hoy) {
   const grupos = {};
   filtrados.forEach(p => { const k = String(p.estado ?? '0'); (grupos[k] = grupos[k] || []).push(p); });
   const etapas = KB_ETAPAS.filter(e => filtroE === '' || e.key === filtroE);
-  return '<div class="kb-board" id="kbBoard">' +
+  return '<div class="kb-board" id="kbBoard" style="--kb-cols:' + etapas.length + ';">' +
     etapas.map(e => kbHtmlColumna(e, grupos[e.key] || [], hoy)).join('') + '</div>';
 }
 function kbHtmlColumna(etapa, items, hoy) {
@@ -24029,13 +24032,13 @@ function kbHtmlTarjeta(p, etapa, hoy, i) {
     <div class="kb-card-top">
       <div class="kb-avatar" style="background:${etapa.color};">${escapeHtml(kbIniciales(p.nombre))}</div>
       <div class="kb-card-id">
-        <div class="kb-nombre">${escapeHtml(p.nombre || 'Sin nombre')}</div>
+        <div class="kb-nombre" title="${escapeHtml(p.nombre || 'Sin nombre')}">${escapeHtml(p.nombre || 'Sin nombre')}</div>
         <div class="kb-badges">
           <span class="kb-prod" style="color:${prodColor};background:${prodColor}18;">${escapeHtml(p.producto || '—')}</span>
           <span class="kb-origen">${escapeHtml(KB_ORIGEN[p.origen] || p.origen || '')}</span>
         </div>
       </div>
-      <div class="kb-score" title="Lead score: Necesidad 30 · Autoridad 25 · Presupuesto 20 · Timeline 25" style="color:${kbScoreColor(sc)};border-color:${kbScoreColor(sc)};">${sc === null ? 'Sin calificar' : sc + '/100'}</div>
+      <div class="kb-score" title="${sc === null ? 'Lead score: sin calificar' : 'Lead score: ' + sc + '/100'} (Necesidad 30 · Autoridad 25 · Presupuesto 20 · Timeline 25)" style="color:${kbScoreColor(sc)};border-color:${kbScoreColor(sc)};">${sc === null ? '—' : sc + '/100'}</div>
     </div>
     <div class="kb-meta">
       ${p.telefono ? `<span>${escapeHtml(p.telefono)}</span>` : ''}
@@ -24058,7 +24061,7 @@ function kbHtmlTarjeta(p, etapa, hoy, i) {
       <button class="kb-btn" title="Redactar mensaje IA" onclick="abrirRedaccionIAPip('${p.id}')">IA</button>
       <button class="kb-btn" title="Cotizar" onclick="cotizarDesdeProspecto('${p.id}')">Cotizar</button>
       <button class="kb-btn" title="Registrar actividad" onclick="registrarActividadProspecto('${p.id}')">Actividad</button>
-      ${String(p.estado) !== '5' ? `<button class="kb-btn kb-frio" title="Marcar frío (requiere motivo)" onclick="kbSolicitarCambio('${p.id}','5')">Frío</button>` : ''}
+      ${String(p.estado) !== '5' ? `<button class="kb-btn kb-frio" title="Marcar frío (requiere motivo)" aria-label="Marcar frío" onclick="kbSolicitarCambio('${p.id}','5')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg></button>` : ''}
     </div>
   </article>`;
 }
