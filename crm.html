@@ -21242,6 +21242,57 @@ async function probarNotifEmail() {
   }
 }
 
+// ── OPCIÓN B: helpers ── (aprobada por el PO el 16-dic-2026; propuesta, no desplegada)
+// Lead de landing con cédula ya existente en el pipeline: se reactiva el prospecto.
+// Ganado ('4') no cambia de etapa; solo recibe la nota del lead.
+function _normNombreLead(s) {
+  return String(s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ').trim().toUpperCase();
+}
+function _estadoEsTerminal(p) {
+  return String(p.estado) === '4'; // Ganado
+}
+function _cedulaCoincide(p, lead) {
+  const cc = String(lead.documento || '').trim();
+  return cc !== '' && String(p.cedula || '').trim() === cc;
+}
+function _buscarProspectoPorCedula(lista, lead) {
+  const coincidencias = lista.filter(p => _cedulaCoincide(p, lead));
+  if (!coincidencias.length) return null;
+  return coincidencias.find(p => !_estadoEsTerminal(p)) || coincidencias[0];
+}
+function _reactivarProspectoConLead(p, lead, ahora) {
+  const fechaLead = lead.fecha ? lead.fecha.split('T')[0] : ahora.toISOString().split('T')[0];
+  const hora = lead.hora || '';
+  const interes = lead.interesLabel || lead.interes || '';
+  const nota = 'Nuevo lead desde landing' + (lead.empresa ? ' ' + lead.empresa : '') + '. Interés: ' + interes + '.';
+  if (!_estadoEsTerminal(p)) {
+    p.estado = '0';
+    p.proxContacto = fechaLead;
+  }
+  p.notas = (p.notas ? p.notas + ' ' : '') + '[' + fechaLead + '] ' + nota;
+  if (!Array.isArray(p.actividades)) p.actividades = [];
+  p.actividades.push({ fecha: fechaLead, hora: hora, texto: nota, leadId: lead.id });
+  if (_normNombreLead(p.nombre) !== _normNombreLead(lead.nombre)) {
+    p.actividades.push({
+      fecha: fechaLead, hora: hora, leadId: lead.id, alerta: true,
+      texto: '⚠ Verificar: el lead llegó como "' + (lead.nombre || '') + '" y este prospecto está registrado como "' + (p.nombre || '') + '" (misma cédula).'
+    });
+  }
+  p.updatedAt = ahora.toISOString();
+  return p;
+}
+function _notificarLeadLanding(lead) {
+  const nombre = (lead.nombre || 'Alguien').split(' ')[0];
+  const empresa = lead.empresa ? ' de ' + lead.empresa : '';
+  const esCot = (lead.origen === 'cotizar_landing'); // mismo criterio que la versión actual (ver hallazgo)
+  showNotifBanner('Lead reactivado' + empresa,
+    nombre + ' volvió a registrarse. Su prospecto ya estaba en tu Pipeline y fue reactivado.');
+  enviarNotifEmail(esCot ? 'cotizacion_web' : 'lead_landing', lead);
+}
+// ── FIN OPCIÓN B: helpers ──
+
 function _procesarLeadNuevo(lead) {
   // Si el lead llegó sin UID (URL vieja), parcharlo en Firestore silenciosamente
   const UID = window.FB?.UID || '';
@@ -21264,13 +21315,30 @@ function _procesarLeadNuevo(lead) {
   if (idsEliminadosPipe.includes(lead.id) || idsEliminadosPipe.includes(lead._firestoreId)) return;
   // Verificar si ya está en pipeline
   const pipActual2 = getPipeline();
-  const yaEnPipeline = pipActual2.some(p => p.cedula === lead.documento || p.id === lead.id);
+  const yaEnPipeline = pipActual2.some(p => p.id === lead.id || _cedulaCoincide(p, lead));
   if (esYaVisto && yaEnPipeline) return; // Ya procesado y ya en pipeline, nada que hacer
 
   // Marcar como visto
   vistos.push(lead.id);
   if (vistos.length > 200) vistos = vistos.slice(-200);
   try { localStorage.setItem(LEADS_VISTOS_KEY, JSON.stringify(vistos)); } catch(e) {}
+
+  // OPCIÓN B: cédula ya existente y lead distinto → reactivar el prospecto (ya no se descarta en silencio)
+  const idEnPipeline = pipActual2.some(p => p.id === lead.id);
+  const prospectoExistente = idEnPipeline ? null : _buscarProspectoPorCedula(pipActual2, lead);
+  if (prospectoExistente) {
+    const yaRegistrado = (prospectoExistente.actividades || []).some(a => a.leadId === lead.id);
+    if (!yaRegistrado) {
+      _reactivarProspectoConLead(prospectoExistente, lead, new Date());
+      setPipeline(pipActual2);
+      if (document.getElementById('page-pipeline')?.classList.contains('active') ||
+          document.getElementById('page-pipeline')?.style.display !== 'none') {
+        renderPipeline();
+      }
+      _notificarLeadLanding(lead);
+    }
+    return;
+  }
 
   // Agregar al pipeline si no existe por cédula
   const pipActual = getPipeline();
