@@ -1712,7 +1712,40 @@ function togExc() {
 }
 
 // ═══ GUARDAR LEAD EN FIRESTORE ═══
+// ── 2d · Validación de datos antes de guardar (longitud y contenido) ──
+// Devuelve '' si los datos son válidos, o el motivo en texto para el visitante.
+function _lValidar(c) {
+  const t = v => (v === undefined || v === null ? '' : String(v)).trim();
+  const bad = /[<>`]/;
+  if (c.nombre !== undefined) {
+    const n = t(c.nombre);
+    if (n.length < 3 || n.length > 80) return 'El nombre debe tener entre 3 y 80 caracteres.';
+    if (!/^[\p{L}\s.'-]+$/u.test(n)) return 'El nombre solo puede tener letras, espacios, puntos, apóstrofes o guiones.';
+  }
+  if (c.doc !== undefined && t(c.doc) && !/^[0-9A-Za-z-]{5,15}$/.test(t(c.doc))) return 'El documento debe tener entre 5 y 15 letras, números o guiones.';
+  if (c.tel !== undefined) {
+    const d = t(c.tel).replace(/[\s()+\-\/.]/g, '');
+    if (!/^[0-9]{7,15}$/.test(d)) return 'El teléfono debe tener entre 7 y 15 dígitos.';
+  }
+  if (c.correo !== undefined && t(c.correo) && (t(c.correo).length > 100 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(t(c.correo)))) return 'El correo no es válido.';
+  const max = { ciudad: 60, extra: 100, mensaje: 500 };
+  for (const k of Object.keys(max)) {
+    if (c[k] === undefined) continue;
+    if (t(c[k]).length > max[k]) return 'Uno de los campos supera la longitud permitida.';
+    if (bad.test(t(c[k]))) return 'Uno de los campos contiene caracteres no permitidos.';
+  }
+  return '';
+}
+
 async function solicitarContacto() {
+  const _errV = _lValidar({
+    nombre: document.getElementById('dNombre').value,
+    doc: document.getElementById('dDoc').value,
+    tel: document.getElementById('dTel').value,
+    correo: document.getElementById('dEmail').value,
+    ciudad: document.getElementById('dCiudad').value
+  });
+  if (_errV) { alert(_errV); return; }
   const btn = document.getElementById('btnSolicitar');
   btn.disabled = true;
   btn.innerHTML = '<div class="spinner"></div> Enviando...';
