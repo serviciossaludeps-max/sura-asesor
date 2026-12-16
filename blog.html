@@ -202,9 +202,18 @@ footer a{color:rgba(255,184,0,.7);text-decoration:none}
 .art-loading p{color:var(--muted);font-size:.9rem}
 .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* Barra de compartir del artículo */
+.share-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; max-width:760px; margin:2.5rem auto 1.5rem; padding:1rem 1.1rem; background:#F3F7FF; border:1px solid #DDE5F0; border-radius:14px; }
+.share-label { font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; color:#0047BB; font-weight:600; margin-right:.3rem; }
+.share-btn { display:inline-flex; align-items:center; font:inherit; font-size:.85rem; font-weight:600; color:#003087; background:#fff; border:1px solid #C9D8F2; border-radius:999px; padding:.45rem .9rem; text-decoration:none; cursor:pointer; }
+.share-btn:hover, .share-btn:focus-visible { border-color:#0047BB; color:#0047BB; outline:none; }
+.share-msg { width:100%; font-size:.8rem; color:#4A5D7E; min-height:1em; }
 </style>
 <link rel="icon" href="assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/favicon-192.png">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/brand/favicon-96.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/brand/favicon-48.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/brand.css">
@@ -327,7 +336,6 @@ const ARTICULOS = {
     lectura: '6 min',
     imagen: 'blog-como-elegir-plan-salud-sura.png',
     imgAlt: 'Familia colombiana conversando con un asesor de Servicios Seguros sobre opciones de planes de salud SURA.',
-    ogImage: 'og-image-blog-2026-07-003.jpg',
     brandHeader: true,
     render() {
       return `
@@ -1024,6 +1032,46 @@ function renderArticulo(slug) {
         <div class="mas-grid">${relHTML}</div>
       </div>
     </div>`;
+  insertarBarraCompartir(root, slug, art);
+}
+
+/* ════════════════════════════════════════════════
+   COMPARTIR ARTÍCULO
+════════════════════════════════════════════════ */
+function insertarBarraCompartir(root, slug, art) {
+  const url = 'https://serviciosseguros.co/compartir/' + slug + '.html';
+  const titulo = art.metaTitle || art.titulo;
+  const texto = art.metaDescription || art.titulo;
+  const enc = encodeURIComponent;
+  const textoInstagram = titulo + '\n\n' + texto + '\n\nLee la guía completa: ' + url;
+  const bar = document.createElement('div');
+  bar.className = 'share-bar';
+  bar.innerHTML = `
+    <span class="share-label">Compartir</span>
+    <a class="share-btn" target="_blank" rel="noopener" href="https://wa.me/?text=${enc(titulo + ' ' + url)}">WhatsApp</a>
+    <a class="share-btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${enc(url)}">Facebook</a>
+    <button type="button" class="share-btn" data-act="copiar">Copiar enlace</button>
+    <button type="button" class="share-btn" data-act="instagram">Copiar texto para Instagram</button>
+    <button type="button" class="share-btn" data-act="nativo" hidden>Más opciones</button>
+    <span class="share-msg" aria-live="polite"></span>`;
+  const msg = bar.querySelector('.share-msg');
+  const avisar = (t) => { msg.textContent = t; clearTimeout(avisar._t); avisar._t = setTimeout(() => { msg.textContent = ''; }, 2600); };
+  const copiar = (txt, ok) => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => avisar(ok), () => avisar(txt));
+    } else {
+      avisar(txt);
+    }
+  };
+  bar.querySelector('[data-act="copiar"]').addEventListener('click', () => copiar(url, 'Enlace copiado'));
+  bar.querySelector('[data-act="instagram"]').addEventListener('click', () => copiar(textoInstagram, 'Texto copiado: pégalo en tu publicación de Instagram'));
+  const nativo = bar.querySelector('[data-act="nativo"]');
+  if (navigator.share) {
+    nativo.hidden = false;
+    nativo.addEventListener('click', () => { navigator.share({ title: titulo, text: texto, url }).catch(() => {}); });
+  }
+  const mas = root.querySelector('.mas-art');
+  if (mas) mas.before(bar); else root.appendChild(bar);
 }
 
 /* ════════════════════════════════════════════════
