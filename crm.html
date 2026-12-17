@@ -45014,5 +45014,21 @@ header.topbar .btn-primary{height:30px;padding:0 12px;font-size:12.5px;font-weig
    el borde inferior de ambos quede alineado, expandido y colapsado. Solo CSS. */
 .sidebar .sidebar-logo{height:56px !important;min-height:56px !important;max-height:56px !important;box-sizing:border-box !important;padding-top:0 !important;padding-bottom:0 !important;display:flex !important;align-items:center !important;}
 </style>
+<button type="button" class="fab-venta" id="fabVenta" onclick="openModal('modalVenta')" aria-label="Registrar venta" data-tip="Registrar venta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg></button>
+<style id="proto-fab-venta">
+/* PROTOTIPO v9: "Registrar venta" sale de la cabecera y pasa a boton flotante en todas las paginas.
+   Solo CSS + un boton nuevo. El boton original de la cabecera se conserva en el marcado (oculto). */
+header.topbar .btn-primary{display:none !important;}
+.fab-venta{position:fixed;right:92px;bottom:24px;width:56px;height:56px;border-radius:50%;border:0;background:var(--sura-blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(37,88,240,.40);z-index:9980;transition:transform .18s ease,box-shadow .18s ease;padding:0;}
+.fab-venta:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(37,88,240,.50);}
+.fab-venta:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+.fab-venta::after{content:attr(data-tip);position:absolute;right:66px;top:50%;transform:translateY(-50%) translateX(4px);white-space:nowrap;font-size:12px;font-weight:500;padding:7px 10px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--text);box-shadow:0 6px 16px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;}
+.fab-venta:hover::after,.fab-venta:focus-visible::after{opacity:1;transform:translateY(-50%);}
+@media (max-width:820px){
+  header.topbar{grid-template-columns:auto minmax(0,1fr) auto auto auto;}
+  .fab-venta{right:84px;bottom:24px;width:52px;height:52px;}
+  .fab-venta::after{right:62px;}
+}
+</style>
 </body>
 </html>
