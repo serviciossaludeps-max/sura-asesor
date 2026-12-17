@@ -44942,5 +44942,49 @@ function vnToggleGroup(btn){
 @keyframes vnIcoIn{from{opacity:0;transform:scale(.85);}to{opacity:1;transform:none;}}
 @media (prefers-reduced-motion: reduce){.sidebar:not(.collapsed) .vn-group-head .vn-ico{animation:none;}}
 </style>
+<style id="proto-cabecera">
+/* PROTOTIPO de cabecera (17-dic-2026). Solo CSS: no cambia marcado, ids ni onclick.
+   El emblema SURA y los selectores de aseguradora/canal se conservan: indican el modo de trabajo del login. */
+header.topbar{height:56px !important;padding:0 20px !important;gap:16px;border-bottom:1px solid var(--border);background:var(--surface);}
+div:has(> #ctxChip){display:grid;grid-template-columns:minmax(0,auto) auto;column-gap:14px;align-items:center;}
+#pageTitle{grid-column:1;grid-row:1;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--text);line-height:1.2;}
+#pageSubtitle{grid-column:1;grid-row:2;font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.3;margin-top:2px;max-width:460px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#ctxChip{grid-column:2;grid-row:1 / span 2;gap:8px;height:26px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.025);}
+#ctxEmblema{height:15px;width:auto;opacity:.8;}
+#ctxChip select{height:22px;padding:0 4px;border:0;border-radius:6px;background:transparent;color:var(--text-muted);font-size:11.5px;font-weight:500;cursor:pointer;outline:none;}
+#ctxChip select:disabled{cursor:default;opacity:.75;}
+#ctxChip select:focus-visible{color:var(--text);box-shadow:0 0 0 2px rgba(37,88,240,.25);}
+#ctxModo{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);opacity:.8;}
+#admAsesoresBtn{height:22px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--text-muted);font-size:11.5px;cursor:pointer;}
+#admAsesoresBtn:hover{background:rgba(255,255,255,.05);color:var(--text);}
+header.topbar .gs-wrap{margin-left:4px;}
+#todayDate{font-size:12px;color:var(--text-muted);white-space:nowrap;}
+#themeToggleBtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+#themeToggleBtn:hover{color:var(--text);background:rgba(255,255,255,.05);}
+header.topbar .btn-primary{height:30px;padding:0 12px;font-size:12.5px;font-weight:600;border-radius:8px;white-space:nowrap;}
+@media (max-width:1280px){ #pageSubtitle{display:none;} }
+@media (max-width:1440px){ #todayDate{display:none;} #pageSubtitle{max-width:300px;} }
+@media (max-width:1180px){ #pageSubtitle{display:none;} }
+</style>
+<style id="proto-cabecera-movil">
+/* PROTOTIPO v6: cabecera en pantallas de 820 px o menos. Solo CSS.
+   Fila 1: menu, titulo, buscador (icono), tema y accion principal. Fila 2: chip de modo SURA a todo el ancho. */
+@media (max-width:820px){
+  header.topbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;column-gap:8px;row-gap:8px;height:auto !important;min-height:56px;padding:8px 12px !important;}
+  header.topbar > div{display:contents !important;}
+  div:has(> #ctxChip){display:contents !important;}
+  header.topbar > div > img.topbar-isotipo,
+  #pageSubtitle, #todayDate, #ctxModo{display:none !important;}
+  button.hamburger{grid-column:1;grid-row:1;}
+  #pageTitle{grid-column:2;grid-row:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  header.topbar .gs-wrap{grid-column:3;grid-row:1;width:28px;margin-left:0;}
+  #themeToggleBtn{grid-column:4;grid-row:1;width:28px;height:28px;}
+  header.topbar .btn-primary{grid-column:5;grid-row:1;height:28px;padding:0 9px;font-size:11.5px;}
+  #ctxChip{grid-column:1 / -1;grid-row:2;flex-wrap:wrap;height:auto;padding:4px 10px;border-radius:12px;}
+  #ctxChip select{font-size:11px;}
+  header.topbar .gs-input::placeholder{color:transparent;}
+  header.topbar .gs-wrap:focus-within .gs-input::placeholder{color:var(--text-muted);}
+}
+</style>
 </body>
 </html>
