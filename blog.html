@@ -947,6 +947,10 @@ function renderArticulo(slug) {
   const root = document.getElementById('art-root');
 
   if (!art) {
+    let rb = document.querySelector('meta[name="robots"]');
+    if (!rb) { rb = document.createElement('meta'); rb.setAttribute('name', 'robots'); document.head.appendChild(rb); }
+    rb.setAttribute('content', 'noindex, follow');
+    document.title = 'Artículo no encontrado | Servicios Seguros';
     root.innerHTML = `
       <div class="art-loading">
         <p style="font-size:2rem;color:var(--navy)"><svg class="lucide" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg></p>
