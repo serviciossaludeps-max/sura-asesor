@@ -44934,5 +44934,13 @@ function vnToggleGroup(btn){
   .topbar .gs-wrap:focus-within .gs-input{padding:0 10px 0 28px;background:var(--surface2);border-color:var(--border);color:var(--text);cursor:text;}
 }
 </style>
+<style id="vn-iconos-grupo">
+/* Menu lateral (expandido): el icono Lucide del grupo se muestra cuando el grupo esta cerrado
+   y se oculta mientras el submenu esta abierto. En modo colapsado no cambia. */
+.sidebar:not(.collapsed) .vn-group-head .vn-ico{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:18px;height:18px;color:currentColor;animation:vnIcoIn .2s ease-out;}
+.sidebar:not(.collapsed) .vn-group.vn-open > .vn-group-head .vn-ico{display:none;}
+@keyframes vnIcoIn{from{opacity:0;transform:scale(.85);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion: reduce){.sidebar:not(.collapsed) .vn-group-head .vn-ico{animation:none;}}
+</style>
 </body>
 </html>
