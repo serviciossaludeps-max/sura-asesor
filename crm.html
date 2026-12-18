@@ -45035,5 +45035,79 @@ header.topbar #themeToggleBtn:hover svg{transform:rotate(20deg);}
   header.topbar .rv-btn .rv-txt{display:none;}
 }
 </style>
+<style id="vn-notificaciones-css">
+/* Notificaciones en el menu lateral: contadores por pagina y total por grupo (cerrado). */
+.sidebar:not(.collapsed) .nav-item:has(> .vn-badge){display:flex;align-items:center;gap:10px;}
+.vn-badge{margin-left:auto;min-width:18px;height:18px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;line-height:1;color:#fff;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.vn-badge[hidden],.vn-badge-grp[hidden]{display:none !important;}
+.vn-badge-amber{background:#F59E0B;color:#1F1200;}
+.vn-badge-pink{background:#EC4899;}
+.vn-badge-blue{background:#2558F0;}
+.vn-badge-teal{background:#0EA5A4;}
+.vn-badge-grp{margin-left:auto;min-width:16px;height:16px;padding:0 5px;border-radius:999px;background:var(--sura-blue);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.vn-group.vn-open > .vn-group-head > .vn-badge-grp{display:none !important;}
+.sidebar.collapsed .nav-item,.sidebar.collapsed .vn-group-head{position:relative;}
+.sidebar.collapsed .vn-badge,.sidebar.collapsed .vn-badge-grp{position:absolute;top:2px;right:4px;margin:0;min-width:14px;height:14px;padding:0 3px;font-size:9px;}
+</style>
+<script id="vn-notificaciones-js">
+// Contadores del menu lateral: cada pagina usa la misma logica que ya muestra su propia pantalla.
+const VN_BADGE_COLOR = { cartera:'amber', cumpleanos:'pink', pipeline:'blue', actividad:'teal' };
+function vnContarCartera() {
+  const s = getState(), pagos = getPagos();
+  const VOL = ['SPTI','SPD','PSM','PAC60'];
+  const ventas = (s.ventas || []).filter(v => VOL.includes(v.producto) && v.fechaExp && v.tipo !== 'CANCELACION' && !_f2eEsProyectada(v));
+  const criticos = ['MORA','SUSPENDIDO','VENCIDO','PROXIMO'];   // mismos estados del banner de alertas de Cartera
+  return ventas.map(v => getCarteraEstado(v, pagos)).filter(e => e && criticos.includes(e.estado)).length;
+}
+function vnContarCumpleanos() {
+  return cumpGetClientes().filter(c => cumpDiasHasta(c.fechaNac) === 0).length;   // cumplen hoy
+}
+function vnContarPipeline() {
+  const hoy = new Date().toISOString().split('T')[0];
+  // llamadas de hoy + vencidas (las mismas que cuenta el pipeline), sin ganados ni perdidos
+  return getPipeline().filter(p => p.proxContacto && p.proxContacto <= hoy && !['4','5'].includes(String(p.estado))).length;
+}
+function vnContarActividad() {
+  const hoy = new Date().toISOString().split('T')[0];
+  // seguimientos de hoy o vencidos que aun no tienen resultado final
+  return getActividades().filter(a => a.seguimiento && a.seguimiento <= hoy && !['POSITIVO','NO_INTERESADO'].includes(a.resultado)).length;
+}
+const VN_BADGE_FUENTES = { cartera: vnContarCartera, cumpleanos: vnContarCumpleanos, pipeline: vnContarPipeline, actividad: vnContarActividad };
+function vnPaginaDeItem(el) { const m = /navigateMenu\('([^']+)'/.exec(el.getAttribute('onclick') || ''); return m ? m[1] : null; }
+function vnBadgeEn(host, cls) {
+  let b = host.querySelector(':scope > .vn-badge, :scope > .vn-badge-grp');
+  if (!b) { b = document.createElement('span'); host.appendChild(b); }
+  b.className = cls; return b;
+}
+function vnRefreshBadges() {
+  document.querySelectorAll('.sidebar .vn-group').forEach(g => {
+    let suma = 0;
+    g.querySelectorAll('.nav-item').forEach(it => {
+      const pid = vnPaginaDeItem(it);
+      if (!pid || !VN_BADGE_FUENTES[pid]) return;
+      let n = 0;
+      try { n = VN_BADGE_FUENTES[pid]() || 0; } catch (e) { console.warn('Badge ' + pid + ':', e); n = 0; }
+      suma += n;
+      const b = vnBadgeEn(it, 'vn-badge vn-badge-' + VN_BADGE_COLOR[pid]);
+      b.textContent = n > 99 ? '99+' : String(n);
+      b.hidden = n === 0;
+      b.setAttribute('aria-label', n + ' pendiente' + (n === 1 ? '' : 's'));
+    });
+    const head = g.querySelector('.vn-group-head');
+    if (head) {
+      const gb = vnBadgeEn(head, 'vn-badge-grp');
+      gb.textContent = suma > 99 ? '99+' : String(suma);
+      gb.hidden = suma === 0;
+    }
+  });
+}
+(function () {
+  const _navOriginal = navigate;
+  navigate = function (page) { const r = _navOriginal.apply(this, arguments); setTimeout(vnRefreshBadges, 0); return r; };
+})();
+setTimeout(vnRefreshBadges, 1500);
+setInterval(vnRefreshBadges, 60000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) vnRefreshBadges(); });
+</script>
 </body>
 </html>
