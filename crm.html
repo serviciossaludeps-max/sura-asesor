@@ -6667,9 +6667,10 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
           <div class="card">
             <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg> Regularidades — Estado Campañas</div>
             <div id="semaforoRegularidades"></div>
-        <div id="ccContenido" style="margin-top:14px;"></div>
+        
           </div>
         </div>
+      <div id="ccContenido" style="margin-top:18px;width:100%;"></div>
       </div>
 
       <!-- ===== SIMULADOR PBS ===== -->
@@ -26030,7 +26031,6 @@ function calcRegularidadesAuto() {
 // =============================================
 
 // ── Semaforo anualizado por solucion (canal activo). Base sin IVA; ppto unificado de voluntarios (opcion 2) ──
-const SEM_ANUAL_BASES = { SPTI: 159120, SPD: 92070, PSM: 229847, PAC60: 341331 }; // sin IVA: SPTI/SPD por REF y PRIMA_MENS_SPD; PSM basico 0-14; PAC60 60-69 sin anexo
 
 function renderSemaforo() {
   buildMonthSelector('monthSelectorSem', renderSemaforo);
@@ -45167,15 +45167,18 @@ const CC_PRODUCTOS = [
 const CC_PTO_OFICIAL = { SPTI: { 11: 17100000 }, SPD: { 11: 1099200 } };
 // Base promedio del plan sin IVA por mes. SPD: ppto anual promedio 1.099.200 / 12 = 91.600.
 // Referencia informativa (solo se usa si falta el Pto oficial). SPD: 1.099.200 / 12 = 91.600.
+// Base promedio del plan para el fallback (SPTI 158.333 = 17.100.000/12/9; SPD 91.600 = 1.099.200/12).
 const CC_BASE_PROMEDIO = { SPTI: { 11: 158333 }, SPD: { 11: 91600 } };
+const CC_PROMEDIO_FALLBACK = { SPTI: 158333, SPD: 91600 };
+// Tarifas de lista: SOLO referencia visual/auditoria. Nunca entran en ccPtoPrima.
 // Tarifas de lista: solo referencia de margen, nunca reemplazan el ppto oficial.
 const CC_LISTA_REF = { SPTI: 159120, SPD: 92070 };
 const CC_MESES_PERIODO = { MENSUAL: 1, TRIMESTRAL: 3, SEMESTRAL: 6, ANUAL: 12 };
 function ccPtoPrima(prod, mes, meta) {
   const oficial = (CC_PTO_OFICIAL[prod] || {})[mes];
-  if (oficial) return oficial;
-  const base = (CC_BASE_PROMEDIO[prod] || {})[mes];
-  return base && meta ? meta * base * 12 : 0;      // Pto = Meta x base x 12 (solo si falta el oficial)
+  if (typeof oficial === 'number' && oficial > 0) return oficial;          // 1) oficial exacto, sin recalcular
+  const baseMes = (CC_BASE_PROMEDIO[prod] || {})[mes] ?? CC_PROMEDIO_FALLBACK[prod] ?? 0;   // 2) base promedio, nunca lista
+  return meta && baseMes ? Math.round(meta * baseMes * 12) : 0;
 }
 function ccPrimaBaseSinIVA(v) {
   // Commission ALWAYS on sin IVA prima — derive from table for accuracy
@@ -45257,7 +45260,7 @@ function renderControlComercial(mes) {
       ${dups && dups.length ? `<div class="cc-aux" style="color:#DC2626;">⚠ ${dups.length} posible(s) duplicado(s) documento/producto/mes.</div>` : ''}
     </div>`;
   };
-  const auxProd = f => (f.usuarios ? `Prom. ejecutado mensual ${$((f.valor / 12) / f.usuarios)} · ` : '') + `Lista ref. ${$(CC_LISTA_REF[f.id])}`;
+  const auxProd = f => (f.usuarios ? `Prom. ejecutado mensual ${$((f.valor / 12) / f.usuarios)} · ` : '') + `Base prom. ${$(CC_PROMEDIO_FALLBACK[f.id])} · Lista ref. ${$(CC_LISTA_REF[f.id])}`;
   const bloques = filas.map(f => bloque(f.nombre, f.color, f, auxProd(f), f.duplicados)).join('');
   const consolidado = bloque('Consolidado voluntarios', '#1E3A8A', tot, 'Suma de bloques · sin IVA', filas.flatMap(f => f.duplicados));
   cont.innerHTML = consolidado + bloques +
