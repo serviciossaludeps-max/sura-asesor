@@ -675,6 +675,12 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 /* Botones del slider centrados en el hero; se reserva espacio inferior para que no toquen las tarjetas */
 #inicio.hero-slider .hs-controls { left:0; right:0; bottom:1.5rem; justify-content:center; }
 #inicio.hero-slider .hs-slide { padding-bottom:7rem; }
+/* Ajustes móviles del hero: diapositivas a toda la altura, foto de la diapositiva 2 a todo el ancho y anillos más pequeños */
+@media (max-width:860px) {
+  html body #inicio.hero-slider .hs-slide { height:100% !important; min-height:100% !important; }
+  html body #inicio.hero-slider .hs-slide[data-slide="1"]::before { top:0 !important; left:0 !important; right:0 !important; bottom:auto !important; width:100% !important; height:46% !important; }
+  html body #inicio.hero-slider .hs-slide[data-slide="2"] .ct-rings { width:280px !important; height:280px !important; opacity:.05; }
+}
 </style>
 <link rel="icon" href="assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
