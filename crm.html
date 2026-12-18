@@ -2543,11 +2543,7 @@
       <button class="nav-item" onclick="navigateMenu('semaforo', this)" data-label="Semáforo Ppto">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg></span> Semáforo Ppto
       </button>
-      <button class="nav-item" onclick="navigateMenu('control-comercial', this)" data-label="Control Comercial">
-        <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
-        <span class="label">Control Comercial</span>
-      </button>
-      <button class="nav-item" onclick="navigateMenu('simuladorpbs', this)" data-label="Simulador PBS">
+            <button class="nav-item" onclick="navigateMenu('simuladorpbs', this)" data-label="Simulador PBS">
         <span class="icon"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></svg></span> Simulador PBS
       </button>
       <button class="nav-item" onclick="navigateMenu('comisiones', this)" data-label="Comisiones y Pagos">
@@ -6671,20 +6667,12 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
           <div class="card">
             <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg> Regularidades — Estado Campañas</div>
             <div id="semaforoRegularidades"></div>
-        <div id="semaforoAnual" style="margin-top:14px;"></div>
+        <div id="ccContenido" style="margin-top:14px;"></div>
           </div>
         </div>
       </div>
 
       <!-- ===== SIMULADOR PBS ===== -->
-      <div class="page" id="page-control-comercial">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <div><div style="font-size:18px;font-weight:700;">Control Comercial</div>
-          <div style="font-size:12px;color:var(--text-muted);">Presupuesto vs ejecución · sin IVA · canal Especializado</div></div>
-          <div id="monthSelectorCC"></div>
-        </div>
-        <div id="ccContenido"></div>
-      </div>
       <div class="page" id="page-simuladorpbs">
         <div class="alert alert-info" style="margin-bottom:20px;">
           <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></svg> Calcula tu comisión PBS antes de visitar una empresa. Busca la empresa por NIT o nombre para cargar su siniestralidad automáticamente desde la BD.
@@ -26043,56 +26031,12 @@ function calcRegularidadesAuto() {
 
 // ── Semaforo anualizado por solucion (canal activo). Base sin IVA; ppto unificado de voluntarios (opcion 2) ──
 const SEM_ANUAL_BASES = { SPTI: 159120, SPD: 92070, PSM: 229847, PAC60: 341331 }; // sin IVA: SPTI/SPD por REF y PRIMA_MENS_SPD; PSM basico 0-14; PAC60 60-69 sin anexo
-function renderSemaforoAnual(mes) {
-  const el = document.getElementById('semaforoAnual');
-  if (!el) return;
-  const canalAct = (window._ctx && window._ctx.canal) || 'ESPECIALIZADO';
-  const esCanal = v => _canalVentaPBS(v) === canalAct;
-  const filas = ['SPTI','SPD','PSM','PAC60'].map(prod => {
-    const planes = contarPolizas(getVentasByProduct(mes, prod).filter(esCanal));
-    const base = SEM_ANUAL_BASES[prod];
-    return { prod, base, planes, valorPlan: base * 12, llevado: base * planes * 12 };
-  });
-  const totPlanes = filas.reduce((s, f) => s + f.planes, 0);
-  const basePromedio = totPlanes > 0 ? filas.reduce((s, f) => s + f.base * f.planes, 0) / totPlanes : SEM_ANUAL_BASES.SPTI;
-  const cfg = state.config || {};
-  const pptoPlanes = (cfg.volUnificado && cfg.volUnificado[mes] != null) ? cfg.volUnificado[mes] : ((cfg.spti?.[mes] || 0) + (cfg.spd?.[mes] || 0)); // EJEMPLO hasta cargar el ppto unificado
-  // Ppto anualizado por solucion = ppto unificado x participacion del mes x base x 12. La suma cuadra con el total.
-  filas.forEach(f => { f.ppto = totPlanes > 0 ? pptoPlanes * (f.planes / totPlanes) * f.base * 12 : 0; });
-  const pptoAnual = pptoPlanes * basePromedio * 12;
-  const llevadoTotal = filas.reduce((s, f) => s + f.llevado, 0);
-  const pct = pptoAnual > 0 ? Math.round(llevadoTotal / pptoAnual * 100) : 0;
-  const col = pct >= 100 ? 'var(--green)' : pct >= 70 ? 'var(--amber)' : 'var(--red)';
-  const $ = n => '$' + Math.round(n).toLocaleString('es-CO');
-  const TH = 'padding:6px 8px;text-align:right;white-space:nowrap;';
-  el.innerHTML = `
-    <div class="card" style="padding:14px 16px;">
-      <div style="font-size:13px;font-weight:700;margin-bottom:2px;">Valor anualizado por solución · canal ${canalAct === 'TRADICIONAL' ? 'Tradicional' : 'Especializado'}</div>
-      <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">Base sin IVA × planes × 12. Ppto único de voluntarios (${pptoPlanes} planes) valorado con la base promedio de la mezcla vendida en el mes.</div>
-      <div style="overflow-x:auto;">
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead><tr style="color:var(--text-dim);">
-          <th style="padding:6px 8px;text-align:left;">Solución</th><th style="${TH}">Base sin IVA</th>
-          <th style="${TH}">Planes llevados</th><th style="${TH}">Valor anual por plan</th>
-          <th style="${TH}">Ppto anualizado</th><th style="${TH}">Llevado anualizado</th></tr></thead>
-        <tbody>${filas.map(f => `<tr style="border-top:1px solid var(--border);">
-          <td style="padding:7px 8px;font-weight:600;">${f.prod}</td><td style="${TH}">${$(f.base)}</td>
-          <td style="${TH}">${f.planes}</td><td style="${TH}">${$(f.valorPlan)}</td>
-          <td style="${TH}color:var(--text-muted);">${totPlanes > 0 ? $(f.ppto) : '—'}</td><td style="${TH}">${$(f.llevado)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr style="border-top:2px solid var(--border);font-weight:700;">
-          <td style="padding:8px;">Total voluntarios</td><td style="${TH}color:var(--text-muted);font-weight:500;">prom. ${$(basePromedio)}</td>
-          <td style="${TH}">${totPlanes} / ${pptoPlanes}</td><td style="${TH}color:var(--text-muted);font-weight:500;">—</td>
-          <td style="${TH}">${$(pptoAnual)}</td><td style="${TH}color:${col};">${$(llevadoTotal)} · ${pct}%</td></tr></tfoot>
-      </table></div>
-      <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">Cumplimiento = llevado / ppto anualizado. Con ppto único y mezcla, todas las soluciones muestran el mismo % que el total. Para ver el cumplimiento por solución se necesita un ppto por solución.</div>
-    </div>`;
-}
 
 function renderSemaforo() {
   buildMonthSelector('monthSelectorSem', renderSemaforo);
   state = getState();
   const mes = selectedMonth;
-  renderSemaforoAnual(mes);
+  renderControlComercial(mes);
   const hoy = new Date();
   const diasRestantes = getDiasHabilesRestantes();
   const diasTranscurridos = hoy.getDate();
@@ -45286,9 +45230,9 @@ function ccClase(pct, sinEjecucion) {
   return { txt: p + '%', cls: 'cc-rojo' };
 }
 function renderControlComercial(mes) {
+  if (mes == null) mes = selectedMonth;
   const cont = document.getElementById('ccContenido');
   if (!cont) return;
-  buildMonthSelector('monthSelectorCC', renderControlComercial);
   const cfg = (state && state.config) || {};
   const $ = n => '$' + Math.round(n || 0).toLocaleString('es-CO');
   const filas = CC_PRODUCTOS.map(p => {
@@ -45319,10 +45263,6 @@ function renderControlComercial(mes) {
   cont.innerHTML = consolidado + bloques +
     '<div class="cc-aux">Tercer producto (mostaza) pendiente de definir. Canal Tradicional desde el próximo año.</div>';
 }
-(function () {
-  const _navCC = navigate;
-  navigate = function (page) { const r = _navCC.apply(this, arguments); if (page === 'control-comercial') setTimeout(() => renderControlComercial(selectedMonth), 0); return r; };
-})();
 </script>
 </body>
 </html>
