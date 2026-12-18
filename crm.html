@@ -6653,6 +6653,7 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
           <div class="card">
             <div class="card-title"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /> <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /> <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /> <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg> Regularidades — Estado Campañas</div>
             <div id="semaforoRegularidades"></div>
+        <div id="semaforoAnual" style="margin-top:14px;"></div>
           </div>
         </div>
       </div>
@@ -10864,11 +10865,13 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
     };
     window.BusinessConfig.pricing.PSM_IVA = 1.05;
     window.BusinessConfig.pricing.PAC60_TARIFAS = {
-      '60-69': { sinAnexo: 358398, conAnexo: 387195 },
-      '70-79': { sinAnexo: 416077, conAnexo: 446830 },
-      '80-89': { sinAnexo: 541876, conAnexo: 581983 },
-      '90+':   { sinAnexo: 693652, conAnexo: 738905 }
+      // Base SIN IVA (corregido 16-dic-2026: antes estaba con IVA). Con IVA = base x PAC60_IVA (ver pac60ConIVA).
+      '60-69': { sinAnexo: 341331, conAnexo: 368757 },
+      '70-79': { sinAnexo: 396264, conAnexo: 425552 },
+      '80-89': { sinAnexo: 516072, conAnexo: 554270 },
+      '90+':   { sinAnexo: 660621, conAnexo: 703719 }
     };
+    window.BusinessConfig.pricing.PAC60_IVA = 1.05;
   }
   // OP Fase 0 · F3: respaldo de descuentos por CLAVE. Completa solo claves ausentes (null/undefined); nunca sobrescribe valores existentes.
   (function(){
@@ -11738,6 +11741,11 @@ function _canalPorFechaPBS(fecha) {
   const c = M.resolverCanalPBS(_ventanaPBS(fecha), hab) || 'ESPECIALIZADO';
   _canalCachePBS.set(k, c);
   return c;
+}
+// PAC60: pasa la base sin IVA a prima con IVA (igual que PSM_IVA).
+function pac60ConIVA(baseSinIva) {
+  const f = (window.BusinessConfig && window.BusinessConfig.pricing && window.BusinessConfig.pricing.PAC60_IVA) || 1.05;
+  return Math.round(baseSinIva * f);
 }
 function _canalVentaPBS(v) {
   if (!v) return 'ESPECIALIZADO';
@@ -15452,7 +15460,7 @@ function pac60DatosAsegurado(n) {
   if (!rango || !PAC60_TARIFAS[rango]) return null;
   const conAnexo = !!document.getElementById('chkAnexoPAC60' + suf)?.checked;
   const tarifas = PAC60_TARIFAS[rango];
-  const primaMensual = conAnexo ? tarifas.conAnexo : tarifas.sinAnexo;
+  const primaMensual = pac60ConIVA(conAnexo ? tarifas.conAnexo : tarifas.sinAnexo);
   const periPAC = document.getElementById('vPeriodicidadPAC60')?.value || 'MENSUAL';
   const periMult = { MENSUAL:1, TRIMESTRAL:3, SEMESTRAL:6, ANUAL:12 };
   const mult = periMult[periPAC] || 1;
@@ -16389,8 +16397,8 @@ function calcDatosPAC60() {
 
   const tarifas = PAC60_TARIFAS[rango];
   const conAnexo = document.getElementById('chkAnexoPAC60').checked;
-  const primaMensual = conAnexo ? tarifas.conAnexo : tarifas.sinAnexo;
-  const diferencia = tarifas.conAnexo - tarifas.sinAnexo;
+  const primaMensual = pac60ConIVA(conAnexo ? tarifas.conAnexo : tarifas.sinAnexo);
+  const diferencia = pac60ConIVA(tarifas.conAnexo) - pac60ConIVA(tarifas.sinAnexo);
   const planLabel = conAnexo ? '60+ Con Anexo' : '60+ Sin Anexo';
 
   // Periodicidad
@@ -18013,7 +18021,7 @@ const _f2bCtx = (!_editId && _F2B_FORM[modalTab]) ? _f2bPrecheck(modalTab) : nul
     const multPAC = periMultPAC[periPAC] || 1;
     const PAC60_DCTOS = window.BusinessConfig.pricing.PAC60_DCTOS;
     const _dctoPctPAC = PAC60_DCTOS[periPAC] || 0;
-    const primaMensualPAC = conAnexo ? PAC60_TARIFAS[rango].conAnexo : PAC60_TARIFAS[rango].sinAnexo;
+    const primaMensualPAC = pac60ConIVA(conAnexo ? PAC60_TARIFAS[rango].conAnexo : PAC60_TARIFAS[rango].sinAnexo);
     const prima1 = Math.round(primaMensualPAC * multPAC * (1 - _dctoPctPAC));
     const planLabel = conAnexo ? '60+ Con Anexo' : '60+ Sin Anexo';
     const tomNomPAC  = document.getElementById('vTomadorNombrePAC60')?.value || '';
@@ -18051,7 +18059,7 @@ const _f2bCtx = (!_editId && _F2B_FORM[modalTab]) ? _f2bPrecheck(modalTab) : nul
       const edadAi = parseInt(document.getElementById('vEdadPAC60_' + ai)?.value) || 0;
       const rangoAi = getRangoPAC60(edadAi);
       const conAnexoAi = !!document.getElementById('chkAnexoPAC60_' + ai)?.checked;
-      const primaAi = rangoAi ? Math.round((conAnexoAi ? PAC60_TARIFAS[rangoAi].conAnexo : PAC60_TARIFAS[rangoAi].sinAnexo) * multPAC * (1 - _dctoPctPAC)) : 0;
+      const primaAi = rangoAi ? Math.round(pac60ConIVA(conAnexoAi ? PAC60_TARIFAS[rangoAi].conAnexo : PAC60_TARIFAS[rangoAi].sinAnexo) * multPAC * (1 - _dctoPctPAC)) : 0;
       aseguradosPAC.push({
         nombre: document.getElementById('vNombrePAC60_' + ai)?.value || '',
         tipoDoc: document.getElementById('vTipoDocPAC60_' + ai)?.value || 'CC',
@@ -18662,7 +18670,7 @@ function ptVolPrimaMensualAseg(v, a) {
       const T = PR.PAC60_TARIFAS, k = a.rangoEdad;
       const campo = v.conAnexo ? 'conAnexo' : 'sinAnexo';
       if (!T || !k || !T[k] || T[k][campo] === undefined) return null;
-      return Math.round(T[k][campo]);
+      return pac60ConIVA(T[k][campo]);
     }
     if (v.producto === 'SPTI') {
       const k = (typeof getRangoEdadSPTI === 'function') ? getRangoEdadSPTI(parseInt(a.edad)) : null;
@@ -20487,13 +20495,13 @@ function calcMontoPAC60Periodo(venta, opts) {
 
   const tarifaPrimaria = PAC60_TARIFAS_M[venta.rangoEdad];
   if (!tarifaPrimaria || tarifaPrimaria[campoAnexo] === undefined) return null;
-  let totalMensual = tarifaPrimaria[campoAnexo];
+  let totalMensual = pac60ConIVA(tarifaPrimaria[campoAnexo]);
 
   if (Array.isArray(_aseguradosGrupo(venta))) {
     for (const a of _aseguradosGrupo(venta)) {
       const t = a.rangoEdad && PAC60_TARIFAS_M[a.rangoEdad];
       if (!t || t[campoAnexo] === undefined) return null;
-      totalMensual += t[campoAnexo];
+      totalMensual += pac60ConIVA(t[campoAnexo]);
     }
   }
 
@@ -26006,10 +26014,59 @@ function calcRegularidadesAuto() {
 // =============================================
 // SEMÁFORO DE CUMPLIMIENTO
 // =============================================
+
+// ── Semaforo anualizado por solucion (canal activo). Base sin IVA; ppto unificado de voluntarios (opcion 2) ──
+const SEM_ANUAL_BASES = { SPTI: 159120, SPD: 92070, PSM: 229847, PAC60: 341331 }; // sin IVA: SPTI/SPD por REF y PRIMA_MENS_SPD; PSM basico 0-14; PAC60 60-69 sin anexo
+function renderSemaforoAnual(mes) {
+  const el = document.getElementById('semaforoAnual');
+  if (!el) return;
+  const canalAct = (window._ctx && window._ctx.canal) || 'ESPECIALIZADO';
+  const esCanal = v => _canalVentaPBS(v) === canalAct;
+  const filas = ['SPTI','SPD','PSM','PAC60'].map(prod => {
+    const planes = contarPolizas(getVentasByProduct(mes, prod).filter(esCanal));
+    const base = SEM_ANUAL_BASES[prod];
+    return { prod, base, planes, valorPlan: base * 12, llevado: base * planes * 12 };
+  });
+  const totPlanes = filas.reduce((s, f) => s + f.planes, 0);
+  const basePromedio = totPlanes > 0 ? filas.reduce((s, f) => s + f.base * f.planes, 0) / totPlanes : SEM_ANUAL_BASES.SPTI;
+  const cfg = state.config || {};
+  const pptoPlanes = (cfg.volUnificado && cfg.volUnificado[mes] != null) ? cfg.volUnificado[mes] : ((cfg.spti?.[mes] || 0) + (cfg.spd?.[mes] || 0)); // EJEMPLO hasta cargar el ppto unificado
+  // Ppto anualizado por solucion = ppto unificado x participacion del mes x base x 12. La suma cuadra con el total.
+  filas.forEach(f => { f.ppto = totPlanes > 0 ? pptoPlanes * (f.planes / totPlanes) * f.base * 12 : 0; });
+  const pptoAnual = pptoPlanes * basePromedio * 12;
+  const llevadoTotal = filas.reduce((s, f) => s + f.llevado, 0);
+  const pct = pptoAnual > 0 ? Math.round(llevadoTotal / pptoAnual * 100) : 0;
+  const col = pct >= 100 ? 'var(--green)' : pct >= 70 ? 'var(--amber)' : 'var(--red)';
+  const $ = n => '$' + Math.round(n).toLocaleString('es-CO');
+  const TH = 'padding:6px 8px;text-align:right;white-space:nowrap;';
+  el.innerHTML = `
+    <div class="card" style="padding:14px 16px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:2px;">Valor anualizado por solución · canal ${canalAct === 'TRADICIONAL' ? 'Tradicional' : 'Especializado'}</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">Base sin IVA × planes × 12. Ppto único de voluntarios (${pptoPlanes} planes) valorado con la base promedio de la mezcla vendida en el mes.</div>
+      <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead><tr style="color:var(--text-dim);">
+          <th style="padding:6px 8px;text-align:left;">Solución</th><th style="${TH}">Base sin IVA</th>
+          <th style="${TH}">Planes llevados</th><th style="${TH}">Valor anual por plan</th>
+          <th style="${TH}">Ppto anualizado</th><th style="${TH}">Llevado anualizado</th></tr></thead>
+        <tbody>${filas.map(f => `<tr style="border-top:1px solid var(--border);">
+          <td style="padding:7px 8px;font-weight:600;">${f.prod}</td><td style="${TH}">${$(f.base)}</td>
+          <td style="${TH}">${f.planes}</td><td style="${TH}">${$(f.valorPlan)}</td>
+          <td style="${TH}color:var(--text-muted);">${totPlanes > 0 ? $(f.ppto) : '—'}</td><td style="${TH}">${$(f.llevado)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr style="border-top:2px solid var(--border);font-weight:700;">
+          <td style="padding:8px;">Total voluntarios</td><td style="${TH}color:var(--text-muted);font-weight:500;">prom. ${$(basePromedio)}</td>
+          <td style="${TH}">${totPlanes} / ${pptoPlanes}</td><td style="${TH}color:var(--text-muted);font-weight:500;">—</td>
+          <td style="${TH}">${$(pptoAnual)}</td><td style="${TH}color:${col};">${$(llevadoTotal)} · ${pct}%</td></tr></tfoot>
+      </table></div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">Cumplimiento = llevado / ppto anualizado. Con ppto único y mezcla, todas las soluciones muestran el mismo % que el total. Para ver el cumplimiento por solución se necesita un ppto por solución.</div>
+    </div>`;
+}
+
 function renderSemaforo() {
   buildMonthSelector('monthSelectorSem', renderSemaforo);
   state = getState();
   const mes = selectedMonth;
+  renderSemaforoAnual(mes);
   const hoy = new Date();
   const diasRestantes = getDiasHabilesRestantes();
   const diasTranscurridos = hoy.getDate();
