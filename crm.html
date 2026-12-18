@@ -45044,35 +45044,54 @@ header.topbar #themeToggleBtn:hover svg{transform:rotate(20deg);}
 .vn-badge-pink{background:#EC4899;}
 .vn-badge-blue{background:#2558F0;}
 .vn-badge-teal{background:#0EA5A4;}
+.vn-badge-info{background:rgba(148,163,184,.16);color:var(--text);border:1px solid rgba(148,163,184,.35);font-weight:600;}
 .vn-badge-grp{margin-left:auto;min-width:16px;height:16px;padding:0 5px;border-radius:999px;background:var(--sura-blue);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
 .vn-group.vn-open > .vn-group-head > .vn-badge-grp{display:none !important;}
 .sidebar.collapsed .nav-item,.sidebar.collapsed .vn-group-head{position:relative;}
 .sidebar.collapsed .vn-badge,.sidebar.collapsed .vn-badge-grp{position:absolute;top:2px;right:4px;margin:0;min-width:14px;height:14px;padding:0 3px;font-size:9px;}
 </style>
 <script id="vn-notificaciones-js">
-// Contadores del menu lateral: cada pagina usa la misma logica que ya muestra su propia pantalla.
+// Contadores del menu lateral. Alertas (rojo/azul/rosa/verde) se suman al total del grupo.
+// Informativos (gris) muestran un dato del sistema y NO se suman.
 const VN_BADGE_COLOR = { cartera:'amber', cumpleanos:'pink', pipeline:'blue', actividad:'teal' };
+const VN_BADGE_INFO = new Set(['cobertura','cotizaciones','plantilla-pbs','plantilla-vol']);
+function vnMesActual() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
 function vnContarCartera() {
   const s = getState(), pagos = getPagos();
   const VOL = ['SPTI','SPD','PSM','PAC60'];
   const ventas = (s.ventas || []).filter(v => VOL.includes(v.producto) && v.fechaExp && v.tipo !== 'CANCELACION' && !_f2eEsProyectada(v));
-  const criticos = ['MORA','SUSPENDIDO','VENCIDO','PROXIMO'];   // mismos estados del banner de alertas de Cartera
+  const criticos = ['MORA','SUSPENDIDO','VENCIDO','PROXIMO'];
   return ventas.map(v => getCarteraEstado(v, pagos)).filter(e => e && criticos.includes(e.estado)).length;
 }
-function vnContarCumpleanos() {
-  return cumpGetClientes().filter(c => cumpDiasHasta(c.fechaNac) === 0).length;   // cumplen hoy
-}
+function vnContarCumpleanos() { return cumpGetClientes().filter(c => cumpDiasHasta(c.fechaNac) === 0).length; }
 function vnContarPipeline() {
   const hoy = new Date().toISOString().split('T')[0];
-  // llamadas de hoy + vencidas (las mismas que cuenta el pipeline), sin ganados ni perdidos
   return getPipeline().filter(p => p.proxContacto && p.proxContacto <= hoy && !['4','5'].includes(String(p.estado))).length;
 }
 function vnContarActividad() {
   const hoy = new Date().toISOString().split('T')[0];
-  // seguimientos de hoy o vencidos que aun no tienen resultado final
   return getActividades().filter(a => a.seguimiento && a.seguimiento <= hoy && !['POSITIVO','NO_INTERESADO'].includes(a.resultado)).length;
 }
-const VN_BADGE_FUENTES = { cartera: vnContarCartera, cumpleanos: vnContarCumpleanos, pipeline: vnContarPipeline, actividad: vnContarActividad };
+// Informativos
+function vnContarCobertura() {   // inicios de cobertura PBS del mes vigente (mismo filtro de la pagina)
+  const ym = vnMesActual();
+  return (getState().ventas || []).filter(v => v.producto === 'PBS' && v.inicioCobertura && String(v.inicioCobertura).slice(0,7) === ym).length;
+}
+function vnContarCotizaciones() {  // cotizaciones del mes vigente (mismo criterio de "este mes")
+  const ahora = new Date();
+  return getCotizaciones().filter(c => { const d = new Date(c.fecha + 'T12:00:00'); return d.getMonth() === ahora.getMonth() && d.getFullYear() === ahora.getFullYear(); }).length;
+}
+function vnContarPlantillaPBS() { return (getState().ventas || []).filter(v => v.producto === 'PBS').length; }
+function vnContarPlantillaVol() {  // planes voluntarios vigentes: cartera "al dia" o "proximo a vencer"
+  const s = getState(), pagos = getPagos();
+  const VOL = ['SPTI','SPD','PSM','PAC60'];
+  return (s.ventas || []).filter(v => VOL.includes(v.producto) && v.fechaExp && v.tipo !== 'CANCELACION' && !_f2eEsProyectada(v))
+    .map(v => getCarteraEstado(v, pagos)).filter(e => e && (e.estado === 'AL_DIA' || e.estado === 'PROXIMO')).length;
+}
+const VN_BADGE_FUENTES = {
+  cartera: vnContarCartera, cumpleanos: vnContarCumpleanos, pipeline: vnContarPipeline, actividad: vnContarActividad,
+  cobertura: vnContarCobertura, cotizaciones: vnContarCotizaciones, 'plantilla-pbs': vnContarPlantillaPBS, 'plantilla-vol': vnContarPlantillaVol
+};
 function vnPaginaDeItem(el) { const m = /navigateMenu\('([^']+)'/.exec(el.getAttribute('onclick') || ''); return m ? m[1] : null; }
 function vnBadgeEn(host, cls) {
   let b = host.querySelector(':scope > .vn-badge, :scope > .vn-badge-grp');
@@ -45087,11 +45106,12 @@ function vnRefreshBadges() {
       if (!pid || !VN_BADGE_FUENTES[pid]) return;
       let n = 0;
       try { n = VN_BADGE_FUENTES[pid]() || 0; } catch (e) { console.warn('Badge ' + pid + ':', e); n = 0; }
-      suma += n;
-      const b = vnBadgeEn(it, 'vn-badge vn-badge-' + VN_BADGE_COLOR[pid]);
-      b.textContent = n > 99 ? '99+' : String(n);
+      const info = VN_BADGE_INFO.has(pid);
+      if (!info) suma += n;
+      const b = vnBadgeEn(it, info ? 'vn-badge vn-badge-info' : 'vn-badge vn-badge-' + VN_BADGE_COLOR[pid]);
+      b.textContent = info ? n.toLocaleString('es-CO') : (n > 99 ? '99+' : String(n));
       b.hidden = n === 0;
-      b.setAttribute('aria-label', n + ' pendiente' + (n === 1 ? '' : 's'));
+      b.setAttribute('aria-label', n + (info ? ' (informativo)' : ' pendiente' + (n === 1 ? '' : 's')));
     });
     const head = g.querySelector('.vn-group-head');
     if (head) {
