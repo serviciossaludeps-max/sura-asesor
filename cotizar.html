@@ -635,52 +635,8 @@ function ico(n){ return ICO[n] || ''; }
     window.BusinessConfig.constants = window.BusinessConfig.constants || {};
     window.BusinessConfig.constants.IVA_FACTOR = 167076 / 159120;
   }
-  if (!window.BusinessConfig.pricing || !window.BusinessConfig.pricing.SPTI_SIN_IVA) {
-    console.warn('[BusinessConfig] pricing.js no cargó — usando valores de respaldo (BR-014)');
-    window.BusinessConfig.pricing = window.BusinessConfig.pricing || {};
-    window.BusinessConfig.pricing.SPTI_SIN_IVA = {
-      PREFERENCIAL: {
-        '0-40':  { mensual:159120, trimestre:465441, dctoTrim:11919, semestre:908871, dctoSem:45849,  anual:1737305, dctoAnual:172135 },
-        '41-50':  { mensual:171167, trimestre:500681, dctoTrim:12820, semestre:977684, dctoSem:49318,  anual:1868842, dctoAnual:185162 },
-        '51-59':  { mensual:212095, trimestre:620398, dctoTrim:15887, semestre:1211456, dctoSem:61114,  anual:2315696, dctoAnual:229444 },
-        '60-70':  { mensual:283676, trimestre:829782, dctoTrim:21246, semestre:1620322, dctoSem:81734,  anual:3097241, dctoAnual:306871 },
-        '71+':  { mensual:426190, trimestre:1246650, dctoTrim:31920, semestre:2434343, dctoSem:122797,  anual:4653241, dctoAnual:461039 }
-      },
-      CLASICO: {
-        '0-40':  { mensual:140457, trimestre:410852, dctoTrim:10519, semestre:802274, dctoSem:40468,  anual:1533544, dctoAnual:151940 },
-        '41-50':  { mensual:153628, trimestre:449379, dctoTrim:11505, semestre:877506, dctoSem:44262,  anual:1677351, dctoAnual:166185 },
-        '51-59':  { mensual:192544, trimestre:553310, dctoTrim:24322, semestre:1099785, dctoSem:55479,  anual:2102237, dctoAnual:208291 },
-        '60-70':  { mensual:262644, trimestre:768261, dctoTrim:19671, semestre:1500189, dctoSem:75675,  anual:2867608, dctoAnual:284120 },
-        '71+':  { mensual:411446, trimestre:1203521, dctoTrim:30817, semestre:2350126, dctoSem:118550,  anual:4492260, dctoAnual:445092 }
-      }
-    };
-    window.BusinessConfig.pricing.computeSPTIConIVA = window.BusinessConfig.pricing.computeSPTIConIVA || function(sinIva, ivaFactor) {
-      const out = {};
-      for (const plan in sinIva) {
-        out[plan] = {};
-        for (const rango in sinIva[plan]) {
-          const t = sinIva[plan][rango];
-          out[plan][rango] = { mensual: Math.round(t.mensual*ivaFactor), trimestre: Math.round(t.trimestre*ivaFactor), dctoTrim: t.dctoTrim, semestre: Math.round(t.semestre*ivaFactor), dctoSem: t.dctoSem, anual: Math.round(t.anual*ivaFactor), dctoAnual: t.dctoAnual };
-        }
-      }
-      return out;
-    };
-    window.BusinessConfig.pricing.PSM_TARIFAS = {
-      basico:      { '0-14':229847,'15-20':229847,'21-25':229847,'26-30':246326,'31-40':256144,'41-45':301955,'46-50':317840,'51-55':404786,'56-59':404786,'60-65':525726,'66-70':672240,'71+':1038175 },
-      emd:         { '0-14':21771,'15-20':21771,'21-25':21771,'26-30':21771,'31-40':21771,'41-45':21771,'46-50':21771,'51-55':21771,'56-59':21771,'60-65':21771,'66-70':21771,'71+':21771 },
-      cirugia:     { '0-14':8785,'15-20':25078,'21-25':25078,'26-30':25078,'31-40':31514,'41-45':42708,'46-50':54378,'51-55':66663,'56-59':66663,'60-65':86719,'66-70':99809,'71+':99809 },
-      maternidad:  { '0-14':0,'15-20':73462,'21-25':73462,'26-30':73462,'31-40':73462,'41-45':73462,'46-50':0,'51-55':0,'56-59':0,'60-65':0,'66-70':0,'71+':0 },
-      altoCosto:   { '0-14':17477,'15-20':17477,'21-25':17477,'26-30':30726,'31-40':47346,'41-45':76533,'46-50':126374,'51-55':201996,'56-59':201996,'60-65':350150,'66-70':577547,'71+':602205 }
-    };
-    window.BusinessConfig.pricing.PSM_IVA = 1.05;
-    window.BusinessConfig.pricing.PSM_DCTOS = { MENSUAL: 0, TRIMESTRAL: 0.0197, SEMESTRAL: 0.0452, ANUAL: 0.0901 };
-    window.BusinessConfig.pricing.PAC60_TARIFAS = {
-      '60-69': { sinAnexo: 358398, conAnexo: 387195 },
-      '70-79': { sinAnexo: 416077, conAnexo: 446830 },
-      '80-89': { sinAnexo: 541876, conAnexo: 581983 },
-      '90+':   { sinAnexo: 693652, conAnexo: 738905 }
-    };
-    window.BusinessConfig.pricing.PAC60_DCTOS = { MENSUAL: 0, TRIMESTRAL: 0.025, SEMESTRAL: 0.048, ANUAL: 0.0901 };
+  if (!window.BusinessConfig.pricing || !window.BusinessConfig.pricing.TARIFAS_POR_ANIO) {
+    console.error('[BusinessConfig] pricing.js no cargó: la cotización no puede calcular tarifas. No se usan valores de respaldo.');
   }
 </script>
 
@@ -762,20 +718,42 @@ _capturarAtribucion();
 /* ── FIN CAPTURA DE ATRIBUCIÓN ── */
 
 // ═══════════════════════════════════════════════
+
+// ── Tarifas por año: la fecha de hoy decide la tabla (TARIFAS_POR_ANIO de pricing.js). ──
+var _TARIFAS_CACHE_COT = {};
+function tarifasPara(anio) {
+  var BC = window.BusinessConfig, P = BC.pricing;
+  var y = Number(anio) || new Date().getFullYear();
+  if (_TARIFAS_CACHE_COT[y]) return _TARIFAS_CACHE_COT[y];
+  var T = P.TARIFAS_POR_ANIO || {};
+  var yy = y; while (yy > 2000 && !T[yy]) yy--;
+  var t = T[yy];
+  if (!t) return null;
+  var out = { anioTabla: yy, SPTI_SIN_IVA: t.SPTI_SIN_IVA, SPD: t.SPD,
+    SPTI: P.computeSPTIConIVA(t.SPTI_SIN_IVA, BC.constants.IVA_FACTOR),
+    PSM: t.PSM_TARIFAS, PSM_IVA: t.PSM_IVA || 1.05, PSM_DCTOS: t.PSM_DCTOS,
+    PAC60: t.PAC60_TARIFAS, PAC60_IVA: t.PAC60_IVA || 1.05, PAC60_DCTOS: t.PAC60_DCTOS };
+  _TARIFAS_CACHE_COT[y] = out; return out;
+}
+function SPTI_TARIFAS(anio) { return tarifasPara(anio).SPTI; }
+function SPTI_SIN_IVA(anio) { return tarifasPara(anio).SPTI_SIN_IVA; }
+function PSM_TARIFAS(anio) { return tarifasPara(anio).PSM; }
+function PAC60_TARIFAS(anio) { return tarifasPara(anio).PAC60; }
+function PAC60_IVA_COT(anio) { return tarifasPara(anio).PAC60_IVA; }
+function PAC60_DCTOS(anio) { return tarifasPara(anio).PAC60_DCTOS; }
 // TARIFAS (exactas del sistema SURA Asesor 2026)
 // BR-014 consolidada (Sprint 0.3): SPTI/PSM/PAC60 y sus descuentos ahora
 // vienen de business-config/pricing.js — fuente única compartida con
 // crm.html y planes.html. SPD_TARIFAS queda fuera de alcance (única
 // copia existente, no duplicada).
 // ═══════════════════════════════════════════════
-const SPTI_TARIFAS = window.BusinessConfig.pricing.computeSPTIConIVA(
-  window.BusinessConfig.pricing.SPTI_SIN_IVA,
-  window.BusinessConfig.constants.IVA_FACTOR
-);
-const SPD_TARIFAS = { MENSUAL:96674, TRIMESTRAL:284312, SEMESTRAL:553814, ANUAL:1055507 };
-const PSM_TARIFAS = window.BusinessConfig.pricing.PSM_TARIFAS;
-const PSM_IVA = window.BusinessConfig.pricing.PSM_IVA;
-const PSM_DCTOS = window.BusinessConfig.pricing.PSM_DCTOS;
+// SPD: tabla sin IVA del año (pricing.js) x IVA. Ya no es un literal.
+function SPD_TARIFAS_COT(anio) {
+  var t = tarifasPara(anio); var s0 = t && t.SPD && t.SPD.sinIVA; var iva = window.BusinessConfig.constants.IVA_FACTOR;
+  if (!s0) return null;
+  return { MENSUAL: Math.round(s0.MENSUAL * iva), TRIMESTRAL: Math.round(s0.TRIMESTRAL * iva), SEMESTRAL: Math.round(s0.SEMESTRAL * iva), ANUAL: Math.round(s0.ANUAL * iva) };
+}
+const PSM_IVA = 1.05; // IVA PSM (sin cambio 2026-2027; viene de la tabla del año en tarifasPara)
 const PSM_RANGOS = [
   {key:'0-14',min:0,max:14},{key:'15-20',min:15,max:20},{key:'21-25',min:21,max:25},
   {key:'26-30',min:26,max:30},{key:'31-40',min:31,max:40},{key:'41-45',min:41,max:45},
@@ -786,8 +764,6 @@ const PSM_RANGOS = [
 // El módulo expone también 80-89/90+ (uso administrativo/informativo en
 // crm.html y planes.html) — este cotizador solo lee las 2 claves que
 // siempre usó, el resto de la tabla queda simplemente sin usar aquí.
-const PAC60_TARIFAS = window.BusinessConfig.pricing.PAC60_TARIFAS;
-const PAC60_DCTOS = window.BusinessConfig.pricing.PAC60_DCTOS;
 
 // Estado
 let state = { plan:null, sub:null, edad:0, peri:'MENSUAL', modulos:{EMD:false,AltoCosto:false,Cirugia:false,Maternidad:false} };
@@ -927,10 +903,10 @@ function actualizarPreciosMods() {
   const r = getRangoPSM(state.edad);
   if (!r) return;
   const k = r.key;
-  document.getElementById('mpBasico').textContent   = fmt(Math.round(PSM_TARIFAS.basico[k] * PSM_IVA)) + '/mes';
-  document.getElementById('mpEMD').textContent       = fmt(Math.round(PSM_TARIFAS.emd[k] * PSM_IVA)) + '/mes';
-  document.getElementById('mpAltoCosto').textContent = fmt(Math.round(PSM_TARIFAS.altoCosto[k] * PSM_IVA)) + '/mes';
-  const cir = PSM_TARIFAS.cirugia[k] * PSM_IVA;
+  document.getElementById('mpBasico').textContent   = fmt(Math.round(PSM_TARIFAS().basico[k] * PSM_IVA)) + '/mes';
+  document.getElementById('mpEMD').textContent       = fmt(Math.round(PSM_TARIFAS().emd[k] * PSM_IVA)) + '/mes';
+  document.getElementById('mpAltoCosto').textContent = fmt(Math.round(PSM_TARIFAS().altoCosto[k] * PSM_IVA)) + '/mes';
+  const cir = PSM_TARIFAS().cirugia[k] * PSM_IVA;
   document.getElementById('mpCirugia').textContent   = cir > 0 ? fmt(Math.round(cir)) + '/mes' : 'No aplica';
   const matEdad = state.edad >= 15 && state.edad <= 45;
   const rowMat = document.getElementById('rowMaternidad');
@@ -941,7 +917,7 @@ function actualizarPreciosMods() {
     state.modulos.Maternidad = false;
   } else {
     rowMat.classList.remove('locked');
-    document.getElementById('mpMaternidad').textContent = fmt(Math.round(PSM_TARIFAS.maternidad[k] * PSM_IVA)) + '/mes';
+    document.getElementById('mpMaternidad').textContent = fmt(Math.round(PSM_TARIFAS().maternidad[k] * PSM_IVA)) + '/mes';
   }
 }
 
@@ -949,8 +925,8 @@ function actualizarDctos() {
   // Actualizar badges de descuento en periodicidad
   if (state.plan === 'SPTI' && state.sub && state.edad) {
     const r = getRangoSPTI(state.edad);
-    if (r && SPTI_TARIFAS[state.sub] && SPTI_TARIFAS[state.sub][r]) {
-      const t = SPTI_TARIFAS[state.sub][r];
+    if (r && SPTI_TARIFAS()[state.sub] && SPTI_TARIFAS()[state.sub][r]) {
+      const t = SPTI_TARIFAS()[state.sub][r];
       document.getElementById('dctoTrim').textContent  = '-' + fmt(t.dctoTrim);
       document.getElementById('dctoSem').textContent   = '-' + fmt(t.dctoSem);
       document.getElementById('dctoAnual').textContent = '-' + fmt(t.dctoAnual);
@@ -958,11 +934,11 @@ function actualizarDctos() {
   } else if (state.plan === 'PAC60' && state.sub && state.edad) {
     const r = getRangoPAC60(state.edad);
     if (r) {
-      const base = PAC60_TARIFAS[r][state.sub === 'conAnexo' ? 'conAnexo' : 'sinAnexo'];
+      const base = Math.round(PAC60_TARIFAS()[r][state.sub === 'conAnexo' ? 'conAnexo' : 'sinAnexo'] * PAC60_IVA_COT());
       const mult = { TRIMESTRAL:3, SEMESTRAL:6, ANUAL:12 };
       for (const [per, m] of Object.entries(mult)) {
         const bruto = base * m;
-        const dcto  = Math.round(bruto * PAC60_DCTOS[per]);
+        const dcto  = Math.round(bruto * PAC60_DCTOS()[per]);
         const idDcto = { TRIMESTRAL:'dctoTrim', SEMESTRAL:'dctoSem', ANUAL:'dctoAnual' }[per];
           const elDcto = idDcto ? document.getElementById(idDcto) : null;
           if (elDcto) elDcto.textContent = dcto > 0 ? '-' + fmt(dcto) : '';
@@ -1008,8 +984,8 @@ function calcularPersona(p) {
     }
     // Respaldo: mismo cálculo exacto si el motor no cargó
     const r = getRangoSPTI(p.edad);
-    if (!r || !p.sub || !SPTI_TARIFAS[p.sub] || !SPTI_TARIFAS[p.sub][r]) return null;
-    const t = SPTI_TARIFAS[p.sub][r];
+    if (!r || !p.sub || !SPTI_TARIFAS()[p.sub] || !SPTI_TARIFAS()[p.sub][r]) return null;
+    const t = SPTI_TARIFAS()[p.sub][r];
     let valor, dcto = 0;
     if (peri === 'TRIMESTRAL') { valor = t.trimestre; dcto = t.dctoTrim; }
     else if (peri === 'SEMESTRAL') { valor = t.semestre; dcto = t.dctoSem; }
@@ -1018,9 +994,9 @@ function calcularPersona(p) {
     return { valor, dcto, mensual: t.mensual, plan: 'SPTI ' + p.sub, rango: r };
   }
   if (p.plan === 'SPD') {
-    const valor = SPD_TARIFAS[peri];
-    const dcto  = peri !== 'MENSUAL' ? Math.round(SPD_TARIFAS.MENSUAL * mult - valor) : 0;
-    return { valor, dcto, mensual: SPD_TARIFAS.MENSUAL, plan: 'SPD — Salud para Dos Plus' };
+    const valor = SPD_TARIFAS_COT()[peri];
+    const dcto  = peri !== 'MENSUAL' ? Math.round(SPD_TARIFAS_COT().MENSUAL * mult - valor) : 0;
+    return { valor, dcto, mensual: SPD_TARIFAS_COT().MENSUAL, plan: 'SPD — Salud para Dos Plus' };
   }
   if (p.plan === 'MODULAR') {
     const mods = p.modulos || {};
@@ -1041,11 +1017,11 @@ function calcularPersona(p) {
     const r = getRangoPSM(edadPSM);
     if (!r) return null;
     const k = r.key;
-    let totalMensual = PSM_TARIFAS.basico[k] * PSM_IVA;
-    if (mods.EMD)       totalMensual += PSM_TARIFAS.emd[k] * PSM_IVA;
-    if (mods.AltoCosto) totalMensual += PSM_TARIFAS.altoCosto[k] * PSM_IVA;
-    if (mods.Cirugia)   totalMensual += PSM_TARIFAS.cirugia[k] * PSM_IVA;
-    if (mods.Maternidad && p.edad >= 15 && p.edad <= 45) totalMensual += PSM_TARIFAS.maternidad[k] * PSM_IVA;
+    let totalMensual = PSM_TARIFAS().basico[k] * PSM_IVA;
+    if (mods.EMD)       totalMensual += PSM_TARIFAS().emd[k] * PSM_IVA;
+    if (mods.AltoCosto) totalMensual += PSM_TARIFAS().altoCosto[k] * PSM_IVA;
+    if (mods.Cirugia)   totalMensual += PSM_TARIFAS().cirugia[k] * PSM_IVA;
+    if (mods.Maternidad && p.edad >= 15 && p.edad <= 45) totalMensual += PSM_TARIFAS().maternidad[k] * PSM_IVA;
     const bruto = Math.round(totalMensual * mult);
     const dcto  = Math.round(bruto * (PSM_DCTOS[peri] || 0));
     const valor = bruto - dcto;
@@ -1061,10 +1037,10 @@ function calcularPersona(p) {
     }
     // Respaldo: mismo cálculo exacto si el motor no cargó
     const r = getRangoPAC60(p.edad);
-    if (!r || !p.sub || !PAC60_TARIFAS[r]) return null;
-    const base = PAC60_TARIFAS[r][conAnexo ? 'conAnexo' : 'sinAnexo'];
+    if (!r || !p.sub || !PAC60_TARIFAS()[r]) return null;
+    const base = Math.round(PAC60_TARIFAS()[r][conAnexo ? 'conAnexo' : 'sinAnexo'] * PAC60_IVA_COT());
     const bruto = Math.round(base * mult);
-    const dcto  = Math.round(bruto * (PAC60_DCTOS[peri] || 0));
+    const dcto  = Math.round(bruto * (PAC60_DCTOS()[peri] || 0));
     const valor = bruto - dcto;
     return { valor, dcto, mensual: base, plan: 'Plan 60+ ' + (conAnexo ? 'con Anexo' : 'sin Anexo'), rango: r };
   }
