@@ -45161,8 +45161,8 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 const CC_PRODUCTOS = [
   { id:'SPTI', nombre:'SPTI', color:'#16A34A', metaKey:'spti' },   // verde
   { id:'SPD',  nombre:'SPD',  color:'#2563EB', metaKey:'spd'  },   // azul
-  { id:'PSM',   nombre:'PSM',   color:'#B45309', metaKey:null, sinPpto:true },   // sin ppto: valor a tarifa sin IVA
-  { id:'PAC60', nombre:'PAC60', color:'#0E7490', metaKey:null, sinPpto:true },   // sin ppto: valor a tarifa sin IVA
+  { id:'PSM',   nombre:'PSM',   color:'#B45309', metaKey:null, metaFija:1, sinPpto:true },   // sin ppto: valor a tarifa sin IVA
+  { id:'PAC60', nombre:'PAC60', color:'#0E7490', metaKey:null, metaFija:1, sinPpto:true },   // sin ppto: valor a tarifa sin IVA
 ];
 // Pto Prima oficial anualizado sin IVA, cargado por mes (indice 11 = diciembre).
 // Valores oficiales cargados por mes. SPD diciembre = 1.099.200 (confirmado por el PO).
@@ -45243,21 +45243,22 @@ function renderControlComercial(mes) {
   const cfg = (state && state.config) || {};
   const $ = n => '$' + Math.round(n || 0).toLocaleString('es-CO');
   const filas = CC_PRODUCTOS.map(p => {
-    const meta = p.metaKey ? (((cfg[p.metaKey] || [])[mes]) || 0) : 0;
+    const meta = p.metaKey ? (((cfg[p.metaKey] || [])[mes]) || 0) : (p.metaFija || 0);
     return { ...p, meta, pto: p.sinPpto ? 0 : ccPtoPrima(p.id, mes, meta), ...ccEjecutado(p.id, mes) };
   });
   const tot = filas.reduce((a, f) => ({ pto: a.pto + f.pto, valor: a.valor + f.valor, meta: a.meta + f.meta, usuarios: a.usuarios + f.usuarios, usuariosConMeta: a.usuariosConMeta + (f.meta ? f.usuarios : 0) }), { pto: 0, valor: 0, meta: 0, usuarios: 0, usuariosConMeta: 0 });
   const celda = (lab, val) => `<div class="cc-cel"><div class="cc-lab">${lab}</div><div class="cc-val">${val}</div></div>`;
   const bloque = (titulo, color, f, aux, dups) => {
     const cp = f.sinPpto ? { txt: '-', cls: 'cc-guion' } : ccClase(ccPct(f.valor, f.pto), f.valor === 0);
-    const cu = f.sinPpto ? { txt: '-', cls: 'cc-guion' } : ccClase(ccPct(f.pctUsuarios !== undefined ? f.pctUsuarios : f.usuarios, f.meta), (f.pctUsuarios !== undefined ? f.pctUsuarios : f.usuarios) === 0);
+    const numU = f.pctUsuarios !== undefined ? f.pctUsuarios : f.usuarios;
+    const cu = f.meta ? ccClase(ccPct(numU, f.meta), numU === 0) : { txt: '-', cls: 'cc-guion' };
     return `<div class="cc-bloque">
       <div class="cc-head" style="background:${color};"><span>${titulo}</span><small>${aux || ''}</small></div>
       <div class="cc-grid">
         ${celda('Pto Prima', f.sinPpto ? 'Sin ppto' : (f.pto ? $(f.pto) : '-'))}
         ${celda('Valor Prima', f.valor ? $(f.valor) : '-')}
         ${celda('%Cump prima', `<span class="cc-pct ${cp.cls}">${cp.txt}</span>`)}
-        ${celda('Meta Usuarios', f.sinPpto ? '-' : (f.meta || '-'))}
+        ${celda('Meta Usuarios', f.meta || '-')}
         ${celda('Usuarios', f.usuarios || '-')}
         ${celda('%Cump usuarios', `<span class="cc-pct ${cu.cls}">${cu.txt}</span>`)}
       </div>
@@ -45270,9 +45271,9 @@ function renderControlComercial(mes) {
     return prom + `Base prom. ${$(CC_PROMEDIO_FALLBACK[f.id])} · Lista ref. ${$(CC_LISTA_REF[f.id])}`;
   };
   const bloques = filas.map(f => bloque(f.nombre, f.color, f, auxProd(f), f.duplicados)).join('');
-  const consolidado = bloque('Consolidado voluntarios', '#1E3A8A', { ...tot, pctUsuarios: tot.usuariosConMeta }, 'Valor: todas las soluciones · Ppto: SPTI y SPD · sin IVA', filas.flatMap(f => f.duplicados));
+  const consolidado = bloque('Consolidado voluntarios', '#1E3A8A', { ...tot, pctUsuarios: tot.usuariosConMeta }, 'Valor y usuarios: todas las soluciones · Ppto: SPTI y SPD · sin IVA', filas.flatMap(f => f.duplicados));
   cont.innerHTML = consolidado + bloques +
-    '<div class="cc-aux">PSM y PAC60 sin ppto definido: sus ventas suman al valor y al cumplimiento general a su tarifa sin IVA. El % de usuarios del consolidado se calcula sobre SPTI y SPD (las que tienen meta). Canal Tradicional desde el próximo año.</div>';
+    '<div class="cc-aux">PSM y PAC60 sin ppto definido: sus ventas suman al valor a su tarifa sin IVA, y su meta de usuarios es 1 al mes. Canal Tradicional desde el próximo año.</div>';
 }
 </script>
 </body>
