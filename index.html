@@ -681,6 +681,27 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
   html body #inicio.hero-slider .hs-slide[data-slide="1"]::before { top:0 !important; left:0 !important; right:0 !important; bottom:auto !important; width:100% !important; height:46% !important; }
   html body #inicio.hero-slider .hs-slide[data-slide="2"] .ct-rings { width:280px !important; height:280px !important; opacity:.05; }
 }
+/* Testimonios de clientes */
+.testi-sec { background:var(--off); }
+.testi-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; margin-top:2.5rem; }
+.testi-card { position:relative; background:#fff; border:1px solid var(--border); border-radius:18px; padding:2rem 2rem 1.75rem; box-shadow:0 10px 30px rgba(0,26,82,.08); display:flex; flex-direction:column; gap:1rem; transition:transform .3s cubic-bezier(.25,.8,.25,1), box-shadow .3s ease; }
+.testi-card:hover { transform:translateY(-4px); box-shadow:0 16px 36px rgba(0,26,82,.12); }
+.testi-q { font-family:var(--serif); font-size:3.6rem; line-height:.7; color:var(--navy); height:1.6rem; }
+.testi-txt { font-size:1rem; line-height:1.7; color:var(--text); margin:0; }
+.testi-line { height:1px; background:var(--border); margin-top:.25rem; }
+.testi-autor { display:flex; align-items:center; gap:.9rem; margin-top:.25rem; }
+.testi-av { font-size:.8rem; width:46px; height:46px; border-radius:50%; background:var(--mid); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:600; flex-shrink:0; }
+.testi-autor strong { display:block; font-size:.95rem; color:var(--navy); }
+.testi-autor div > span { font-size:.82rem; color:var(--muted); }
+.testi-dark { background:var(--navy); border-color:transparent; box-shadow:0 14px 36px rgba(0,26,82,.22); }
+.testi-dark .testi-q { color:var(--gold); }
+.testi-dark .testi-txt { color:rgba(255,255,255,.9); }
+.testi-dark .testi-line { background:rgba(255,255,255,.18); }
+.testi-dark .testi-av { background:var(--gold); color:var(--navy); }
+.testi-dark .testi-autor strong { color:#fff; }
+.testi-dark .testi-autor div > span { color:rgba(255,255,255,.7); }
+@media (max-width:820px) { .testi-grid { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion: reduce) { .testi-card { transition:none; } .testi-card:hover { transform:none; } }
 </style>
 <link rel="icon" href="assets/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
@@ -1126,6 +1147,33 @@ footer { background:var(--deep); padding:3rem 2rem 2rem; }
 </section>
 
 <!-- PLANES -->
+<section class="sec testi-sec" id="testimonios" aria-labelledby="testi-titulo">
+  <div class="wrap">
+    <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Testimonios</span></div>
+    <h2 class="h2 rv" id="testi-titulo">Lo que dicen mis clientes</h2>
+    <p class="lead rv">Historias reales de personas que confiaron en mi acompañamiento, compartidas con su autorización.</p>
+    <div class="testi-grid">
+      <article class="testi-card rv">
+        <span class="testi-q" aria-hidden="true">&ldquo;</span>
+        <p class="testi-txt">Estoy muy agradecida con el acompañamiento que me han brindado durante 2 años con el Plan. Mi hija está asegurada y le ha servido mucho en el manejo de sus atenciones médicas.</p>
+        <div class="testi-line"></div>
+        <div class="testi-autor">
+          <span class="testi-av" aria-hidden="true">L.R.</span>
+          <div><strong>L.R.S.</strong><span>Cliente desde hace 2 años</span></div>
+        </div>
+      </article>
+      <article class="testi-card testi-dark rv">
+        <span class="testi-q" aria-hidden="true">&ldquo;</span>
+        <p class="testi-txt">Me siento respaldada con el acompañamiento recibido desde hace 6 años, con las orientaciones en temas de EPS. En noviembre decidí hacer el cambio de EPS a SURA, y de principio a fin ha sido completo el apoyo.</p>
+        <div class="testi-line"></div>
+        <div class="testi-autor">
+          <span class="testi-av" aria-hidden="true">L.M.</span>
+          <div><strong>L.M.</strong><span>Cliente desde hace 6 años · Cambio de EPS a SURA</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
 <section class="sec planes-sec rv" id="planes">
   <div class="wrap">
     <div class="ey rv"><div class="ey-dash"></div><span class="ey-txt">Portafolio SURA</span></div>
