@@ -26032,6 +26032,16 @@ function calcRegularidadesAuto() {
 
 // ── Semaforo anualizado por solucion (canal activo). Base sin IVA; ppto unificado de voluntarios (opcion 2) ──
 
+
+// Icono del ritmo PBS: forma segun el comportamiento, color = color del estado.
+function ritmoIcono(pct, color, conPpto) {
+  if (!conPpto) return `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--text-dim);" aria-hidden="true"><line x1="5" x2="19" y1="12" y2="12"/></svg>`;
+  const forma = pct >= 100 ? '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'                       // cumplido: check
+    : pct >= 80 ? '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>'    // buen camino: sube
+    : pct >= 60 ? '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'                               // acelerar: rayo
+    : '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>';              // riesgo: baja
+  return `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="stroke:${color};" aria-hidden="true">${forma}</svg>`;
+}
 function renderSemaforo() {
   buildMonthSelector('monthSelectorSem', renderSemaforo);
   state = getState();
@@ -26058,6 +26068,13 @@ function renderSemaforo() {
   const pptoSpd  = state.config.spd[mes];
   const pSpti = pptoSpti > 0 ? Math.round(ventasSpti / pptoSpti * 100) : 0;
   const pSpd  = pptoSpd  > 0 ? Math.round(ventasSpd  / pptoSpd  * 100) : 0;
+  // PSM y PAC60: meta de 1 usuario por mes (confirmada por el PO)
+  const metaFijaPsm = (CC_PRODUCTOS.find(p => p.id === 'PSM') || {}).metaFija || 1;
+  const metaFijaPac = (CC_PRODUCTOS.find(p => p.id === 'PAC60') || {}).metaFija || 1;
+  const ventasPsm = contarPolizas(getVentasByProduct(mes, 'PSM'));
+  const ventasPac = contarPolizas(getVentasByProduct(mes, 'PAC60'));
+  const pPsm = Math.round(ventasPsm / metaFijaPsm * 100);
+  const pPac = Math.round(ventasPac / metaFijaPac * 100);
 
   // Semáforo logic
   let emoji, label, sub, semaforoColor;
@@ -26066,7 +26083,7 @@ function renderSemaforo() {
   else if (pPBS >= 60) { emoji=''; label='Hay que acelerar'; sub=`Falta ${faltaPBS} ventas PBS — ritmo actual: ${ritmoActual}/día`; semaforoColor='#f97316'; }
   else { emoji=''; label='En riesgo de no cumplir'; sub=`Solo ${pPBS}% del ppto — necesitas ${ritmoNecesario} ventas/día hábil`; semaforoColor='var(--red)'; }
 
-  document.getElementById('semaforoEmoji').textContent = emoji;
+  document.getElementById('semaforoEmoji').innerHTML = ritmoIcono(pPBS, semaforoColor, pptoPBS > 0);
   document.getElementById('semaforoLabel').textContent = label;
   document.getElementById('semaforoLabel').style.color = semaforoColor;
   document.getElementById('semaforoSub').textContent = sub;
@@ -26085,6 +26102,10 @@ function renderSemaforo() {
     <div class="progress-wrap"><div class="progress-track"><div class="progress-fill fill-teal" style="width:${Math.min(pSpti,100)}%;"></div></div></div>
     <div style="font-size:13px;margin-top:8px;">SPD: <strong>${ventasSpd}/${pptoSpd}</strong> <span class="chip ${pSpd>=100?'chip-green':pSpd>=70?'chip-amber':'chip-red'}" style="font-size:10px;">${pSpd}%</span></div>
     <div class="progress-wrap"><div class="progress-track"><div class="progress-fill fill-purple" style="width:${Math.min(pSpd,100)}%;"></div></div></div>
+    <div style="font-size:13px;margin-top:8px;">PSM: <strong>${ventasPsm}/${metaFijaPsm}</strong> <span class="chip ${pPsm>=100?'chip-green':pPsm>=70?'chip-amber':'chip-red'}" style="font-size:10px;">${pPsm}%</span></div>
+    <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" style="width:${Math.min(pPsm,100)}%;background:#B45309;"></div></div></div>
+    <div style="font-size:13px;margin-top:8px;">PAC60: <strong>${ventasPac}/${metaFijaPac}</strong> <span class="chip ${pPac>=100?'chip-green':pPac>=70?'chip-amber':'chip-red'}" style="font-size:10px;">${pPac}%</span></div>
+    <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" style="width:${Math.min(pPac,100)}%;background:#0E7490;"></div></div></div>
   `;
 
   // Proyección
