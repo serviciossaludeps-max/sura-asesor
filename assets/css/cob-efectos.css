@@ -1,0 +1,19 @@
+/* Coberturas de cada plan: elevación al pasar el cursor y parallax al desplazarse.
+   --py lo calcula assets/js/cob-efectos.js. */
+.cob-grid .cob-item {
+  animation-fill-mode: backwards;
+  transform: translate3d(0, var(--py, 0px), 0);
+  transition: border-color .22s cubic-bezier(.25,.8,.25,1), box-shadow .3s ease, transform .35s cubic-bezier(.25,.8,.25,1);
+  will-change: transform;
+}
+.cob-grid .cob-item:hover,
+.cob-grid .cob-item:focus-within {
+  transform: translate3d(0, calc(var(--py, 0px) - 6px), 0);
+  box-shadow: 0 12px 24px rgba(0,26,82,.10);
+  border-color: rgba(0,71,187,.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cob-grid .cob-item,
+  .cob-grid .cob-item:hover,
+  .cob-grid .cob-item:focus-within { transform: none !important; transition: none; }
+}
