@@ -6727,6 +6727,9 @@ En este día tan especial quiero enviarte mis mejores deseos. Es un honor acompa
                 <label class="form-label">Beneficiarios a incluir</label>
                 <input type="number" class="form-control" id="pbsSimBenef" placeholder="0" min="0" value="0" oninput="renderSimPBS()">
               </div>
+              <!-- Siniestralidades adicionales (cada tramo cobra con su siniestralidad) -->
+              <div id="pbsSimTramosExtra" style="display:flex;flex-direction:column;gap:10px;"></div>
+              <button type="button" class="btn btn-secondary btn-sm" id="pbsSimAddTramo" onclick="simPBSAgregarTramo()">+ Agregar otra siniestralidad</button>
               <!-- Nombre empresa para historial (se rellena automáticamente al seleccionar) -->
               <input type="hidden" id="pbsSimNombre" value="">
             </div>
@@ -26174,90 +26177,125 @@ function getDiasHabilesMes(anio, mes) {
   return count;
 }
 
+// Tramos adicionales del simulador: cada tramo tiene su siniestralidad. El primero son los campos de siempre.
+var simPBSExtras = [];
+function simPBSTramos() {
+  var base = { cot: parseInt(document.getElementById("pbsSimCot").value) || 0, sin: document.getElementById("pbsSimSin").value, benef: parseInt(document.getElementById("pbsSimBenef").value) || 0 };
+  return [base].concat(simPBSExtras).filter(function(t){ return t.cot > 0 || t.benef > 0; });
+}
+function simPBSAgregarTramo() { simPBSExtras.push({ cot: 0, sin: "<=75%", benef: 0 }); simPBSRenderTramos(); renderSimPBS(); }
+function simPBSQuitarTramo(i) { simPBSExtras.splice(i, 1); simPBSRenderTramos(); renderSimPBS(); }
+function simPBSActualizarTramo(i, campo, valor) {
+  simPBSExtras[i][campo] = (campo === "sin") ? valor : (parseInt(valor) || 0);
+  renderSimPBS();
+}
+function simPBSRenderTramos() {
+  var cont = document.getElementById("pbsSimTramosExtra");
+  if (!cont) return;
+  var opts = Array.from(document.getElementById("pbsSimSin").options);
+  cont.innerHTML = simPBSExtras.map(function(t, i) {
+    var sel = opts.map(function(o){ return '<option value="' + o.value + '"' + (o.value === t.sin ? ' selected' : '') + '>' + o.text + '</option>'; }).join('');
+    return '<div style="border:1px dashed var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);text-transform:uppercase;"><span>Siniestralidad adicional ' + (i + 2) + '</span>'
+      + '<button class="btn btn-danger btn-sm" onclick="simPBSQuitarTramo(' + i + ')">Quitar</button></div>'
+      + '<div class="form-group"><label class="form-label">Cotizantes</label><input type="number" class="form-control" min="0" value="' + (t.cot || '') + '" oninput="simPBSActualizarTramo(' + i + ', \'cot\', this.value)"></div>'
+      + '<div class="form-group"><label class="form-label">Siniestralidad</label><select class="form-control" onchange="simPBSActualizarTramo(' + i + ', \'sin\', this.value)">' + sel + '</select></div>'
+      + '<div class="form-group"><label class="form-label">Beneficiarios</label><input type="number" class="form-control" min="0" value="' + (t.benef || 0) + '" oninput="simPBSActualizarTramo(' + i + ', \'benef\', this.value)"></div>'
+      + '</div>';
+  }).join('');
+}
+// Iconos Lucide del resultado (sin emojis)
+var SIMPBS_ICO = {
+  coins:  '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  cal:    '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+  pin:    '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'
+};
+function simPBSIco(nombre, size) {
+  return '<svg width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px;">' + SIMPBS_ICO[nombre] + '</svg>';
+}
+
 function renderSimPBS() {
   var mesEl = document.getElementById("pbsSimMes");
-  if (mesEl && mesEl.dataset.initialized !== "1") {
-    mesEl.value = String(new Date().getMonth());
-    mesEl.dataset.initialized = "1";
-  }
+  if (mesEl && mesEl.dataset.initialized !== "1") { mesEl.value = String(new Date().getMonth()); mesEl.dataset.initialized = "1"; }
   var mesSeleccionado = parseInt(mesEl ? mesEl.value : new Date().getMonth());
   var anioActual = new Date().getFullYear();
-  var cotizantes = parseInt(document.getElementById("pbsSimCot").value) || 0;
-  var siniestralidad = document.getElementById("pbsSimSin").value;
-  var beneficiarios = parseInt(document.getElementById("pbsSimBenef").value) || 0;
   var el = document.getElementById("pbsSimResultado");
   var alertaEl = document.getElementById("pbsSimAlertaRango");
+  var tramos = simPBSTramos();
+  var cotizantes = tramos.reduce(function(s, t){ return s + t.cot; }, 0);
+  var beneficiarios = tramos.reduce(function(s, t){ return s + t.benef; }, 0);
 
   if (!cotizantes) {
-    el.innerHTML = "<div class=\"card-title\">Resultado</div><div style=\"color:var(--text-muted);font-size:13px;\">Ingresa los datos para ver la simulaci\u00f3n</div>";
+    el.innerHTML = "<div class=\"card-title\">Resultado</div><div style=\"color:var(--text-muted);font-size:13px;\">Ingresa los datos para ver la simulación</div>";
     alertaEl.innerHTML = "";
     return;
   }
 
   var diasHabilesTotales = getDiasHabilesMes(anioActual, mesSeleccionado);
-  var cotPorDia = diasHabilesTotales > 0 ? (cotizantes / diasHabilesTotales).toFixed(1) : "\u2014";
+  var cotPorDia = diasHabilesTotales > 0 ? (cotizantes / diasHabilesTotales).toFixed(1) : "—";
   var mesNombre = MESES[mesSeleccionado] || "";
+  // El rango lo define el total de cotizantes de la empresa; cada tramo cobra con la columna de su siniestralidad.
   var rango = getRango(cotizantes);
-  var comPorCotizante = COM_TABLE[siniestralidad] ? COM_TABLE[siniestralidad][rango.n-1] : 0;
-  var comCotizantes = cotizantes * comPorCotizante;
+  var detalle = tramos.filter(function(t){ return t.cot > 0; }).map(function(t) {
+    var cpc = COM_TABLE[t.sin] ? COM_TABLE[t.sin][rango.n - 1] : 0;
+    return { sin: t.sin, cot: t.cot, cpc: cpc, com: t.cot * cpc };
+  });
+  var comCotizantes = detalle.reduce(function(s, d){ return s + d.com; }, 0);
   var comBenef = beneficiarios * 10000;
   var total = comCotizantes + comBenef;
+  var comPromedio = cotizantes > 0 ? comCotizantes / cotizantes : 0;
 
   var rangos = [{max:13,label:"Rango 1"},{max:20,label:"Rango 2"},{max:36,label:"Rango 3"},{max:47,label:"Rango 4"},{max:999,label:"Rango 5"}];
   var currentRangoIdx = rangos.findIndex(function(r){ return cotizantes <= r.max; });
-  var nextRango = rangos[currentRangoIdx+1];
+  var nextRango = rangos[currentRangoIdx + 1];
   var faltanParaSiguiente = nextRango ? (rangos[currentRangoIdx].max + 1 - cotizantes) : 0;
 
-  // Cotizantes ya registrados este mes
   var stateNow = getState();
   var cotRegistrados = stateNow.ventas.filter(function(v) {
     if (v.producto !== "PBS") return false;
-    var d = new Date((v.fecha||"")+"T12:00:00");
+    var d = new Date((v.fecha || "") + "T12:00:00");
     return !isNaN(d) && d.getMonth() === mesSeleccionado && d.getFullYear() === anioActual;
   }).length;
   var cotFaltantes = Math.max(0, cotizantes - cotRegistrados);
   var diasRestantes = typeof getDiasHabilesRestantes === "function" ? getDiasHabilesRestantes() : diasHabilesTotales;
-  var cotPorDiaHoy = diasRestantes > 0 ? (cotFaltantes / diasRestantes).toFixed(1) : (cotFaltantes > 0 ? "\u221e" : "0");
+  var cotPorDiaHoy = diasRestantes > 0 ? (cotFaltantes / diasRestantes).toFixed(1) : (cotFaltantes > 0 ? "∞" : "0");
 
+  var caja = "background:var(--surface2);border-radius:8px;padding:10px;";
+  var lab = "color:var(--text-dim);font-size:10px;text-transform:uppercase;margin-bottom:3px;";
   var html = "";
-  html += "<div class=\"card-title\">\uD83D\uDCB0 Comisi\u00f3n Estimada</div>";
+  html += "<div class=\"card-title\">" + simPBSIco("coins", 18) + "Comisión Estimada</div>";
   html += "<div style=\"font-size:32px;font-weight:700;font-family:var(--mono);color:var(--green);margin:12px 0;\">" + fmt(total) + "</div>";
   html += "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;margin-bottom:14px;\">";
-  html += "<div style=\"background:var(--surface2);border-radius:8px;padding:10px;\">";
-  html += "<div style=\"color:var(--text-dim);font-size:10px;text-transform:uppercase;margin-bottom:3px;\">Rango</div>";
-  html += "<div style=\"font-weight:700;color:var(--sura-blue);\">" + rango.label + "</div></div>";
-  html += "<div style=\"background:var(--surface2);border-radius:8px;padding:10px;\">";
-  html += "<div style=\"color:var(--text-dim);font-size:10px;text-transform:uppercase;margin-bottom:3px;\">Por Cotizante</div>";
-  html += "<div style=\"font-weight:700;font-family:var(--mono);\">" + fmt(comPorCotizante) + "</div></div>";
-  html += "<div style=\"background:var(--surface2);border-radius:8px;padding:10px;\">";
-  html += "<div style=\"color:var(--text-dim);font-size:10px;text-transform:uppercase;margin-bottom:3px;\">Com. Cotizantes</div>";
-  html += "<div style=\"font-weight:700;font-family:var(--mono);color:var(--sura-blue);\">" + fmt(comCotizantes) + "</div></div>";
-  html += "<div style=\"background:var(--surface2);border-radius:8px;padding:10px;\">";
-  html += "<div style=\"color:var(--text-dim);font-size:10px;text-transform:uppercase;margin-bottom:3px;\">Com. Beneficiarios</div>";
-  html += "<div style=\"font-weight:700;font-family:var(--mono);color:var(--teal);\">" + (beneficiarios > 0 ? fmt(comBenef) : "\u2014") + "</div></div></div>";
+  html += "<div style=\"" + caja + "\"><div style=\"" + lab + "\">Rango</div><div style=\"font-weight:700;color:var(--sura-blue);\">" + rango.label + "</div></div>";
+  html += "<div style=\"" + caja + "\"><div style=\"" + lab + "\">Por cotizante (prom.)</div><div style=\"font-weight:700;font-family:var(--mono);\">" + fmt(comPromedio) + "</div></div>";
+  html += "<div style=\"" + caja + "\"><div style=\"" + lab + "\">Com. Cotizantes</div><div style=\"font-weight:700;font-family:var(--mono);color:var(--sura-blue);\">" + fmt(comCotizantes) + "</div></div>";
+  html += "<div style=\"" + caja + "\"><div style=\"" + lab + "\">Com. Beneficiarios</div><div style=\"font-weight:700;font-family:var(--mono);color:var(--teal);\">" + (beneficiarios > 0 ? fmt(comBenef) : "—") + "</div></div></div>";
+  // Desglose por siniestralidad
+  html += "<div style=\"font-size:10px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;\">Desglose por siniestralidad</div>";
+  html += "<div style=\"border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:14px;font-size:12px;\">";
+  html += "<div style=\"display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr;background:var(--surface2);padding:7px 10px;font-size:10px;color:var(--text-muted);text-transform:uppercase;\"><span>Siniestralidad</span><span style=\"text-align:right;\">Cotiz.</span><span style=\"text-align:right;\">$/cotiz.</span><span style=\"text-align:right;\">Comisión</span></div>";
+  detalle.forEach(function(d) {
+    html += "<div style=\"display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr;padding:7px 10px;border-top:1px solid var(--border);\"><span>" + d.sin + "</span><span style=\"text-align:right;font-family:var(--mono);\">" + d.cot + "</span><span style=\"text-align:right;font-family:var(--mono);\">" + fmt(d.cpc) + "</span><span style=\"text-align:right;font-family:var(--mono);color:var(--green);font-weight:700;\">" + fmt(d.com) + "</span></div>";
+  });
+  html += "</div>";
   // Ritmo diario
   html += "<div style=\"background:rgba(200,229,43,0.08);border:1px solid rgba(200,229,43,0.25);border-radius:10px;padding:12px;margin-top:4px;\">";
-  html += "<div style=\"font-size:10px;font-weight:700;color:var(--sura-lime);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;\">\uD83D\uDCC5 Ritmo diario \u2014 " + mesNombre + " " + anioActual + "</div>";
+  html += "<div style=\"font-size:10px;font-weight:700;color:var(--sura-lime);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;\">" + simPBSIco("cal", 14) + "Ritmo diario — " + mesNombre + " " + anioActual + "</div>";
   html += "<div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;\">";
-  html += "<div style=\"background:var(--surface2);border-radius:8px;padding:10px;text-align:center;\">";
-  html += "<div style=\"color:var(--text-dim);font-size:10px;text-transform:uppercase;margin-bottom:4px;\">D\u00edas h\u00e1biles</div>";
-  html += "<div style=\"font-weight:700;font-family:var(--mono);font-size:20px;\">" + diasHabilesTotales + "</div></div>";
-  html += "<div style=\"background:var(--surface2);border-radius:8px;padding:10px;text-align:center;\">";
-  html += "<div style=\"color:var(--text-dim);font-size:10px;text-transform:uppercase;margin-bottom:4px;\">Cotiz./d\u00eda (meta)</div>";
-  html += "<div style=\"font-weight:700;font-family:var(--mono);font-size:20px;color:var(--sura-lime);\">" + cotPorDia + "</div></div>";
-  html += "<div style=\"background:rgba(26,76,232,0.12);border-radius:8px;padding:10px;text-align:center;border:1px solid rgba(26,76,232,0.25);\">";
-  html += "<div style=\"color:var(--text-dim);font-size:10px;text-transform:uppercase;margin-bottom:4px;\">Cotiz./d\u00eda (hoy)</div>";
-  html += "<div style=\"font-weight:700;font-family:var(--mono);font-size:20px;color:var(--sura-blue);\">" + cotPorDiaHoy + "</div></div></div>";
-  html += "<div style=\"display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);background:var(--surface2);border-radius:8px;padding:8px 12px;\">";
-  html += "<span>\uD83D\uDCCC Ya registrados: <strong style=\"color:var(--green);\">" + cotRegistrados + "</strong></span>";
-  html += "<span>\uD83C\uDFAF Faltan: <strong style=\"color:" + (cotFaltantes > 0 ? "var(--amber)" : "var(--green)") + ";\">" + cotFaltantes + "</strong> en " + diasRestantes + " d\u00edas h\u00e1biles</span></div></div>";
+  html += "<div style=\"" + caja + "text-align:center;\"><div style=\"" + lab + "margin-bottom:4px;\">Días hábiles</div><div style=\"font-weight:700;font-family:var(--mono);font-size:20px;\">" + diasHabilesTotales + "</div></div>";
+  html += "<div style=\"" + caja + "text-align:center;\"><div style=\"" + lab + "margin-bottom:4px;\">Cotiz./día (meta)</div><div style=\"font-weight:700;font-family:var(--mono);font-size:20px;color:var(--sura-lime);\">" + cotPorDia + "</div></div>";
+  html += "<div style=\"background:rgba(26,76,232,0.12);border-radius:8px;padding:10px;text-align:center;border:1px solid rgba(26,76,232,0.25);\"><div style=\"" + lab + "margin-bottom:4px;\">Cotiz./día (hoy)</div><div style=\"font-weight:700;font-family:var(--mono);font-size:20px;color:var(--sura-blue);\">" + cotPorDiaHoy + "</div></div></div>";
+  html += "<div style=\"display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);" + caja + "padding:8px 12px;\">";
+  html += "<span>" + simPBSIco("pin", 13) + "Ya registrados: <strong style=\"color:var(--green);\">" + cotRegistrados + "</strong></span>";
+  html += "<span>" + simPBSIco("target", 13) + "Faltan: <strong style=\"color:" + (cotFaltantes > 0 ? "var(--amber)" : "var(--green)") + ";\">" + cotFaltantes + "</strong> en " + diasRestantes + " días hábiles</span></div></div></div>";
   el.innerHTML = html;
 
-  // Alerta cambio de rango
-  if (faltanParaSiguiente > 0 && faltanParaSiguiente <= 5) {
-    var comNext = COM_TABLE[siniestralidad] ? COM_TABLE[siniestralidad][currentRangoIdx+1] : 0;
-    var gananciaExtra = (comNext - comPorCotizante) * cotizantes + faltanParaSiguiente * comNext;
-    alertaEl.innerHTML = "<div class=\"alert alert-warning\">\u26A1 <strong>\u00a1Solo " + faltanParaSiguiente + " cotizante(s) para subir a " + nextRango.label + "!</strong> Con " + (cotizantes + faltanParaSiguiente) + " cotizantes ganar\u00edas <strong style=\"color:var(--green)\">" + fmt(gananciaExtra) + "</strong> m\u00e1s.</div>";
+  // Alerta de cambio de rango: los cotizantes que faltan se cobran con la siniestralidad del primer tramo
+  if (faltanParaSiguiente > 0 && faltanParaSiguiente <= 5 && detalle.length) {
+    var cpcNext = COM_TABLE[detalle[0].sin] ? COM_TABLE[detalle[0].sin][currentRangoIdx + 1] : 0;
+    var ganancia = detalle.reduce(function(s, d){ var nx = COM_TABLE[d.sin] ? COM_TABLE[d.sin][currentRangoIdx + 1] : 0; return s + (nx - d.cpc) * d.cot; }, 0) + faltanParaSiguiente * cpcNext;
+    alertaEl.innerHTML = "<div class=\"alert alert-warning\"><strong>¡Solo " + faltanParaSiguiente + " cotizante(s) para subir a " + nextRango.label + "!</strong> Con " + (cotizantes + faltanParaSiguiente) + " cotizantes la ganancia estimada sería de " + fmt(ganancia) + ".</div>";
   } else { alertaEl.innerHTML = ""; }
 
   // Historial
@@ -26268,46 +26306,48 @@ function renderSimPBS() {
   }
   var tbl = "<div style=\"overflow-x:auto;\"><table style=\"width:100%;font-size:12.5px;border-collapse:collapse;\">";
   tbl += "<thead><tr style=\"background:var(--surface2);\">";
-  tbl += "<th style=\"padding:8px 12px;text-align:left;font-size:10.5px;color:var(--text-muted);text-transform:uppercase;\">Empresa</th>";
-  tbl += "<th style=\"padding:8px 12px;text-align:left;font-size:10.5px;color:var(--text-muted);text-transform:uppercase;\">Mes</th>";
-  tbl += "<th style=\"padding:8px 12px;text-align:right;font-size:10.5px;color:var(--text-muted);text-transform:uppercase;\">Cotiz.</th>";
-  tbl += "<th style=\"padding:8px 12px;text-align:right;font-size:10.5px;color:var(--text-muted);text-transform:uppercase;\">Cot/d\u00eda</th>";
-  tbl += "<th style=\"padding:8px 12px;text-align:left;font-size:10.5px;color:var(--text-muted);text-transform:uppercase;\">Siniestralidad</th>";
-  tbl += "<th style=\"padding:8px 12px;text-align:right;font-size:10.5px;color:var(--text-muted);text-transform:uppercase;\">Comisi\u00f3n</th>";
-  tbl += "<th style=\"padding:8px 12px;text-align:left;font-size:10.5px;color:var(--text-muted);text-transform:uppercase;\">Rango</th>";
-  tbl += "<th></th></tr></thead><tbody>";
+  ["Empresa","Mes","Cotiz.","Cot/día","Siniestralidad","Comisión","Rango",""].forEach(function(h, k) {
+    tbl += "<th style=\"padding:8px 12px;text-align:" + (k===2||k===3||k===5?"right":"left") + ";font-size:10.5px;color:var(--text-muted);text-transform:uppercase;\">" + h + "</th>";
+  });
+  tbl += "</tr></thead><tbody>";
   simPBSHistorial.forEach(function(s, i) {
     tbl += "<tr style=\"border-top:1px solid var(--border);\">";
-    tbl += "<td style=\"padding:8px 12px;\">" + (s.nombre||"Sin nombre") + "</td>";
-    tbl += "<td style=\"padding:8px 12px;font-size:11px;color:var(--text-muted);\">" + (s.mes||"\u2014") + "</td>";
+    tbl += "<td style=\"padding:8px 12px;\">" + (s.nombre || "Sin nombre") + "</td>";
+    tbl += "<td style=\"padding:8px 12px;font-size:11px;color:var(--text-muted);\">" + (s.mes || "—") + "</td>";
     tbl += "<td style=\"padding:8px 12px;text-align:right;font-family:var(--mono);\">" + s.cotizantes + "</td>";
-    tbl += "<td style=\"padding:8px 12px;text-align:right;font-family:var(--mono);color:var(--sura-lime);\">" + (s.cotPorDia||"\u2014") + "</td>";
+    tbl += "<td style=\"padding:8px 12px;text-align:right;font-family:var(--mono);color:var(--sura-lime);\">" + (s.cotPorDia || "—") + "</td>";
     tbl += "<td style=\"padding:8px 12px;font-size:11px;\">" + s.siniestralidad + "</td>";
     tbl += "<td style=\"padding:8px 12px;text-align:right;font-family:var(--mono);color:var(--green);font-weight:700;\">" + fmt(s.total) + "</td>";
     tbl += "<td style=\"padding:8px 12px;font-size:11px;\">" + s.rango + "</td>";
-    tbl += "<td style=\"padding:8px 12px;\"><button class=\"btn btn-danger btn-sm\" onclick=\"simPBSHistorial.splice(" + i + ",1);renderSimPBS()\">\uD83D\uDDD1</button></td></tr>";
+    tbl += "<td style=\"padding:8px 12px;\"><button class=\"btn btn-danger btn-sm\" onclick=\"simPBSHistorial.splice(" + i + ",1);renderSimPBS()\">🗑</button></td></tr>";
   });
   tbl += "</tbody></table></div>";
   tbody.innerHTML = tbl;
 }
 
 function guardarSimulacionPBS() {
-  const cotizantes = parseInt(document.getElementById('pbsSimCot').value) || 0;
+  var tramos = simPBSTramos();
+  var cotizantes = tramos.reduce(function(s, t){ return s + t.cot; }, 0);
   if (!cotizantes) { showToast('Ingresa cotizantes primero'); return; }
-  const mesIdx = parseInt(document.getElementById('pbsSimMes')?.value ?? new Date().getMonth());
-  const siniestralidad = document.getElementById('pbsSimSin').value;
-  const beneficiarios = parseInt(document.getElementById('pbsSimBenef').value) || 0;
-  const nombre = document.getElementById('pbsSimNombre').value || 'Empresa ' + (simPBSHistorial.length+1);
-  const rango = getRango(cotizantes).label;
-  const comPorCotizante = COM_TABLE[siniestralidad] ? COM_TABLE[siniestralidad][getRango(cotizantes).n-1] : 0;
-  const total = cotizantes * comPorCotizante + beneficiarios * 10000;
-  const diasHab = getDiasHabilesMes(new Date().getFullYear(), mesIdx);
-  const cotPorDia = diasHab > 0 ? (cotizantes / diasHab).toFixed(1) : '—';
-  const mes = MESES[mesIdx] || '';
-  simPBSHistorial.push({ nombre, mes, cotizantes, cotPorDia, siniestralidad, beneficiarios, rango, total });
+  var mesIdx = parseInt(document.getElementById('pbsSimMes') ? document.getElementById('pbsSimMes').value : new Date().getMonth());
+  var beneficiarios = tramos.reduce(function(s, t){ return s + t.benef; }, 0);
+  var nombre = document.getElementById('pbsSimNombre').value || 'Empresa ' + (simPBSHistorial.length + 1);
+  var rango = getRango(cotizantes);
+  var total = 0;
+  var sinTxt = tramos.filter(function(t){ return t.cot > 0; }).map(function(t){
+    var cpc = COM_TABLE[t.sin] ? COM_TABLE[t.sin][rango.n - 1] : 0;
+    total += t.cot * cpc;
+    return t.sin + ' (' + t.cot + ')';
+  });
+  total += beneficiarios * 10000;
+  var diasHab = getDiasHabilesMes(new Date().getFullYear(), mesIdx);
+  var cotPorDia = diasHab > 0 ? (cotizantes / diasHab).toFixed(1) : '—';
+  var mes = MESES[mesIdx] || '';
+  simPBSHistorial.push({ nombre: nombre, mes: mes, cotizantes: cotizantes, cotPorDia: cotPorDia, siniestralidad: sinTxt.join(' · '), beneficiarios: beneficiarios, rango: rango.label, total: total });
   renderSimPBS();
   showToast('Simulación guardada');
 }
+
 
 // =============================================
 // SIMULADOR PBS — Búsqueda empresa desde BD
