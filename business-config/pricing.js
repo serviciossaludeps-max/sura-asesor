@@ -73,17 +73,20 @@ window.BusinessConfig.pricing = {
   },
   PSM_IVA: 1.05,
 
+  // Base SIN IVA (corregido: antes estaba con IVA). Con IVA = base x PAC60_IVA (ver motor de producto y tarifas.js).
+  // conAnexo = sinAnexo + anexo (cardiología y dermatología), como se usa hoy.
   PAC60_TARIFAS: {
-    '60-69': { sinAnexo: 358398, conAnexo: 387195 },
-    '70-79': { sinAnexo: 416077, conAnexo: 446830 },
+    '60-69': { sinAnexo: 341331, conAnexo: 368757 },
+    '70-79': { sinAnexo: 396264, conAnexo: 425552 },
     // 80+ solo aplica para renovaciones (no venta nueva) — BR-015
-    '80-89': { sinAnexo: 541876, conAnexo: 581983 },
-    '90+':   { sinAnexo: 693652, conAnexo: 738905 }
+    '80-89': { sinAnexo: 516072, conAnexo: 554270 },
+    '90+':   { sinAnexo: 660621, conAnexo: 703719 }
   },
 
   // Descuentos por periodicidad — duplicados idénticos en crm.html y
   // cotizar.html, consolidados junto con las tarifas del mismo producto.
   PSM_DCTOS: { MENSUAL: 0, TRIMESTRAL: 0.0197, SEMESTRAL: 0.0452, ANUAL: 0.0901 },
+  PAC60_IVA: 1.05,
   PAC60_DCTOS: { MENSUAL: 0, TRIMESTRAL: 0.025, SEMESTRAL: 0.048, ANUAL: 0.0901 }
 };
 
@@ -162,9 +165,60 @@ window.BusinessConfig.pricing.TARIFAS_POR_ANIO = {
     PSM_DCTOS: window.BusinessConfig.pricing.PSM_DCTOS,
     PAC60_TARIFAS: window.BusinessConfig.pricing.PAC60_TARIFAS,
     PAC60_DCTOS: window.BusinessConfig.pricing.PAC60_DCTOS,
+    PAC60_IVA: window.BusinessConfig.pricing.PAC60_IVA,
     SPD: {
       vigenciaDesde: '2026-04-01',
       vigenciaHasta: '2026-12-31',
+      sinIVA: { MENSUAL: 92070, TRIMESTRAL: 270773, SEMESTRAL: 527442, ANUAL: 1005245 }
+    }
+  },
+  // 2027 · Tarifas confirmadas por SURA (archivos Tarifas_2027). Base SIN IVA = tabla con IVA ÷ 1,05.
+  // Descuentos en pesos = meses x mensual - valor del periodo (patrón 2,5 % / 4,8 % / 9,0 %, igual que 2026).
+  // Plan Básico NO se comercializa: se conserva solo como referencia para clientes que aún lo tienen (SPTI_REFERENCIA_BASICO).
+  // SPD y PSM mantienen la tarifa vigente (SURA confirmó, hasta nueva orden).
+  // PAC60 con anexo = sin anexo + anexo (como se usa hoy). Mensual publicado con anexo no cuadra con la suma: se usa la suma (decisión PO).
+  2027: {
+    SPTI_VIGENCIA: { vigenciaDesde: '2027-01-01', vigenciaHasta: '2027-12-31' },
+    PSM_VIGENCIA: { vigenciaDesde: '2027-01-01', vigenciaHasta: '2027-12-31' },
+    PAC60_VIGENCIA: { vigenciaDesde: '2027-01-01', vigenciaHasta: '2027-12-31' },
+    SPTI_SIN_IVA: {
+      PREFERENCIAL: {
+      '0-40': { mensual:165312, trimestre:483555, dctoTrim:12381, semestre:944242, dctoSem:47630, anual:1804916, dctoAnual:178828 },
+      '41-50': { mensual:178147, trimestre:521096, dctoTrim:13345, semestre:1017549, dctoSem:51333, anual:1945042, dctoAnual:192722 },
+      '51-59': { mensual:219724, trimestre:642715, dctoTrim:16457, semestre:1255035, dctoSem:63309, anual:2398997, dctoAnual:237691 },
+      '60-70': { mensual:291918, trimestre:853890, dctoTrim:21864, semestre:1667399, dctoSem:84109, anual:3187230, dctoAnual:315786 },
+      '71+': { mensual:437413, trimestre:1279479, dctoTrim:32760, semestre:2498448, dctoSem:126030, anual:4775777, dctoAnual:473179 }
+      },
+      CLASICO: {
+      '0-40': { mensual:162862, trimestre:476388, dctoTrim:12198, semestre:930246, dctoSem:46926, anual:1778164, dctoAnual:176180 },
+      '41-50': { mensual:174971, trimestre:511809, dctoTrim:13104, semestre:999413, dctoSem:50413, anual:1910376, dctoAnual:189276 },
+      '51-59': { mensual:216470, trimestre:633198, dctoTrim:16212, semestre:1236451, dctoSem:62369, anual:2363474, dctoAnual:234166 },
+      '60-70': { mensual:288766, trimestre:844670, dctoTrim:21628, semestre:1649394, dctoSem:83202, anual:3152813, dctoAnual:312379 },
+      '71+': { mensual:436129, trimestre:1275720, dctoTrim:32667, semestre:2491110, dctoSem:125664, anual:4761750, dctoAnual:471798 }
+      }
+    },
+    // Referencia para clientes con Plan Básico (fuera de venta nueva). No es un plan seleccionable.
+    SPTI_REFERENCIA_BASICO: {
+      '0-40': { mensual:119145, trimestre:348510, dctoTrim:8925, semestre:680537, dctoSem:34333, anual:1300846, dctoAnual:128894 },
+      '41-50': { mensual:136076, trimestre:398038, dctoTrim:10190, semestre:777251, dctoSem:39205, anual:1485714, dctoAnual:147198 },
+      '51-59': { mensual:177135, trimestre:518139, dctoTrim:13266, semestre:1011774, dctoSem:51036, anual:1934004, dctoAnual:191616 },
+      '60-70': { mensual:247550, trimestre:724110, dctoTrim:18540, semestre:1413975, dctoSem:71325, anual:2702811, dctoAnual:267789 },
+      '71+': { mensual:413210, trimestre:1208683, dctoTrim:30947, semestre:2360206, dctoSem:119054, anual:4511528, dctoAnual:446992 }
+    },
+    PSM_TARIFAS: window.BusinessConfig.pricing.PSM_TARIFAS,
+    PSM_IVA: window.BusinessConfig.pricing.PSM_IVA,
+    PSM_DCTOS: window.BusinessConfig.pricing.PSM_DCTOS,
+    PAC60_TARIFAS: {
+    '60-69': { sinAnexo: 362799, conAnexo: 390226 },
+    '70-79': { sinAnexo: 421188, conAnexo: 450477 },
+    '80-89': { sinAnexo: 548530, conAnexo: 586727 },
+    '90+': { sinAnexo: 702171, conAnexo: 745269 }
+    },
+    PAC60_IVA: 1.05,
+    PAC60_DCTOS: window.BusinessConfig.pricing.PAC60_DCTOS,
+    SPD: {
+      vigenciaDesde: '2027-01-01',
+      vigenciaHasta: '2027-12-31',
       sinIVA: { MENSUAL: 92070, TRIMESTRAL: 270773, SEMESTRAL: 527442, ANUAL: 1005245 }
     }
   }
