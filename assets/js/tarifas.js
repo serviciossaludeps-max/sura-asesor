@@ -30,7 +30,7 @@
   function tSPTI() { var e = tablas('SPTI_VIGENCIA'); return e ? e.SPTI_SIN_IVA : null; }
   function tSPD()  { var e = tablas('SPD');           return e ? e.SPD.sinIVA : null; }
   function tPSM()  { var e = tablas('PSM_VIGENCIA');  return e ? { T: e.PSM_TARIFAS, I: e.PSM_IVA || IVA() } : null; }
-  function tPAC()  { var e = tablas('PAC60_VIGENCIA'); return e ? e.PAC60_TARIFAS : null; }
+  function tPAC()  { var e = tablas('PAC60_VIGENCIA'); return e ? { T: e.PAC60_TARIFAS, I: e.PAC60_IVA || IVA() } : null; }
 
   function desde(plan) {
     var v;
@@ -64,7 +64,7 @@
     return { sin: Math.round(sin), con: Math.round(sin * t.I), iva: true };
   }
 
-  // Valor sin IVA y con IVA de una clave. PAC60 se publica tal cual (sin IVA aplicado).
+  // Valor sin IVA y con IVA de una clave. PAC60 se guarda sin IVA: con IVA = base x PAC60_IVA.
   function crudo(clave) {
     var k = clave.split('|'), t, b;
     switch (k[0]) {
@@ -80,9 +80,9 @@
         if (!t || t.T.basico[b] === undefined) return null;
         return crudoPSM(t, b, k[2]);
       case 'PAC60':
-        t = tPAC(); if (!t || !t[k[1]]) return null;
-        var v = t[k[1]][k[2] === 'CON' ? 'conAnexo' : 'sinAnexo'];
-        return { sin: v, con: v, iva: false };
+        t = tPAC(); if (!t || !t.T[k[1]]) return null;
+        var v = t.T[k[1]][k[2] === 'CON' ? 'conAnexo' : 'sinAnexo'];
+        return { sin: v, con: Math.round(v * t.I), iva: true };
     }
     return null;
   }
