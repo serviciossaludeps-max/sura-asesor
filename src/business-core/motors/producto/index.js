@@ -255,7 +255,9 @@
     const tarifaBase = pricing.PAC60_TARIFAS[rango];
     if (!tarifaBase || tarifaBase[campoAnexo] === undefined) return null;
 
-    let totalMensual = tarifaBase[campoAnexo];
+    // La tabla PAC60 está en base SIN IVA: el valor mensual se publica con IVA (PAC60_IVA).
+    const IVA_PAC60 = pricing.PAC60_IVA || 1.05;
+    let totalMensual = Math.round(tarifaBase[campoAnexo] * IVA_PAC60);
     if (Array.isArray(p.asegurados)) {
       for (const a of p.asegurados) {
         // HALLAZGO PAC60-ANEXO-PERIODICO (fix): cada asegurado adicional debe
@@ -265,7 +267,7 @@
         const campoAnexoAi = a.conAnexo ? 'conAnexo' : 'sinAnexo';
         const t = a.rangoEdad && pricing.PAC60_TARIFAS[a.rangoEdad];
         if (!t || t[campoAnexoAi] === undefined) return null;
-        totalMensual += t[campoAnexoAi];
+        totalMensual += Math.round(t[campoAnexoAi] * IVA_PAC60);
       }
     }
 
