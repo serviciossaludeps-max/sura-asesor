@@ -741,6 +741,13 @@ function PSM_TARIFAS(anio) { return tarifasPara(anio).PSM; }
 function PAC60_TARIFAS(anio) { return tarifasPara(anio).PAC60; }
 function PAC60_IVA_COT(anio) { return tarifasPara(anio).PAC60_IVA; }
 function PAC60_DCTOS(anio) { return tarifasPara(anio).PAC60_DCTOS; }
+// Tablas anuales completas para el motor de producto: PAC60 cambia cada año (2027 = nueva tabla).
+function tablasAnuales(anio) {
+  var T = window.BusinessConfig.pricing.TARIFAS_POR_ANIO || {};
+  var yy = Number(anio) || new Date().getFullYear();
+  while (yy > 2000 && !T[yy]) yy--;
+  return T[yy] || null;
+}
 // TARIFAS (exactas del sistema SURA Asesor 2026)
 // BR-014 consolidada (Sprint 0.3): SPTI/PSM/PAC60 y sus descuentos ahora
 // vienen de business-config/pricing.js — fuente única compartida con
@@ -1031,7 +1038,7 @@ function calcularPersona(p) {
     const conAnexo = p.sub === 'conAnexo';
     // MotorProducto — Business Core Fase 1 (ADR-007/011). BR-014 centralizada.
     // contexto='VENTA_NUEVA' fijo: cotizar.html es siempre venta nueva (BR-015).
-    const _mp = window.MotorProducto ? window.MotorProducto.calcularPrecioPAC60({ edad: p.edad, conAnexo, periodicidad: peri, contexto: 'VENTA_NUEVA' }) : null;
+    const _mp = window.MotorProducto ? window.MotorProducto.calcularPrecioPAC60({ edad: p.edad, conAnexo, periodicidad: peri, contexto: 'VENTA_NUEVA' }, tablasAnuales()) : null;
     if (_mp) {
       return { valor: _mp.valor, dcto: _mp.dcto, mensual: _mp.mensual, plan: 'Plan 60+ ' + (conAnexo ? 'con Anexo' : 'sin Anexo'), rango: _mp.rango };
     }
