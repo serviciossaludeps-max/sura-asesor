@@ -12193,7 +12193,7 @@ function renderAgendaDiaria() {
     <div class="agenda-section">
       <div class="agenda-sec-header" onclick="agendaToggleSec('${id}')">
         <div class="agenda-sec-label">
-          <div class="agenda-sec-icon" style="background:${bgColor};">${emoji}</div>
+          <div class="agenda-sec-icon" style="background:${bgColor};color:${color};">${emoji}</div>
           ${titulo}
           <span class="agenda-sec-count" style="background:${bgColor};color:${color};">${items.length}</span>
         </div>
@@ -12205,8 +12205,10 @@ function renderAgendaDiaria() {
     </div>`;
   }
 
+  const agIcoPhone = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+  const agIcoShield = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
   // ── Sección 1: Prospectos para contactar ──
-  const secPipe = seccionHTML('', 'Para contactar hoy', 'var(--sura-blue)', 'rgba(37,88,240,0.15)', prospectoHoy,
+  const secPipe = seccionHTML(agIcoPhone, 'Para contactar hoy', 'var(--sura-blue)', 'rgba(37,88,240,0.15)', prospectoHoy,
     '', p => {
       const diasPendiente = p.proxContacto < hoyStr
         ? Math.floor((hoy - new Date(p.proxContacto)) / 86400000)
@@ -12253,7 +12255,7 @@ function renderAgendaDiaria() {
     });
 
   // ── Sección 3: Pólizas vencen esta semana ──
-  const secVencer = seccionHTML('', 'Pólizas vencen esta semana', 'var(--amber)', 'rgba(245,158,11,0.15)', proximasVencer,
+  const secVencer = seccionHTML(agIcoShield, 'Pólizas vencen esta semana', 'var(--amber)', 'rgba(245,158,11,0.15)', proximasVencer,
     '', ({ v, pv, dias }) => {
       const pvLabel = pv.toLocaleDateString('es-CO', { weekday:'short', day:'numeric', month:'short' });
       const prod = PROD_LABEL[v.producto] || v.producto;
