@@ -17443,7 +17443,8 @@ const _f2bCtx = (!_editId && _F2B_FORM[modalTab]) ? _f2bPrecheck(modalTab) : nul
             else _pSinIVA = Math.round(t.mensual / IVA_FACTOR);
           } else { _pSinIVA = Math.round(_pTot / IVA_FACTOR); }
           const _edadForm = document.getElementById('vEdadSPTI')?.value || vOld.edad;
-          const _adicCalc = _adicForm.map(a => {
+          const _titDocForm = _digitosDoc(document.getElementById('vDocSPTI')?.value);
+          const _adicCalc = _adicForm.filter(a => !(_titDocForm && _digitosDoc(a.doc) === _titDocForm)).map(a => {
             const rg = getRangoEdadSPTI(parseInt(a.edad)); let p = 0, conIVA = true;
             if (planEdit && rg && SPTI_TARIFAS()[planEdit]?.[rg]) {
               const tA = SPTI_TARIFAS()[planEdit][rg];
@@ -20371,6 +20372,16 @@ function _edadParaCalculo(fechaNac, opts) {
 
 // FASE A · asegurados del grupo (fuente única). Une venta.asegurados (alta manual) y
 // venta.aseguradosImport (importadas), sin duplicados. Solo adicionales; el titular es venta.fechaNac.
+function _digitosDoc(x) { return String(x || '').replace(/\D/g, ''); }
+// Un adicional que es el mismo titular (tomador asegurado) no suma otra prima.
+function _esTitularDuplicado(a, venta) {
+  const docT = _digitosDoc(venta.doc || venta.cedula || venta.documento || venta.tomadorDoc);
+  const docA = _digitosDoc(a.doc || a.documento || a.cedula || a.numDoc);
+  if (docT && docA) return docT === docA;
+  const nomT = String(venta.nombre || '').trim().toLowerCase();
+  const nomA = String(a.nombre || '').trim().toLowerCase();
+  return !!nomT && nomT === nomA && (venta.fechaNac || '') === (a.fechaNac || '');
+}
 function _aseguradosGrupo(venta) {
   if (!venta) return [];
   const lista = [].concat(Array.isArray(venta.asegurados) ? venta.asegurados : [],
@@ -20378,6 +20389,7 @@ function _aseguradosGrupo(venta) {
   const vistos = new Set(); const out = [];
   lista.forEach((a, i) => {
     if (!a) return;
+    if (_esTitularDuplicado(a, venta)) return;
     // bloque 2g: un mismo asegurado puede venir en ambas listas; se cuenta una sola vez, incluso sin documento
     const clave = String(a.doc || a.documento || a.cedula || a.numDoc || ((a.nombre || '') + '|' + (a.fechaNac || '') + '|' + i));
     if (vistos.has(clave)) return;
