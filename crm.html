@@ -16452,7 +16452,7 @@ function calcDatosPAC60() {
   const comision = Math.round(primaSinIVA_preview * PAC60_COM_PCT); // base sin IVA
 
   // Show individual prices (siempre mensuales como referencia)
-  document.getElementById('pac60PrecioBase').textContent = fmt(tarifas.sinAnexo);
+  document.getElementById('pac60PrecioBase').textContent = fmt(pac60ConIVA(tarifas.sinAnexo));
   document.getElementById('pac60PrecioAnexo').textContent = conAnexo
     ? `+ ${fmt(diferencia)}`
     : fmt(diferencia) + ' adicional';
@@ -16465,7 +16465,7 @@ function calcDatosPAC60() {
   document.getElementById('pac60PlanLabel').textContent = planLabel;
 
   const desglose = [
-    { nombre: 'Plan Complementario 60+ Base', valor: tarifas.sinAnexo },
+    { nombre: 'Plan Complementario 60+ Base', valor: pac60ConIVA(tarifas.sinAnexo) },
   ];
   if (conAnexo) {
     desglose.push({ nombre: 'Anexo (Cardiólogo + Dermatólogo)', valor: diferencia });
@@ -30342,8 +30342,8 @@ function renderCotizadorPersonas() {
       const _elegiblePAC60 = window.MotorValidacion ? window.MotorValidacion.esElegiblePAC60VentaNueva(edad) : (edad >= 60 && edad <= 79);
       if (rango && _elegiblePAC60) {
         const t = PAC60_TARIFAS()[rango];
-        const sinA = cotConIVA ? t.sinAnexo : Math.round(t.sinAnexo/IVA_FACTOR);
-        const conA = cotConIVA ? t.conAnexo : Math.round(t.conAnexo/IVA_FACTOR);
+        const sinA = cotConIVA ? pac60ConIVA(t.sinAnexo) : t.sinAnexo;
+        const conA = cotConIVA ? pac60ConIVA(t.conAnexo) : t.conAnexo;
         tarifasHTML = `<div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           ${[{lbl:'Sin Anexo',val:sinA,key:false},{lbl:'Con Anexo',val:conA,key:true}].map(opt=>{
             const sel = p.conAnexo === opt.key;
@@ -30475,7 +30475,7 @@ function cotizadorCalcPrima(p) {
   if (p.producto === 'PAC60') {
     const rango = getRangoPAC60(edad);
     if (!rango) return 0;
-    const valMensual = p.conAnexo ? PAC60_TARIFAS()[rango].conAnexo : PAC60_TARIFAS()[rango].sinAnexo;
+    const valMensual = pac60ConIVA(p.conAnexo ? PAC60_TARIFAS()[rango].conAnexo : PAC60_TARIFAS()[rango].sinAnexo);
     const periMultPAC = { MENSUAL:1, TRIMESTRAL:3, SEMESTRAL:6, ANUAL:12 };
     const multPAC = periMultPAC[per] || 1;
     const PAC60_DCTOS_COT = window.BusinessConfig.pricing.PAC60_DCTOS; // BR-014 consolidada (Sprint 0.3)
@@ -30555,7 +30555,7 @@ function actualizarResumenCotizador() {
         const edadP = parseInt(p.edad)||0;
         const rangoP = getRangoPAC60(edadP);
         if (rangoP) {
-          const mens = p.conAnexo ? PAC60_TARIFAS()[rangoP].conAnexo : PAC60_TARIFAS()[rangoP].sinAnexo;
+          const mens = pac60ConIVA(p.conAnexo ? PAC60_TARIFAS()[rangoP].conAnexo : PAC60_TARIFAS()[rangoP].sinAnexo);
           const mult = { TRIMESTRAL:3, SEMESTRAL:6, ANUAL:12 }[per];
           const bruto = Math.round(mens * mult);
           const ahorro = Math.round(bruto * pct);
@@ -31329,7 +31329,7 @@ function cotizadorImprimir() {
     if (p.producto === 'PAC60') {
       const rango = getRangoPAC60(edad);
       if (!rango) return 0;
-      const valConIVA = p.conAnexo ? PAC60_TARIFAS()[rango].conAnexo : PAC60_TARIFAS()[rango].sinAnexo;
+      const valConIVA = pac60ConIVA(p.conAnexo ? PAC60_TARIFAS()[rango].conAnexo : PAC60_TARIFAS()[rango].sinAnexo);
       const valMens = Math.round(valConIVA / 1.05);
       const FACTORES_PAC = { MENSUAL:1, TRIMESTRAL:3, SEMESTRAL:6, ANUAL:12 };
       const PAC60_DCTOS_PDF = window.BusinessConfig.pricing.PAC60_DCTOS; // BR-014 consolidada (Sprint 0.3)
@@ -32634,7 +32634,7 @@ async function cmpGenerar() {
       const rPAC = getRangoPAC60(edadNum);
       if (!rPAC) return null;
       const t = PAC60_TARIFAS()[rPAC];
-      return { mensual: t.sinAnexo, label: fmt(t.sinAnexo) + '/mes (sin anexo) · ' + fmt(t.conAnexo) + '/mes (con anexo)' };
+      return { mensual: pac60ConIVA(t.sinAnexo), label: fmt(pac60ConIVA(t.sinAnexo)) + '/mes (sin anexo) · ' + fmt(pac60ConIVA(t.conAnexo)) + '/mes (con anexo)' };
     }
     return null;
   }
