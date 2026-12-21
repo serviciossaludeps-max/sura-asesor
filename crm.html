@@ -2848,8 +2848,8 @@
 
           <!-- FOOTER -->
           <div style="padding:0 36px 24px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.05);padding-top:16px;margin-top:auto;">
-            <div style="font-size:11px;color:var(--text-dim);">Canal Especializado en Salud &nbsp;&middot;&nbsp; Seguros de Vida Suramericana S.A. &nbsp;&middot;&nbsp; <span id="inicioFecha"></span></div>
-            <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px 8px;">v2026.04</div>
+            <div style="font-size:11px;color:var(--text-dim);">Vyloriam CRM | Una herramienta de Servicios Seguros &nbsp;&middot;&nbsp; Actualizado: <span id="inicioFecha">21 de diciembre de 2026</span></div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px 8px;">v2026.12</div>
           </div>
 
         </div>
@@ -12120,7 +12120,7 @@ function renderInicio() {
 
   // Fecha
   const elFecha = document.getElementById('inicioFecha');
-  if (elFecha) elFecha.textContent = new Date().toLocaleDateString('es-CO', { year:'numeric', month:'long', day:'numeric' });
+  // Fecha de actualización fija (no es la fecha de hoy)
 
   // Agenda diaria
   renderAgendaDiaria();
@@ -31070,13 +31070,15 @@ function _hojaSPD(anio){
 function _hojaPAC60(anio){
   const BC = window.BusinessConfig || {}, P = BC.pricing || {}, C = BC.constants || {};
   const IVA = C.IVA_FACTOR || 1.05, MES = { MENSUAL:1, TRIMESTRAL:3, SEMESTRAL:6, ANUAL:12 };
-  if (anio !== 2026 || !P.PAC60_TARIFAS) return null;
+  const ytP = P.TARIFAS_POR_ANIO && P.TARIFAS_POR_ANIO[anio];
+  const TAR = ytP && ytP.PAC60_TARIFAS; const DCT = (ytP && ytP.PAC60_DCTOS) || P.PAC60_DCTOS; const IVP = (ytP && ytP.PAC60_IVA) || IVA;
+  if (!TAR) return null;
   const filas = [];
   ['60-69','70-79','80-89','90+'].forEach(r => {
     const uso = (r === '60-69' || r === '70-79') ? 'Venta nueva' : 'Solo renovación';
     [['sinAnexo','Sin anexo'],['conAnexo','Con anexo']].forEach(([k, lbl]) => {
       ['MENSUAL','TRIMESTRAL','SEMESTRAL','ANUAL'].forEach(per => {
-        const bruto = P.PAC60_TARIFAS[r][k] * MES[per], d = Math.round(bruto * (P.PAC60_DCTOS[per] || 0)), periodo = bruto - d, sin = Math.round(periodo / IVA);
+        const bruto = Math.round(TAR[r][k] * IVP) * MES[per], d = Math.round(bruto * (DCT[per] || 0)), periodo = bruto - d, sin = Math.round(periodo / IVP);
         filas.push({ c:['Plan 60+ · ' + lbl, r + ' años · ' + uso, per.charAt(0)+per.slice(1).toLowerCase(), sin, periodo - sin, periodo, d, bruto ? d/bruto : 0], fmt:['txt','txt','txt','num','num','num','num','pct'] });
       });
     });
@@ -31086,15 +31088,17 @@ function _hojaPAC60(anio){
 }
 function _hojaPSM(anio){
   const BC = window.BusinessConfig || {}, P = BC.pricing || {}, C = BC.constants || {};
-  if (anio !== 2026 || !P.PSM_TARIFAS) return null;
-  const T = P.PSM_TARIFAS, IV = P.PSM_IVA || C.IVA_FACTOR || 1.05;
+  const ytS = P.TARIFAS_POR_ANIO && P.TARIFAS_POR_ANIO[anio];
+  const T = ytS ? ytS.PSM_TARIFAS : P.PSM_TARIFAS; const PDC = (ytS && ytS.PSM_DCTOS) || P.PSM_DCTOS;
+  if (!T) return null;
+  const IV = (ytS && ytS.PSM_IVA) || P.PSM_IVA || C.IVA_FACTOR || 1.05;
   const RANGOS = ['0-14','15-20','21-25','26-30','31-40','41-45','46-50','51-55','56-59','60-65','66-70','71+'];
   const ETQ = RANGOS.map(r => r === '71+' ? '71-mas' : r);
   const MES = { MENSUAL:1, TRIMESTRAL:3, SEMESTRAL:6, ANUAL:12 };
   const PER = ['MENSUAL','TRIMESTRAL','SEMESTRAL','ANUAL'];
   const nombrePer = { MENSUAL:'Mensual', TRIMESTRAL:'Trimestral', SEMESTRAL:'Semestral', ANUAL:'Anual' };
   const bloques = PER.map(per => {
-    const m = MES[per], pct = P.PSM_DCTOS[per] || 0;
+    const m = MES[per], pct = PDC[per] || 0;
     const v = (tabla, r) => (tabla && tabla[r] !== undefined) ? tabla[r] * IV * m : 0;
     const filas = [
       { c:['Básico'].concat(RANGOS.map(r => Math.round(v(T.basico, r)))) },
@@ -31160,7 +31164,8 @@ function abrirExportTarifas(){
     <div class="form-group">
       <label class="form-label">Año de tarifas</label>
       <select class="form-control" id="expTarifasAnio">
-        <option value="2026">2026 (vigente)</option>
+        <option value="2027">2027 (vigente desde 1-ene-2027)</option>
+        <option value="2026">2026</option>
         <option value="2025">2025 (solo SPTI)</option>
       </select>
     </div>
